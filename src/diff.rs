@@ -97,6 +97,7 @@ pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
         sections,
         single_edit,
         finding,
+        dwarf: crate::dwarf::analyze(a, b, &left, &right),
     }
 }
 

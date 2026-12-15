@@ -1,0 +1,178 @@
+use bytewhy::{Options, compare_bytes};
+use serde_json::{Value, json};
+
+// Minimal little-endian Mach-O. Every test controls the DWARF payload and offsets.
+fn object(sections: &[(&str, &[u8])]) -> Vec<u8> {
+    let size = 72 + 80 * sections.len();
+    let mut bytes = vec![0; 32 + size];
+    for (pos, v) in [
+        (0, 0xfeedfacf_u32),
+        (4, 0x100000c),
+        (12, 1),
+        (16, 1),
+        (20, size as u32),
+        (32, 0x19),
+        (36, size as u32),
+        (72, 32 + size as u32),
+        (96, sections.len() as u32),
+    ] {
+        bytes[pos..pos + 4].copy_from_slice(&v.to_le_bytes());
+    }
+    for (i, (name, data)) in sections.iter().enumerate() {
+        let p = 104 + 80 * i;
+        let off = bytes.len() as u32;
+        bytes[p..p + name.len()].copy_from_slice(name.as_bytes());
+        bytes[p + 16..p + 23].copy_from_slice(b"__DWARF");
+        bytes[p + 40..p + 48].copy_from_slice(&(data.len() as u64).to_le_bytes());
+        bytes[p + 48..p + 52].copy_from_slice(&off.to_le_bytes());
+        bytes.extend_from_slice(data);
+    }
+    let len = (bytes.len() - 32 - size) as u64;
+    bytes[64..72].copy_from_slice(&len.to_le_bytes());
+    bytes[80..88].copy_from_slice(&len.to_le_bytes());
+    bytes
+}
+
+// DWARF v4 root with comp_dir, name and producer (strp), then a non-string data4.
+const ABBREV: &[u8] = &[
+    1, 0x11, 0, 0x1b, 0x0e, 3, 0x0e, 0x25, 0x0e, 0x11, 6, 0, 0, 0,
+];
+fn unit(root: &[u8], name: &[u8], producer: &[u8]) -> (Vec<u8>, Vec<u8>) {
+    let mut info = vec![24, 0, 0, 0, 4, 0, 0, 0, 0, 0, 8, 1];
+    let mut strings = Vec::new();
+    for s in [root, name, producer] {
+        info.extend_from_slice(&(strings.len() as u32).to_le_bytes());
+        strings.extend_from_slice(s);
+        strings.push(0);
+    }
+    info.extend_from_slice(&(root.len() as u32 + 1).to_le_bytes());
+    (info, strings)
+}
+fn fixture(info: &[u8], strings: &[u8]) -> Vec<u8> {
+    object(&[
+        ("__debug_info", info),
+        ("__debug_abbrev", ABBREV),
+        ("__debug_str", strings),
+    ])
+}
+fn compare(a: &[u8], b: &[u8]) -> Value {
+    serde_json::to_value(compare_bytes(a, b, Options::default())).unwrap()
+}
+
+#[test]
+fn follows_declared_fields_and_excludes_lookalike_integers() {
+    let (a, x) = unit(b"/private/long", b"file.rs", b"example compiler");
+    let (b, y) = unit(b"/src", b"file.rs", b"example compiler");
+    let (left, right) = (fixture(&a, &x), fixture(&b, &y));
+    let report = compare(&left, &right);
+    let d = &report["dwarf"];
+    assert_eq!(d["units"], 1);
+    assert_eq!(d["warnings"], json!([]));
+    assert_eq!(d["attributes"][0]["name"], "DW_AT_comp_dir");
+    assert_eq!(d["attributes"][0]["changed"], true);
+    assert_eq!(d["attributes"][1]["name"], "DW_AT_name");
+    assert_eq!(d["attributes"][1]["changed"], false);
+    assert_eq!(d["attributes"][2]["name"], "DW_AT_producer");
+    assert_eq!(d["attributes"][2]["changed"], false);
+    let info = &d["references"][0];
+    assert_eq!(info["section"], "__DWARF,__debug_info");
+    assert_eq!(info["shifted"], 2);
+    assert_eq!(
+        info["samples"][0]["left"]["field"],
+        json!({"start":360,"end":364})
+    );
+    assert_eq!(info["samples"][0]["left"]["offset"], 14);
+    assert_eq!(info["samples"][0]["right"]["offset"], 5);
+    assert_eq!(d["table_delta"], -9);
+    assert_ne!(report["finding"]["status"], "confirmed");
+    for secret in ["/private/long", "/src", "file.rs", "example compiler"] {
+        assert!(!report.to_string().contains(secret));
+    }
+}
+
+#[test]
+fn compares_resolved_strings_even_when_the_pointer_is_unchanged() {
+    let (a, x) = unit(b"/src", b"a.rs", b"cc-1");
+    let (b, y) = unit(b"/src", b"b.rs", b"cc-2");
+    let result = compare(&fixture(&a, &x), &fixture(&b, &y));
+    let d = &result["dwarf"];
+    assert_eq!(d["attributes"][0]["changed"], false);
+    assert_eq!(d["attributes"][1]["changed"], true);
+    assert_eq!(d["attributes"][2]["changed"], true);
+    assert_eq!(d["references"][0]["shifted"], 0);
+    assert!(d["table_delta"].is_null());
+}
+
+#[test]
+fn invalid_offsets_and_truncated_units_leave_raw_evidence() {
+    let (info, x) = unit(b"/src", b"a.rs", b"cc-1");
+    let good = fixture(&info, &x);
+    let mut bad = info.clone();
+    bad[12..16].copy_from_slice(&u32::MAX.to_le_bytes());
+    for b in [
+        fixture(&bad, &x),
+        fixture(&info[..14], &x),
+        fixture(&info, &x[..x.len() - 1]),
+    ] {
+        let pair = compare(&good, &b);
+        assert_eq!(pair["identical"], false);
+        assert!(pair["different_bytes"].as_u64().unwrap() > 0);
+        assert!(!pair["dwarf"]["warnings"].as_array().unwrap().is_empty());
+        assert!(pair["dwarf"]["attributes"].as_array().unwrap().is_empty());
+        assert_ne!(pair["finding"]["status"], "confirmed");
+    }
+}
+
+#[test]
+fn inline_strings_and_multiple_units_use_file_coordinates() {
+    let abbr = [1, 0x11, 0, 0x1b, 8, 0, 0, 0];
+    let unit = |last: u8| vec![11, 0, 0, 0, 4, 0, 0, 0, 0, 0, 8, 1, b'/', last, 0];
+    let make = |last| {
+        object(&[
+            ("__debug_info", &[unit(b'a'), unit(last)].concat()),
+            ("__debug_abbrev", &abbr),
+        ])
+    };
+    let report = compare(&make(b'b'), &make(b'c'));
+    let d = &report["dwarf"];
+    assert_eq!(d["units"], 2);
+    assert_eq!(d["attributes"][1]["changed"], true);
+    assert_eq!(
+        d["attributes"][1]["left"]["string"],
+        json!({"start":291,"end":293})
+    );
+    assert_eq!(
+        d["attributes"][1]["left"]["section"],
+        "__DWARF,__debug_info"
+    );
+    assert!(d["table_delta"].is_null());
+}
+
+#[test]
+fn relocated_string_fields_do_not_claim_a_directory() {
+    let (info, x) = unit(b"/src", b"a.rs", b"cc-1");
+    let a = fixture(&info, &x);
+    let mut b = a.clone();
+    let offset = b.len() as u32;
+    b[160..164].copy_from_slice(&offset.to_le_bytes());
+    b[164..168].copy_from_slice(&1u32.to_le_bytes());
+    b.extend_from_slice(&[12, 0, 0, 0, 0, 0, 0, 4]);
+    let report = compare(&a, &b);
+    assert!(
+        report["dwarf"]["warnings"][0]
+            .as_str()
+            .unwrap()
+            .contains("Relocated")
+    );
+    assert_eq!(report["dwarf"]["attributes"], json!([]));
+}
+
+#[test]
+fn coincident_directory_and_producer_edits_are_not_a_single_table_edit() {
+    let (i, a) = unit(b"/first", b"source.rs", b"original");
+    let (j, b) = unit(b"/second", b"source.rs", b"modified");
+    let report = compare(&fixture(&i, &a), &fixture(&j, &b));
+    assert_eq!(report["dwarf"]["attributes"][0]["changed"], true);
+    assert_eq!(report["dwarf"]["attributes"][2]["changed"], true);
+    assert!(report["dwarf"]["table_delta"].is_null());
+}

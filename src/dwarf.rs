@@ -1,0 +1,418 @@
+//! Structural string evidence. No decoded strings are serialized.
+use crate::layout::{Layout, Region};
+use gimli::{AttributeValue, DebugAbbrev, DebugInfo, LittleEndian};
+use serde::Serialize;
+use std::{collections::BTreeMap, ops::Range};
+
+const INFO: &str = "__DWARF,__debug_info";
+const STR: &str = "__DWARF,__debug_str";
+const LINE: &str = "__DWARF,__debug_line_str";
+const LIMIT: &str = "DWARF analysis limit reached";
+const INVALID: &str = "Invalid or incomplete DWARF";
+const UNSUPPORTED: &str = "Unsupported DWARF string form or unit layout";
+const MAX_FIELDS: usize = 65_536;
+const MAX_STRING: usize = 16 * 1024;
+const SAMPLE_LIMIT: usize = 4;
+type Result<T> = std::result::Result<T, &'static str>;
+
+#[derive(Default, Serialize)]
+pub struct Analysis {
+    pub units: usize,
+    pub attributes: Vec<UnitAttribute>,
+    pub references: Vec<References>,
+    /// Signed change in table size only when replacing one compilation directory
+    /// reproduces the entire second table, including all other strings.
+    pub table_delta: Option<i64>,
+    pub warnings: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct UnitAttribute {
+    pub unit: usize,
+    pub name: &'static str,
+    pub changed: bool,
+    pub left: Location,
+    pub right: Location,
+}
+
+#[derive(Clone, Serialize)]
+pub struct Location {
+    /// File offsets of the encoded field and the string (excluding its terminator).
+    pub field: Range<usize>,
+    pub string: Range<usize>,
+    pub section: &'static str,
+    /// String offset relative to its section, including for inline strings.
+    pub offset: usize,
+}
+
+#[derive(Serialize)]
+pub struct References {
+    pub section: &'static str,
+    pub compared: usize,
+    pub shifted: usize,
+    pub changed_targets: usize,
+    pub samples: Vec<Shift>,
+}
+
+#[derive(Serialize)]
+pub struct Shift {
+    pub name: &'static str,
+    pub left: Location,
+    pub right: Location,
+}
+
+impl References {
+    fn new(section: &'static str) -> Self {
+        Self {
+            section,
+            compared: 0,
+            shifted: 0,
+            changed_targets: 0,
+            samples: Vec::new(),
+        }
+    }
+
+    fn record(&mut self, name: &'static str, l: &Location, r: &Location, changed: bool) {
+        self.compared += 1;
+        if changed {
+            self.changed_targets += 1;
+        } else if l.offset != r.offset {
+            self.shifted += 1;
+            if self.samples.len() < SAMPLE_LIMIT {
+                self.samples.push(Shift {
+                    name,
+                    left: l.clone(),
+                    right: r.clone(),
+                });
+            }
+        }
+    }
+}
+
+struct Image<'a> {
+    data: &'a [u8],
+    layout: &'a Layout,
+}
+
+impl<'a> Image<'a> {
+    fn region(&self, name: &str) -> Option<&'a Region> {
+        self.layout.sections().find(|s| s.name == name)
+    }
+
+    fn bytes(&self, section: &Region) -> &'a [u8] {
+        &self.data[section.span.clone()]
+    }
+
+    fn resolve(
+        &self,
+        field: Range<usize>,
+        section: &'static str,
+        offset: usize,
+    ) -> Result<Location> {
+        let region = self.region(section).ok_or(INVALID)?;
+        let tail = self.bytes(region).get(offset..).ok_or(INVALID)?;
+        let len = tail
+            .iter()
+            .take(MAX_STRING + 1)
+            .position(|&b| b == 0)
+            .ok_or(if tail.len() > MAX_STRING {
+                LIMIT
+            } else {
+                INVALID
+            })?;
+        let start = region.span.start + offset;
+        Ok(Location {
+            field,
+            string: start..start + len,
+            section,
+            offset,
+        })
+    }
+}
+
+// Raw object offsets only make sense without a pending relocation at that field.
+fn relocation_ranges(image: &Image<'_>, section: &Region) -> Result<Vec<Range<usize>>> {
+    let (offset, count) = section.relocations;
+    if count == 0 {
+        return Ok(vec![]);
+    }
+    if count > MAX_FIELDS {
+        return Err(LIMIT);
+    }
+    let table = image
+        .data
+        .get(offset..)
+        .and_then(|s| s.get(..count * 8))
+        .ok_or(INVALID)?;
+    let mut ranges = Vec::with_capacity(count);
+    for record in table.as_chunks::<8>().0 {
+        let start = u32::from_le_bytes(record[..4].try_into().unwrap()) as usize;
+        let len = 1usize << ((record[7] >> 1) & 3);
+        if start + len > section.span.len() {
+            return Err(INVALID);
+        }
+        ranges.push(start..start + len);
+    }
+    ranges.sort_unstable_by_key(|r| r.start);
+    Ok(ranges)
+}
+
+struct Field {
+    unit: usize,
+    root: bool,
+    tag: gimli::DwTag,
+    name: gimli::DwAt,
+    location: Location,
+}
+
+struct Parsed {
+    units: usize,
+    fields: Vec<Field>,
+}
+
+fn parse(image: &Image<'_>) -> Result<Parsed> {
+    let info = image.region(INFO).ok_or("Missing __debug_info")?;
+    let abbrev = image
+        .region("__DWARF,__debug_abbrev")
+        .ok_or("Missing __debug_abbrev")?;
+    if info.span.len() > 16 * 1024 * 1024 || abbrev.span.len() > 1024 * 1024 {
+        return Err(LIMIT);
+    }
+    let relocations = relocation_ranges(image, info)?;
+    let debug = DebugInfo::new(image.bytes(info), LittleEndian);
+    let abbrevs = DebugAbbrev::new(image.bytes(abbrev), LittleEndian);
+    let mut units = debug.units();
+    let mut result = Parsed {
+        units: 0,
+        fields: Vec::new(),
+    };
+    let mut cache = BTreeMap::new();
+    let mut budget = 1_000_000usize;
+    while let Some(unit) = units.next().map_err(|_| INVALID)? {
+        result.units += 1;
+        if result.units > 1024 {
+            return Err(LIMIT);
+        }
+        let key = unit.debug_abbrev_offset().0;
+        if !cache.contains_key(&key) && cache.len() >= 64 {
+            return Err(LIMIT);
+        }
+        let abbrev = match cache.entry(key) {
+            std::collections::btree_map::Entry::Vacant(v) => {
+                v.insert(unit.abbreviations(&abbrevs).map_err(|_| INVALID)?)
+            }
+            std::collections::btree_map::Entry::Occupied(v) => v.into_mut(),
+        };
+        let mut raw = unit.entries_raw(abbrev, None).map_err(|_| INVALID)?;
+        let mut first = true;
+        while !raw.is_empty() {
+            budget = budget.checked_sub(1).ok_or(LIMIT)?;
+            let depth = raw.next_depth();
+            let Some(entry) = raw.read_abbreviation().map_err(|_| INVALID)? else {
+                if depth <= 0 {
+                    return Err(INVALID);
+                }
+                continue;
+            };
+            let root = first;
+            if (root && entry.tag() != gimli::DW_TAG_compile_unit) || (!root && depth == 0) {
+                return Err(UNSUPPORTED);
+            }
+            first = false;
+            for &spec in entry.attributes() {
+                budget = budget.checked_sub(1).ok_or(LIMIT)?;
+                let start = raw
+                    .next_offset()
+                    .to_debug_info_offset(&unit)
+                    .ok_or(INVALID)?
+                    .0;
+                let attr = raw.read_attribute(spec).map_err(|_| INVALID)?;
+                let end = raw
+                    .next_offset()
+                    .to_debug_info_offset(&unit)
+                    .ok_or(INVALID)?
+                    .0;
+                let field = info.span.start + start..info.span.start + end;
+                let (table, offset) = match attr.raw_value() {
+                    AttributeValue::DebugStrRef(o) => (STR, o.0),
+                    AttributeValue::DebugLineStrRef(o) => (LINE, o.0),
+                    AttributeValue::String(_) => (INFO, start),
+                    AttributeValue::DebugStrOffsetsIndex(_) | AttributeValue::DebugStrRefSup(_) => {
+                        return Err(UNSUPPORTED);
+                    }
+                    _ => continue,
+                };
+                if spec.form() == gimli::DW_FORM_indirect {
+                    return Err(UNSUPPORTED);
+                }
+                if result.fields.len() >= MAX_FIELDS {
+                    return Err(LIMIT);
+                }
+                let prior = relocations.partition_point(|r| r.start < end);
+                if relocations[..prior]
+                    .iter()
+                    .rev()
+                    .take_while(|r| r.start + 8 > start)
+                    .any(|r| r.end > start)
+                {
+                    return Err("Relocated DWARF string field");
+                }
+                let location = image.resolve(field, table, offset)?;
+                result.fields.push(Field {
+                    unit: result.units,
+                    root,
+                    tag: entry.tag(),
+                    name: spec.name(),
+                    location,
+                });
+            }
+        }
+        if first || raw.next_depth() != 0 {
+            return Err(INVALID);
+        }
+    }
+    if result.units == 0 {
+        return Err(INVALID);
+    }
+    Ok(result)
+}
+
+fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<()> {
+    let left = parse(a).inspect_err(|e| {
+        result.warnings.push(format!("A: {e}"));
+    })?;
+    let right = parse(b).inspect_err(|e| {
+        result.warnings.push(format!("B: {e}"));
+    })?;
+    if left.units != right.units {
+        return Err("Compilation unit counts differ");
+    }
+    result.units = left.units;
+    let mut group = References::new(INFO);
+    // Pair unit attributes by ordinal and name, and other references only at
+    // corresponding field positions. Do not zip lists across inserted fields.
+    let base_a = a.region(INFO).unwrap().span.start;
+    let base_b = b.region(INFO).unwrap().span.start;
+    let mut by_field = BTreeMap::new();
+    let mut roots = BTreeMap::new();
+    for f in &right.fields {
+        by_field.insert(f.location.field.start - base_b, f);
+        if f.root {
+            roots.insert((f.unit, f.name.0), f);
+        }
+    }
+    for f in &left.fields {
+        let l = &f.location;
+        let name = f.name.static_string().unwrap_or("DW_AT_unknown");
+        if f.root
+            && matches!(
+                f.name,
+                gimli::DW_AT_comp_dir | gimli::DW_AT_name | gimli::DW_AT_producer
+            )
+            && let Some(g) = roots.get(&(f.unit, f.name.0))
+        {
+            let r = &g.location;
+            let changed = a.data[l.string.clone()] != b.data[r.string.clone()];
+            if result.attributes.len() < 48 {
+                result.attributes.push(UnitAttribute {
+                    unit: f.unit,
+                    name,
+                    changed,
+                    left: l.clone(),
+                    right: r.clone(),
+                });
+            } else if result.warnings.is_empty() {
+                result
+                    .warnings
+                    .push("Only the first 48 unit attributes are retained".into());
+            }
+        }
+        if l.section == INFO {
+            continue;
+        }
+        let Some(g) = by_field.get(&(l.field.start - base_a)) else {
+            continue;
+        };
+        let r = &g.location;
+        if f.unit != g.unit
+            || f.tag != g.tag
+            || f.name != g.name
+            || l.section != r.section
+            || l.field.len() != r.field.len()
+        {
+            continue;
+        }
+        group.record(
+            name,
+            l,
+            r,
+            a.data[l.string.clone()] != b.data[r.string.clone()],
+        );
+    }
+    if group.compared
+        != left
+            .fields
+            .iter()
+            .filter(|f| f.location.section != INFO)
+            .count()
+        || group.compared
+            != right
+                .fields
+                .iter()
+                .filter(|f| f.location.section != INFO)
+                .count()
+    {
+        result
+            .warnings
+            .push("Some DWARF references could not be paired by field offset and type".into());
+    }
+    result.references.push(group);
+    for attr in &result.attributes {
+        if attr.name != "DW_AT_comp_dir"
+            || !attr.changed
+            || attr.left.section != STR
+            || attr.right.section != STR
+        {
+            continue;
+        }
+        let x = a.bytes(a.region(STR).unwrap());
+        let y = b.bytes(b.region(STR).unwrap());
+        let (l, r) = (&attr.left, &attr.right);
+        if x[..l.offset] == y[..r.offset]
+            && x[l.offset + l.string.len()..] == y[r.offset + r.string.len()..]
+        {
+            result.table_delta = Some(y.len() as i64 - x.len() as i64);
+            break;
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn analyze(a: &[u8], b: &[u8], left: &Layout, right: &Layout) -> Option<Analysis> {
+    let a = Image {
+        data: a,
+        layout: left,
+    };
+    let b = Image {
+        data: b,
+        layout: right,
+    };
+    if a.region(INFO).is_none() && b.region(INFO).is_none() {
+        return None;
+    }
+    let mut result = Analysis::default();
+    if !a.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
+        || !b.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
+    {
+        result
+            .warnings
+            .push("DWARF requires two little-endian Mach-O layouts".into());
+        return Some(result);
+    }
+    if let Err(reason) = compare_info(&a, &b, &mut result)
+        && result.warnings.is_empty()
+    {
+        result.warnings.push(reason.into());
+    }
+    Some(result)
+}
