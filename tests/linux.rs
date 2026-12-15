@@ -58,5 +58,64 @@ fn linux_fixture_checks_the_two_roots_and_the_source_change() {
             .any(|s| s["name"].as_str().unwrap().starts_with(".text") && s["different_bytes"] != 0)
     );
     assert!(!json.to_string().contains(dir.to_str().unwrap()));
+    assert_eq!(c[0]["finding"]["status"], "confirmed");
+    assert_eq!(json["experiment"]["unexplained_bytes"], 0);
+    assert_eq!(c[2]["dwarf"]["text_identical"], false);
+    let impact = &json["experiment"]["mapping_effect"];
+    let d = &impact["dwarf"];
+    assert_eq!(d["warnings"], serde_json::json!([]));
+    assert_eq!(d["text_identical"], true);
+    assert_eq!(d["linked_references"], 65);
+    assert_eq!(d["references"][0]["section"], ".debug_info");
+    let section = |name| {
+        impact["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == name)
+            .unwrap()
+    };
+    assert_eq!(section(".debug_info")["different_bytes"], 0);
+    assert_eq!(
+        section(".rela.debug_info")["different_bytes"],
+        d["references"][0]["shifted_bytes"]
+    );
+    let original = read("alpha/original.o");
+    let mapped = read("alpha/mapped.o");
+    for item in d["attributes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(d["references"][0]["samples"].as_array().unwrap())
+    {
+        for (side, bytes) in [("left", &original), ("right", &mapped)] {
+            let loc = &item[side];
+            let pos = |v: &Value| v.as_u64().unwrap() as usize;
+            let field = pos(&loc["field"]["start"]);
+            assert_eq!(&bytes[field..field + 4], &[0; 4]);
+            let at = pos(&loc["relocation"]["start"]);
+            assert_eq!(pos(&loc["relocation"]["end"]), at + 8);
+            let offset = u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap()) as usize;
+            assert_eq!(pos(&loc["offset"]), offset);
+            assert_eq!(
+                pos(&loc["string"]["start"]),
+                offset + pos(&section(".debug_str")[side]["start"])
+            );
+        }
+    }
+    let matched = bytewhy::compare_bytes(&original, &mapped, bytewhy::Options::default());
+    assert_eq!(matched.finding.status, "hypothesis");
+    assert_eq!(matched.finding.subject, Some("DW_AT_comp_dir"));
+    let rela = section(".rela.debug_info")["left"]["start"]
+        .as_u64()
+        .unwrap() as usize;
+    for delta in [0, 8, 12, 16] {
+        let mut bad = original.clone();
+        bad[rela + delta..rela + delta + 4].fill(255);
+        let pair = bytewhy::compare_bytes(&bad, &mapped, bytewhy::Options::default());
+        assert!(!pair.dwarf.unwrap().warnings.is_empty());
+        assert!(pair.finding.subject.is_none());
+        assert!(!pair.identical);
+    }
     fs::remove_dir_all(dir).unwrap();
 }

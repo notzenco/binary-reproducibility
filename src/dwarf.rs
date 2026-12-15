@@ -1,5 +1,6 @@
 //! Structural string evidence. No decoded strings are serialized.
 mod apple;
+mod elf;
 
 use crate::{
     Finding, SectionDiff,
@@ -52,6 +53,9 @@ pub struct Location {
     pub section: &'static str,
     /// String offset relative to its section, including for inline strings.
     pub offset: usize,
+    /// File range of the ELF RELA addend that supplies this offset, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub relocation: Option<Range<usize>>,
 }
 
 #[derive(Serialize)]
@@ -105,7 +109,7 @@ impl References {
                 .zip(r.offset.to_le_bytes())
                 .filter(|(a, b)| **a != *b)
                 .count();
-            if l.section == STR
+            if matches!(l.section, STR | ".debug_str")
                 && analysis.table_delta == Some(r.offset as i64 - l.offset as i64)
                 && analysis.attributes.iter().any(|attr| {
                     attr.name == "DW_AT_comp_dir"
@@ -133,7 +137,25 @@ struct Image<'a> {
 }
 
 impl<'a> Image<'a> {
+    fn is_elf(&self) -> bool {
+        self.layout.format == "ELF 64"
+    }
+
+    fn name<'s>(&self, name: &'s str) -> &'s str {
+        if !self.is_elf() {
+            return name;
+        }
+        match name {
+            INFO => ".debug_info",
+            STR => ".debug_str",
+            LINE => ".debug_line_str",
+            "__DWARF,__debug_abbrev" => ".debug_abbrev",
+            _ => name,
+        }
+    }
+
     fn region(&self, name: &str) -> Option<&'a Region> {
+        let name = self.name(name);
         self.layout.sections().find(|s| s.name == name)
     }
 
@@ -164,6 +186,7 @@ impl<'a> Image<'a> {
             string: start..start + len,
             section,
             offset,
+            relocation: None,
         })
     }
 }
@@ -217,6 +240,7 @@ fn parse(image: &Image<'_>) -> Result<Parsed> {
         return Err(LIMIT);
     }
     let relocations = relocation_ranges(image, info)?;
+    let elf = elf::Relocations::read(image)?;
     let debug = DebugInfo::new(image.bytes(info), LittleEndian);
     let abbrevs = DebugAbbrev::new(image.bytes(abbrev), LittleEndian);
     let mut units = debug.units();
@@ -231,14 +255,24 @@ fn parse(image: &Image<'_>) -> Result<Parsed> {
         if result.units > 1024 {
             return Err(LIMIT);
         }
-        let key = unit.debug_abbrev_offset().0;
+        // DWARF 5 places the unit type and address size before this offset.
+        let at = unit.debug_info_offset().ok_or(INVALID)?.0
+            + usize::from(unit.format().initial_length_size())
+            + if unit.version() >= 5 { 4 } else { 2 };
+        let (key, _) = elf.resolve(
+            at..at + usize::from(unit.format().word_size()),
+            ".debug_abbrev",
+            unit.debug_abbrev_offset().0,
+        )?;
         if !cache.contains_key(&key) && cache.len() >= 64 {
             return Err(LIMIT);
         }
         let abbrev = match cache.entry(key) {
-            std::collections::btree_map::Entry::Vacant(v) => {
-                v.insert(unit.abbreviations(&abbrevs).map_err(|_| INVALID)?)
-            }
+            std::collections::btree_map::Entry::Vacant(v) => v.insert(
+                abbrevs
+                    .abbreviations(gimli::DebugAbbrevOffset(key))
+                    .map_err(|_| INVALID)?,
+            ),
             std::collections::btree_map::Entry::Occupied(v) => v.into_mut(),
         };
         let mut raw = unit.entries_raw(abbrev, None).map_err(|_| INVALID)?;
@@ -295,7 +329,10 @@ fn parse(image: &Image<'_>) -> Result<Parsed> {
                 {
                     return Err("Relocated DWARF string field");
                 }
-                let location = image.resolve(field, table, offset)?;
+                let table = image.name(table);
+                let (resolved, relocation) = elf.resolve(start..end, table, offset)?;
+                let mut location = image.resolve(field, table, resolved)?;
+                location.relocation = relocation;
                 result.fields.push(Field {
                     unit: result.units,
                     root,
@@ -326,7 +363,7 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
         return Err("Compilation unit counts differ");
     }
     result.units = left.units;
-    let mut group = References::new(INFO);
+    let mut group = References::new(a.name(INFO));
     // Pair unit attributes by ordinal and name, and other references only at
     // corresponding field positions. Do not zip lists across inserted fields.
     let base_a = a.region(INFO).unwrap().span.start;
@@ -369,8 +406,8 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
     for attr in &result.attributes {
         if attr.name != "DW_AT_comp_dir"
             || !attr.changed
-            || attr.left.section != STR
-            || attr.right.section != STR
+            || attr.left.section != a.name(STR)
+            || attr.right.section != b.name(STR)
         {
             continue;
         }
@@ -388,7 +425,7 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
     for f in &left.fields {
         let l = &f.location;
         let name = f.name.static_string().unwrap_or("DW_AT_unknown");
-        if l.section == INFO {
+        if l.section == a.name(INFO) {
             continue;
         }
         let Some(g) = by_field.get(&(l.field.start - base_a)) else {
@@ -400,6 +437,7 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
             || f.name != g.name
             || l.section != r.section
             || l.field.len() != r.field.len()
+            || l.relocation.is_some() != r.relocation.is_some()
         {
             continue;
         }
@@ -415,13 +453,13 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
         != left
             .fields
             .iter()
-            .filter(|f| f.location.section != INFO)
+            .filter(|f| f.location.section != a.name(INFO))
             .count()
         || group.compared
             != right
                 .fields
                 .iter()
-                .filter(|f| f.location.section != INFO)
+                .filter(|f| f.location.section != a.name(INFO))
                 .count()
     {
         result
@@ -447,23 +485,51 @@ pub(crate) fn analyze(
         data: b,
         layout: right,
     };
+    if [&a, &b]
+        .iter()
+        .any(|image| image.is_elf() && image.region(".zdebug_info").is_some())
+    {
+        return Some(Analysis {
+            warnings: vec!["Compressed ELF debug sections are unsupported".into()],
+            ..Analysis::default()
+        });
+    }
     if a.region(INFO).is_none() && b.region(INFO).is_none() {
         return None;
     }
-    let mut result = Analysis {
-        text_identical: sections
+    let text_identical = if a.is_elf() && b.is_elf() {
+        let mut code = sections
+            .iter()
+            .filter(|s| {
+                [left, right]
+                    .iter()
+                    .any(|layout| layout.sections().any(|r| r.executable && r.name == s.name))
+            })
+            .peekable();
+        if code.peek().is_none() {
+            None
+        } else {
+            Some(code.all(|s| s.different_bytes == 0))
+        }
+    } else {
+        sections
             .iter()
             .find(|s| s.name == "__TEXT,__text")
-            .map(|s| s.different_bytes == 0),
+            .map(|s| s.different_bytes == 0)
+    };
+    let mut result = Analysis {
+        text_identical,
         moved_unchanged: sections.iter().filter(|s| s.status == "moved").count(),
         ..Analysis::default()
     };
-    if !a.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
-        || !b.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
+    if left.format != right.format
+        || (!a.is_elf()
+            && (!a.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
+                || !b.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])))
     {
         result
             .warnings
-            .push("DWARF requires two little-endian Mach-O layouts".into());
+            .push("DWARF requires matching little-endian layouts".into());
         return Some(result);
     }
     if let Err(reason) = compare_info(&a, &b, &mut result)
@@ -471,13 +537,15 @@ pub(crate) fn analyze(
     {
         result.warnings.push(reason.into());
     }
-    apple::analyze(&a, &b, &mut result);
+    if !a.is_elf() {
+        apple::analyze(&a, &b, &mut result);
+    }
     result.linked_references = result.references.iter().map(|s| s.linked).sum();
     Some(result)
 }
 
 impl Analysis {
-    pub(crate) fn hypothesis(&self) -> Option<Finding> {
+    pub(crate) fn hypothesis(&self, format: &str) -> Option<Finding> {
         let (subject,label,alternative,verification)=[
             ("DW_AT_comp_dir","Compilation directory",
              "A different build root or a different path mapping can change this value.",
@@ -504,9 +572,16 @@ impl Analysis {
                 self.linked_references
             ));
         }
+        let code = if format == "ELF 64" {
+            "executable section"
+        } else {
+            "__text"
+        };
         match self.text_identical {
-            Some(true) => explanation.push_str(" The __text bytes match."),
-            Some(false) => explanation.push_str(" The __text differences remain unexplained."),
+            Some(true) => explanation.push_str(&format!(" The {code} bytes match.")),
+            Some(false) => {
+                explanation.push_str(&format!(" The {code} differences remain unexplained."))
+            }
             None => (),
         }
         Some(Finding {

@@ -65,7 +65,7 @@ pub(crate) fn compare_layouts(
             "observation",
             "Every byte matches in this pair. Other environments were not tested.",
         )
-    } else if let Some(finding) = dwarf.as_ref().and_then(crate::dwarf::Analysis::hypothesis) {
+    } else if let Some(finding) = dwarf.as_ref().and_then(|d| d.hypothesis(left.format)) {
         finding
     } else if let Some(edit) = &single_edit {
         Finding::new(
