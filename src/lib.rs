@@ -2,6 +2,7 @@
 //! All intervals are zero-based, half-open file offsets unless marked relative.
 mod diff;
 mod layout;
+mod render;
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -26,6 +27,23 @@ pub struct Options {
 pub struct Report {
     pub schema_version: u32,
     pub comparisons: Vec<Comparison>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub experiment: Option<Experiment>,
+}
+
+#[derive(Serialize)]
+pub struct Experiment {
+    pub compiler: String,
+    pub target: &'static str,
+    pub flags: Vec<&'static str>,
+    pub mapping: &'static str,
+    pub source_sha256: String,
+    pub changed_source_sha256: String,
+    pub change: &'static str,
+    pub root_matches: Vec<Range<usize>>,
+    pub mapped_matches: Vec<Range<usize>>,
+    pub root_bytes: usize,
+    pub unexplained_bytes: usize,
 }
 
 #[derive(Serialize)]
@@ -162,6 +180,7 @@ impl Report {
         Self {
             schema_version: 1,
             comparisons: vec![pair],
+            experiment: None,
         }
     }
     pub fn json(&self) -> serde_json::Result<String> {

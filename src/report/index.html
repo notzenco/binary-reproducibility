@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>bytewhy · Binary comparison</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg width="32" height="32" aria-hidden="true" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="#123c35"/>
+      <path fill="#ebfff6" d="M6 8h12v4H6zM6 14h6v4H6zM15 14h11v4H15zM6 20h12v4H6z"/>
+      <path fill="#ffad6e" d="M21 8h5v4h-5zM21 20h5v4h-5z"/></svg>bytewhy</div>
+    <span id="kind"></span>
+    <span class="version" id="version"></span>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable local JavaScript to inspect this self-contained report.</noscript>
+  <section class="hero" aria-live="polite" aria-atomic="true">
+    <div>
+      <p class="eyebrow" id="stage"></p>
+      <h1 id="verdict"></h1>
+      <p id="lead"></p>
+    </div>
+    <div class="finding"><strong id="confidence"></strong><p id="explanation"></p></div>
+  </section>
+  <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
+  <p class="warning" id="warnings" hidden></p>
+  <section class="panel" aria-labelledby="mapTitle">
+    <div class="head">
+      <h2 id="mapTitle">Byte map</h2>
+      <div class="legend"><span><i class="match"></i>Section</span><span><i class="chosen"></i>Selected</span><span><i class="delta"></i>Different</span></div>
+    </div>
+    <div id="map" aria-hidden="true"></div>
+    <div class="filters">
+      <label>Section<select id="section"></select></label>
+      <label>File range<select id="range"></select></label>
+      <div class="arrows">
+        <button id="prev" aria-label="Previous range">←</button>
+        <button id="next" aria-label="Next range">→</button>
+      </div>
+    </div>
+    <div id="inspection" aria-live="polite" aria-atomic="true">
+      <p id="status"></p>
+      <div class="sides" id="sides"></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+  <section class="panel" aria-labelledby="filesTitle">
+    <div class="head"><h2 id="filesTitle">File fingerprints</h2><span class="eyebrow">SHA-256</span></div>
+    <div id="files"></div>
+  </section>
+  <details class="panel" id="experiment">
+    <summary>Build inputs &amp; evidence</summary>
+    <dl id="inputs"></dl>
+  </details>
+  <footer>Byte offsets start at zero. The end of each interval is excluded. Equality applies only to the two files shown.</footer>
+</main>
+<script type="application/json" id="report"><!--REPORT--></script>
+<script>/*APP*/</script>
+</body>
+</html>

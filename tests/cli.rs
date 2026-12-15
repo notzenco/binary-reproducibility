@@ -1,0 +1,277 @@
+use serde_json::{Value, json};
+use std::{
+    fs,
+    path::PathBuf,
+    process::{Command, Output},
+};
+
+struct Pair(PathBuf);
+
+impl Pair {
+    fn new(tag: &str, a: &[u8], b: &[u8]) -> Self {
+        let dir = std::env::temp_dir().join(format!("bytewhy-{}-{tag}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("private-alpha"), a).unwrap();
+        fs::write(dir.join("private-bravo"), b).unwrap();
+        Self(dir)
+    }
+
+    fn run(&self, args: &[&str], status: i32) -> Output {
+        let out = Command::new(env!("CARGO_BIN_EXE_bytewhy"))
+            .args(args)
+            .arg(self.0.join("private-alpha"))
+            .arg(self.0.join("private-bravo"))
+            .output()
+            .unwrap();
+        assert_eq!(
+            out.status.code(),
+            Some(status),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        out
+    }
+
+    fn compare(&self, exit: i32) -> Value {
+        let bytes = self.run(&["--json"], exit).stdout;
+        let report: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(report["schema_version"], 1);
+        assert!(!report.to_string().contains("private-alpha"));
+        report["comparisons"][0].clone()
+    }
+}
+impl Drop for Pair {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+#[test]
+fn identical_and_one_edit_with_known_sha256() {
+    let pair = Pair::new("same", b"abc", b"abc");
+    let same = pair.compare(0);
+    assert_eq!(same["identical"], true);
+    assert_eq!(same["ranges"], json!([]));
+    assert_eq!(
+        same["left"]["sha256"],
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+    fs::write(pair.0.join("private-bravo"), b"adc").unwrap();
+    let result = pair.compare(1);
+    assert_eq!(result["different_bytes"], 1);
+    assert_eq!(
+        result["ranges"][0]["left"],
+        json!({"start":1,"end":2,"region":"raw"})
+    );
+    assert_eq!(result["finding"]["status"], "unexplained");
+    assert_eq!(result["left"]["format"], "raw");
+    let full = pair.run(&["--json", "--bytes", "--paths"], 1).stdout;
+    let details: Value = serde_json::from_slice(&full).unwrap();
+    assert_eq!(
+        details["comparisons"][0]["ranges"][0]["left"]["preview"],
+        "62"
+    );
+    assert!(details.to_string().contains("private-alpha"));
+    assert_eq!(pair.run(&[], 1).stdout, pair.run(&[], 1).stdout);
+    assert_eq!(fs::read(pair.0.join("private-alpha")).unwrap(), b"abc");
+    assert_eq!(fs::read(pair.0.join("private-bravo")).unwrap(), b"adc");
+}
+
+#[test]
+fn insertion_deletion_and_empty_inputs_retain_positional_truth() {
+    for (tag, a, b, kind) in [
+        (
+            "insert",
+            b"abxy".as_slice(),
+            b"ab12xy".as_slice(),
+            "insertion",
+        ),
+        ("delete", b"ab12xy", b"abxy", "deletion"),
+    ] {
+        let report = Pair::new(tag, a, b).compare(1);
+        assert_eq!(
+            report["single_edit"],
+            json!({"kind":kind,"offset":2,"length":2})
+        );
+        assert_eq!(report["different_bytes"], 4);
+        assert_eq!(report["ranges"].as_array().unwrap().len(), 2);
+        let missing = if kind == "insertion" { "left" } else { "right" };
+        assert!(report["ranges"][1][missing].is_null());
+    }
+    assert_eq!(
+        Pair::new("empty", b"", b"").compare(0)["different_bytes"],
+        0
+    );
+    assert_eq!(
+        Pair::new("grow", b"", b"x").compare(1)["different_bytes"],
+        1
+    );
+    assert!(Pair::new("complex", b"123", b"2B34").compare(1)["single_edit"].is_null());
+}
+
+#[test]
+fn input_and_usage_errors_exit_two() {
+    let pair = Pair::new("error", b"1", b"2");
+    pair.run(&["--nope"], 2);
+    pair.run(&["--json", "--html"], 2);
+    fs::remove_file(pair.0.join("private-alpha")).unwrap();
+    let out = pair.run(&[], 2);
+    assert!(out.stdout.is_empty());
+    assert!(!out.stderr.is_empty());
+    fs::create_dir(pair.0.join("private-alpha")).unwrap();
+    pair.run(&[], 2);
+}
+
+#[test]
+fn fragmented_large_input_keeps_largest_and_bounds_the_report() {
+    let a = vec![0; 8 * 1024 * 1024];
+    let mut b = a.clone();
+    for v in b.iter_mut().step_by(2) {
+        *v = 1;
+    }
+    b.extend([2; 100]);
+    let pair = Pair::new("many", &a, &b);
+    let result = pair.compare(1);
+    assert_eq!(result["different_bytes"], a.len() / 2 + 100);
+    assert_eq!(result["range_count"], a.len() / 2 + 1);
+    assert_eq!(result["ranges"].as_array().unwrap().len(), 256);
+    assert_eq!(result["ranges"][255]["right"]["start"], a.len());
+    assert_eq!(result["omitted_ranges"], a.len() / 2 + 1 - 256);
+    assert!(pair.run(&["--html", "--bytes"], 1).stdout.len() < 180_000);
+}
+
+// A thin 64-bit object with one file-backed section, a gap and a tail.
+fn macho(name: &[u8], offset: usize) -> Vec<u8> {
+    let mut b = vec![0; offset + 6];
+    let mut put = |p: usize, v: u32| b[p..p + 4].copy_from_slice(&v.to_le_bytes());
+    for (pos, val) in [
+        (0, 0xfeedfacf),
+        (4, 0x100000c),
+        (12, 1),
+        (16, 1),
+        (20, 152),
+        (32, 0x19),
+        (36, 152),
+        (64, 4),
+        (72, offset as u32),
+        (80, 4),
+        (96, 1),
+        (144, 4),
+        (152, offset as u32),
+    ] {
+        put(pos, val);
+    }
+    b[104..104 + name.len()].copy_from_slice(name);
+    b[120..126].copy_from_slice(b"__TEXT");
+    b[offset..offset + 4].copy_from_slice(b"abcd");
+    b
+}
+
+#[test]
+fn shifted_data_is_distinct_from_content_changes() {
+    let a = macho(b"__text", 192);
+    let mut b = macho(b"__text", 200);
+    let moved = Pair::new("moved", &a, &b).compare(1);
+    assert_eq!(moved["sections"][0]["status"], "moved");
+    assert_eq!(moved["sections"][0]["different_bytes"], 0);
+    assert_eq!(moved["sections"][0]["left"]["start"], 192);
+    assert_eq!(moved["sections"][0]["right"]["start"], 200);
+    b[201] = b'e';
+    let changed = Pair::new("both", &a, &b).compare(1);
+    assert_eq!(changed["sections"][0]["status"], "moved_and_changed");
+    assert_eq!(changed["sections"][0]["different_bytes"], 1);
+    assert_eq!(changed["sections"][0]["first_change"], 1);
+}
+
+#[test]
+fn header_gap_section_and_tail_are_all_counted() {
+    let a = macho(b"__text", 192);
+    let mut b = a.clone();
+    for off in [24, 191, 192, 195, 196] {
+        b[off] ^= 1;
+    }
+    let result = Pair::new("gap", &a, &b).compare(1);
+    assert_eq!(result["different_bytes"], 5);
+    let labels: Vec<_> = result["ranges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["left"]["region"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        labels,
+        [
+            "header / commands",
+            "gap / padding",
+            "__TEXT,__text",
+            "__TEXT,__text",
+            "trailing / link data"
+        ]
+    );
+}
+
+#[test]
+fn raw_fallback_for_truncated_or_unsupported_data() {
+    let bytes = macho(b"__text", 192);
+    for len in [4, 31, 90, 194] {
+        let r = Pair::new(&format!("short{len}"), &bytes[..len], b"123").compare(1);
+        assert_eq!(r["left"]["format"], "raw");
+        assert!(r["left"]["warning"].as_str().unwrap().contains("Mach-O"));
+        assert_eq!(r["right"]["format"], "raw");
+        assert!(r["right"]["warning"].is_string());
+    }
+}
+
+#[test]
+fn html_is_offline_private_and_escapes_file_derived_text() {
+    let a = macho(b"</script><img>", 192);
+    let mut b = a.clone();
+    b[193] = 0;
+    let pair = Pair::new("escape", &a, &b);
+    let html = String::from_utf8(pair.run(&["--html"], 1).stdout).unwrap();
+    assert!(!html.contains("</script><img>"));
+    assert!(
+        html.contains(r"\u003c/script\u003e\u003cimg\u003e")
+            || html.contains("&lt;/script&gt;&lt;img&gt;")
+    );
+    assert!(!html.contains("private-alpha"));
+    assert!(!html.contains("61626364"));
+    assert!(!html.contains("https://"));
+    assert!(!html.contains("innerHTML"));
+    assert_eq!(html.as_bytes(), pair.run(&["--html"], 1).stdout);
+}
+
+#[test]
+fn singular_counts_and_format_limits_are_explicit() {
+    let pair = Pair::new("singular", b"x", b"y");
+    let out = String::from_utf8(pair.run(&[], 1).stdout).unwrap();
+    assert!(out.contains("1 differing byte in 1 range\n"), "{out}");
+    let report = pair.compare(1);
+    assert_eq!(report["range_limit"], 256);
+    assert_eq!(report["hex_byte_limit"], 16);
+    fs::File::create(pair.0.join("private-bravo"))
+        .unwrap()
+        .set_len(256 * 1024 * 1024 + 1)
+        .unwrap();
+    let err = pair.run(&[], 2);
+    assert!(String::from_utf8_lossy(&err.stderr).contains("256 MiB"));
+}
+
+#[test]
+fn byte_preview_is_capped_and_html_embeds_the_json_result() {
+    let pair = Pair::new("preview", &[0x2a; 64], &[0x2b; 64]);
+    let json: Value = serde_json::from_slice(&pair.run(&["--json", "--bytes"], 1).stdout).unwrap();
+    let html = String::from_utf8(pair.run(&["--html", "--bytes"], 1).stdout).unwrap();
+    let data = html
+        .split_once("id=\"report\">")
+        .unwrap()
+        .1
+        .split_once("</script>")
+        .unwrap()
+        .0;
+    assert_eq!(serde_json::from_str::<Value>(data).unwrap(), json);
+    let preview = json["comparisons"][0]["ranges"][0]["right"]["preview"]
+        .as_str()
+        .unwrap();
+    assert_eq!(preview.split(' ').collect::<Vec<_>>(), ["2b"; 16]);
+}

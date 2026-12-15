@@ -1,0 +1,193 @@
+"use strict";
+const el = id => document.getElementById(id);
+const report = JSON.parse(el("report").textContent);
+const counts = new Intl.NumberFormat("en-US");
+const n = value => counts.format(value);
+const bytes = x => n(x) + (x === 1 ? " byte" : " bytes");
+const differs = x => bytes(x) + (x === 1 ? " differs" : " differ");
+const span = r => r ? "[" + r.start + ", " + r.end + ")" : "absent";
+const width = r => (r.left || r.right).end - (r.left || r.right).start;
+const bySize = (a, b) => width(b) - width(a);
+const names = {original:"Original", mapped:"Mapped", control:"Control", pair:"File comparison"};
+const descriptions = {original:"Different roots", mapped:"Same path mapping", control:"Source change", pair:"Original bytes"};
+const fileLabels = {original:["Alpha","Bravo"], mapped:["Alpha · mapped","Bravo · mapped"],
+                    control:["Bravo · mapped","Bravo · edited"], pair:["Left input","Right input"]};
+const sides = [["A","left"],["B","right"]];
+const status = s => s.status.replaceAll("_"," ");
+let pair, ranges, section;
+
+function add(parent, tag, text, cls) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (cls) item.className = cls;
+  parent.append(item);
+  return item;
+}
+
+function showBuild(index) {
+  pair = report.comparisons[index];
+  Array.from(el("steps").children).forEach((btn, i) => btn.setAttribute("aria-pressed", i === index));
+  el("stage").textContent = descriptions[pair.id] + "   /   " + pair.left.format +
+      (pair.left.format !== pair.right.format ? " + " + pair.right.format : "");
+  el("verdict").textContent = pair.identical ? "Byte-identical" : differs(pair.different_bytes);
+  el("verdict").classList.toggle("same",pair.identical);
+  const largest = pair.ranges.slice().sort(bySize)[0];
+  const lead = el("lead");
+  lead.replaceChildren();
+  if (largest) {
+    const regions = [...new Set([largest.left?.region, largest.right?.region].filter(Boolean))];
+    lead.append(pair.range_count === 1 ? "One range in " : "Largest of " + n(pair.range_count) + " ranges · " + bytes(width(largest)) + " in ");
+    add(lead,"code",regions.join(" ↔ "));
+  } else {
+    lead.textContent = bytes(pair.left.size) + " compared · 0 differing ranges";
+  }
+  el("confidence").textContent = pair.finding.status;
+  el("confidence").className = pair.finding.status;
+  el("explanation").textContent = pair.finding.explanation;
+  const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
+  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
+  el("warnings").hidden = !warnings.length;
+  el("warnings").textContent = warnings.join(" ");
+  const files = el("files");
+  files.replaceChildren();
+  sides.forEach(([letter,side],i) => {
+    const file = pair[side];
+    const row = add(files,"div",undefined,"file");
+    add(row,"span",letter,"tag");
+    const info = add(row,"div");
+    add(info,"b",fileLabels[pair.id][i]);
+    info.append(bytes(file.size) + " · " + file.format);
+    if (file.path) add(info,"div", file.path);
+    add(row,"code",file.sha256);
+  });
+
+  const select = el("section");
+  select.replaceChildren(new Option("All file offsets",""));
+  pair.sections.forEach(s => select.add(new Option(s.name + " · " + status(s),s.name)));
+  select.disabled = !pair.sections.length;
+  const initial = pair.sections.find(s => s.name === largest?.left?.region || s.name === largest?.right?.region);
+  select.value = initial?.name || "";
+  chooseSection(largest);
+}
+
+function chooseSection(preferred) {
+  section = pair.sections.find(s => s.name === el("section").value);
+  ranges = pair.ranges.filter(r => !section || r.left?.region === section.name || r.right?.region === section.name);
+  const select = el("range");
+  select.replaceChildren();
+  const best = preferred || ranges.slice().sort(bySize)[0];
+  ranges.forEach((r, i) => select.add(new Option((i+1) + "/" + ranges.length + "  " + span(r.left || r.right), String(i))));
+  if (!ranges.length) select.add(new Option(pair.omitted_ranges ? "No retained range" : "No differences","0"));
+  select.disabled = !ranges.length;
+  select.selectedIndex = Math.max(0,ranges.indexOf(best));
+  inspect();
+}
+
+function inspect() {
+  const index = el("range").selectedIndex;
+  const active = ranges[index];
+  el("prev").disabled = index <= 0;
+  el("next").disabled = index + 1 >= ranges.length;
+  el("status").textContent = section
+    ? "Section " + status(section) + " · " + differs(section.different_bytes) + " by section offset" +
+      (section.first_change === null ? "" : " · First difference at +" + section.first_change)
+    : active ? "Selected range · " + bytes(width(active)) +
+      (!active.left ? " beyond the end of A" : !active.right ? " beyond the end of B" : " at matching file offsets") :
+      pair.identical ? "All original bytes match." : "No retained differences here.";
+  const container = el("sides");
+  container.replaceChildren();
+  sides.forEach(([letter,side],i) => {
+    const card = add(container,"div",undefined,"side");
+    const title = add(card,"div",undefined,"side-title");
+    add(title,"span",letter,"tag");
+    const hit = active?.[side];
+    title.append(hit?.region || (active ? "End of file" : section?.name || fileLabels[pair.id][i]));
+    const bounds = section ? section[side] : {start:0,end:pair[side].size};
+    add(card,"p",active ? span(hit) : span(bounds),"address");
+    let note = (section ? "Section " : "File ") + span(bounds);
+    if (section && bounds && section.first_change !== null) {
+      const at = bounds.start + section.first_change;
+      note += at < bounds.end ? " · First change at " + at : " · End of section";
+    }
+    if (!active && bounds) note = bytes(bounds.end-bounds.start) + (section ? " in section" : " in file");
+    add(card,"p",note,"meta");
+    if (hit?.preview) add(card,"code",hit.preview + (width(active)>pair.hex_byte_limit?" …":""),"hex");
+  });
+  el("hint").textContent = (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
+    (active && !(active.left?.preview || active.right?.preview) ? "Byte previews withheld. Use --bytes to include them." :
+    "The tracks share a common file offset scale.");
+  drawMap(active);
+}
+
+function drawMap(active) {
+  const map = el("map");
+  map.replaceChildren();
+  const scale = 100 / Math.max(1,pair.left.size,pair.right.size);
+  sides.forEach(([letter,side]) => {
+    const lane = add(map,"div",undefined,"lane");
+    add(lane,"span",letter);
+    const track = add(lane,"div",undefined,"track");
+    function mark(bounds,cls,title,action) {
+      if (!bounds || bounds.start === bounds.end) return;
+      const item = add(track,"div",undefined,cls);
+      item.style.left = "min(" + bounds.start*scale + "%, calc(100% - 4px))";
+      item.style.width = (bounds.end-bounds.start)*scale + "%";
+      item.title = title + " " + span(bounds);
+      if (action) item.onclick = action;
+    }
+    mark({start:0,end:pair[side].size},"base","File");
+    for (const s of pair.sections) {
+      mark(s[side],s===section?"chosen":"match",s.name,() => {
+        el("section").value = s.name;
+        chooseSection();
+      });
+    }
+    for (const r of pair.ranges) {
+      mark(r[side],r===active?"delta active":"delta","Different",() => {
+        el("section").value = pair.sections.find(s=>s.name===r[side].region)?.name || "";
+        chooseSection(r);
+      });
+    }
+    add(lane,"span",n(pair[side].size)+" B","size");
+  });
+}
+
+el("kind").textContent = report.experiment ? "Rebuild experiment" : "Binary comparison";
+el("version").textContent = "Offline report / v" + report.schema_version;
+el("section").onchange = () => chooseSection();
+el("range").onchange = inspect;
+for (const [id,delta] of [["prev",-1],["next",1]]) {
+  el(id).onclick = () => {
+    el("range").selectedIndex += delta;
+    inspect();
+    if (el(id).disabled) el("range").focus();
+  };
+}
+el("steps").hidden = report.comparisons.length === 1;
+report.comparisons.forEach((c,index) => {
+  const button = add(el("steps"),"button",undefined,"step");
+  const title = add(button,"div");
+  add(title,"b",names[c.id]);
+  add(title,"span",c.identical ? "Identical" : bytes(c.different_bytes) + " changed");
+  add(button,"div",c.identical ? "=" : "≠","symbol").setAttribute("aria-hidden","true");
+  button.onclick = () => showBuild(index);
+});
+
+const e = report.experiment;
+el("experiment").hidden = !e;
+if (e) {
+  const show = (key,value) => {
+    add(el("inputs"),"dt",key);
+    add(el("inputs"),"dd",value);
+  };
+  show("Original roots","alpha and bravo · full root strings in both objects at " + (e.root_matches.map(span).join(", ") || "no shared offset"));
+  show("Mapped roots","/build in both objects at " + (e.mapped_matches.map(span).join(", ") || "no shared offset"));
+  show("Attribution",bytes(e.root_bytes)+" overlap the roots. "+bytes(e.unexplained_bytes)+" unexplained in the original pair.");
+  show("Compiler",e.compiler);
+  show("Command","rustc "+e.flags.join(" ")+" -o meter.o fixture.rs");
+  show("Rebuild flag",e.mapping);
+  show("Control",e.change);
+  show("Source SHA-256",e.source_sha256);
+  show("Edited SHA-256",e.changed_source_sha256);
+}
+showBuild(0);
