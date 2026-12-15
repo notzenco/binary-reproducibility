@@ -295,3 +295,34 @@ fn changed_code_is_not_attributed_to_debug_paths() {
             .contains("unexplained")
     );
 }
+
+#[test]
+fn all_renderers_show_the_chain_without_disclosing_debug_text() {
+    let a = apple_case(b"/do-not-display", |_| {});
+    let b = apple_case(b"/src", |_| {});
+    let r = bytewhy::Report::pair(compare_bytes(&a, &b, Options::default()));
+    let text = r.terminal();
+    let html = r.html().unwrap();
+    assert!(text.contains("DW_AT_comp_dir"));
+    assert!(text.contains("3 linked references"));
+    assert!(text.contains("A [436..440)"));
+    assert!(text.contains("Verify"));
+    assert!(html.contains("Debug evidence"));
+    assert!(html.contains("String references"));
+    for rendered in [text, html, r.json().unwrap()] {
+        assert!(!rendered.contains("/do-not-display"));
+        assert!(!rendered.contains("file.rs"));
+    }
+}
+
+#[test]
+fn errors_are_visible_outside_json() {
+    let (i, s) = unit(b"/src", b"main", b"cc");
+    let r = bytewhy::Report::pair(compare_bytes(
+        &fixture(&i, &s),
+        &fixture(&i[..10], &s),
+        Options::default(),
+    ));
+    assert!(r.terminal().contains("Invalid or incomplete DWARF"));
+    assert!(r.html().unwrap().contains("dwarf?.warnings"));
+}

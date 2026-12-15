@@ -1,4 +1,4 @@
-use crate::{Report, Span};
+use crate::{Comparison, Report, Span};
 use std::fmt::Write;
 
 impl Report {
@@ -10,13 +10,18 @@ impl Report {
             .replace('>', r"\u003e");
         Ok(include_str!("report/index.html")
             .replacen("/*STYLE*/", include_str!("report/style.css"), 1)
+            .replacen("/*EVIDENCE*/", include_str!("report/evidence.js"), 1)
             .replacen("/*APP*/", include_str!("report/view.js"), 1)
             .replacen("<!--REPORT-->", &json, 1))
     }
 
     pub fn terminal(&self) -> String {
         let mut out = String::new();
-        for pair in &self.comparisons {
+        for pair in self
+            .comparisons
+            .iter()
+            .chain(self.experiment.iter().map(|e| &e.mapping_effect))
+        {
             let verdict = if pair.identical {
                 "IDENTICAL"
             } else {
@@ -47,6 +52,7 @@ impl Report {
                 pair.finding.status, pair.finding.explanation
             )
             .unwrap();
+            evidence(&mut out, pair);
             for (side, file) in [("A", &pair.left), ("B", &pair.right)] {
                 writeln!(
                     out,
@@ -154,4 +160,67 @@ fn span(side: Option<&Span>) -> String {
 
 fn plural(count: usize) -> &'static str {
     if count == 1 { "" } else { "s" }
+}
+
+fn evidence(out: &mut String, pair: &Comparison) {
+    let Some(d) = &pair.dwarf else { return };
+    for note in &d.warnings {
+        writeln!(out, "  Partial analysis  {note}").unwrap();
+    }
+    if let Some(alt) = pair.finding.alternative {
+        writeln!(out, "  Alternatives  {alt}").unwrap()
+    }
+    if let Some(action) = pair.finding.verification {
+        writeln!(out, "  Verify  {action}").unwrap()
+    }
+    if pair.identical {
+        return;
+    }
+    let changes = d.attributes.iter().filter(|a| a.changed);
+    for a in changes.clone().take(3) {
+        writeln!(
+            out,
+            "  Unit {}  {}   A {} → {}   B {} → {}",
+            a.unit,
+            a.name,
+            bounds(Some(&a.left.field)),
+            bounds(Some(&a.left.string)),
+            bounds(Some(&a.right.field)),
+            bounds(Some(&a.right.string))
+        )
+        .unwrap();
+    }
+    if changes.count() > 3 {
+        writeln!(out, "  Further unit changes in JSON and HTML.").unwrap()
+    }
+    if let Some(delta) = d.table_delta {
+        writeln!(
+            out,
+            "  __debug_str  {delta:+} B   {} linked reference{}   {} sections moved intact",
+            d.linked_references,
+            plural(d.linked_references),
+            d.moved_unchanged
+        )
+        .unwrap();
+    }
+    for g in d.references.iter().filter(|g| g.shifted > 0) {
+        writeln!(
+            out,
+            "  {}   {} shifted, {} linked, {} changed field bytes",
+            g.section, g.shifted, g.linked, g.shifted_bytes
+        )
+        .unwrap();
+        if let Some(s) = g.samples.first() {
+            writeln!(
+                out,
+                "    {}   A {} → {}   B {} → {}",
+                s.name,
+                bounds(Some(&s.left.field)),
+                bounds(Some(&s.left.string)),
+                bounds(Some(&s.right.field)),
+                bounds(Some(&s.right.string))
+            )
+            .unwrap();
+        }
+    }
 }

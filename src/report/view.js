@@ -1,6 +1,8 @@
 "use strict";
 const el = id => document.getElementById(id);
 const report = JSON.parse(el("report").textContent);
+const builds = report.comparisons.slice();
+if (report.experiment?.mapping_effect) builds.push(report.experiment.mapping_effect);
 const counts = new Intl.NumberFormat("en-US");
 const n = value => counts.format(value);
 const bytes = x => n(x) + (x === 1 ? " byte" : " bytes");
@@ -8,10 +10,10 @@ const differs = x => bytes(x) + (x === 1 ? " differs" : " differ");
 const span = r => r ? "[" + r.start + ", " + r.end + ")" : "absent";
 const width = r => (r.left || r.right).end - (r.left || r.right).start;
 const bySize = (a, b) => width(b) - width(a);
-const names = {original:"Original", mapped:"Mapped", control:"Control", pair:"File comparison"};
-const descriptions = {original:"Different roots", mapped:"Same path mapping", control:"Source change", pair:"Original bytes"};
+const names = {original:"Original", mapped:"Mapped", control:"Control", impact:"Mapping effect", pair:"File comparison"};
+const descriptions = {original:"Different roots", mapped:"Same path mapping", control:"Source change", impact:"Same root · Original vs mapped", pair:"Original bytes"};
 const fileLabels = {original:["Alpha","Bravo"], mapped:["Alpha · mapped","Bravo · mapped"],
-                    control:["Bravo · mapped","Bravo · edited"], pair:["Left input","Right input"]};
+                    impact:["Alpha · original","Alpha · mapped"], control:["Bravo · mapped","Bravo · edited"], pair:["Left input","Right input"]};
 const sides = [["A","left"],["B","right"]];
 const status = s => s.status.replaceAll("_"," ");
 let pair, ranges, section;
@@ -25,7 +27,7 @@ function add(parent, tag, text, cls) {
 }
 
 function showBuild(index) {
-  pair = report.comparisons[index];
+  pair = builds[index];
   Array.from(el("steps").children).forEach((btn, i) => btn.setAttribute("aria-pressed", i === index));
   el("stage").textContent = descriptions[pair.id] + "   /   " + pair.left.format +
       (pair.left.format !== pair.right.format ? " + " + pair.right.format : "");
@@ -45,6 +47,8 @@ function showBuild(index) {
   el("confidence").className = pair.finding.status;
   el("explanation").textContent = pair.finding.explanation;
   const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
+  for (const note of pair.dwarf?.warnings || []) warnings.push("Partial analysis · " + note);
+  showEvidence(pair.dwarf);
   if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
   el("warnings").hidden = !warnings.length;
   el("warnings").textContent = warnings.join(" ");
@@ -163,8 +167,8 @@ for (const [id,delta] of [["prev",-1],["next",1]]) {
     if (el(id).disabled) el("range").focus();
   };
 }
-el("steps").hidden = report.comparisons.length === 1;
-report.comparisons.forEach((c,index) => {
+el("steps").hidden = builds.length === 1;
+builds.forEach((c,index) => {
   const button = add(el("steps"),"button",undefined,"step");
   const title = add(button,"div");
   add(title,"b",names[c.id]);

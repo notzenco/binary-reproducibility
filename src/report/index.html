@@ -30,6 +30,23 @@
   </section>
   <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
   <p class="warning" id="warnings" hidden></p>
+  <section class="panel" id="evidence" aria-labelledby="evidenceTitle" hidden>
+    <div class="head">
+      <h2 id="evidenceTitle">Debug evidence</h2>
+      <span id="codeStatus"></span>
+    </div>
+    <div id="facts"></div>
+    <div id="advice"></div>
+    <div id="trace">
+      <label>Inspect a field<select id="field"></select></label>
+      <div id="links" aria-live="polite"></div>
+    </div>
+    <details id="referenceDetails">
+      <summary>String references</summary>
+      <div id="refs"></div>
+      <p class="hint">A shifted field points to identical text at a new offset. A link also requires the exact shift predicted by the directory replacement. Samples show up to four shifts per section.</p>
+    </details>
+  </section>
   <section class="panel" aria-labelledby="mapTitle">
     <div class="head">
       <h2 id="mapTitle">Byte map</h2>
@@ -61,6 +78,7 @@
   <footer>Byte offsets start at zero. The end of each interval is excluded. Equality applies only to the two files shown.</footer>
 </main>
 <script type="application/json" id="report"><!--REPORT--></script>
-<script>/*APP*/</script>
+<script>/*EVIDENCE*/
+/*APP*/</script>
 </body>
 </html>
