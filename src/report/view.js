@@ -10,9 +10,9 @@ const differs = x => bytes(x) + (x === 1 ? " differs" : " differ");
 const span = r => r ? "[" + r.start + ", " + r.end + ")" : "absent";
 const width = r => (r.left || r.right).end - (r.left || r.right).start;
 const bySize = (a, b) => width(b) - width(a);
-const names = {original:"Original", mapped:"Mapped", control:"Control", impact:"Mapping effect", pair:"File comparison"};
-const descriptions = {original:"Different roots", mapped:"Same path mapping", control:"Source change", impact:"Same root · Original vs mapped", pair:"Original bytes"};
-const fileLabels = {original:["Alpha","Bravo"], mapped:["Alpha · mapped","Bravo · mapped"],
+const names = {before:"Before",after:"After",original:"Original", mapped:"Mapped", control:"Control", impact:"Mapping effect", pair:"File comparison"};
+const descriptions = {before:"Before rebuild",after:"After rebuild",original:"Different roots", mapped:"Same path mapping", control:"Source change", impact:"Same root · Original vs mapped", pair:"Original bytes"};
+const fileLabels = {before:["A · original","B · original"],after:["A · rebuilt","B · rebuilt"],original:["Alpha","Bravo"], mapped:["Alpha · mapped","Bravo · mapped"],
                     impact:["Alpha · original","Alpha · mapped"], control:["Bravo · mapped","Bravo · edited"], pair:["Left input","Right input"]};
 const sides = [["A","left"],["B","right"]];
 const status = s => s.status.replaceAll("_"," ");
@@ -156,7 +156,7 @@ function drawMap(active) {
   });
 }
 
-el("kind").textContent = report.experiment ? "Rebuild experiment" : "Binary comparison";
+el("kind").textContent = report.verification ? "Rebuild verification" : report.experiment ? "Rebuild experiment" : "Binary comparison";
 el("version").textContent = "v" + report.tool_version + " · Offline report";
 el("section").onchange = () => chooseSection();
 el("range").onchange = inspect;
@@ -194,4 +194,75 @@ if (e) {
   show("Source SHA-256",e.source_sha256);
   show("Edited SHA-256",e.changed_source_sha256);
 }
-showBuild(0);
+if (report.verification) showVerification(report.verification);
+showBuild(report.verification ? 1 : 0);
+
+function showVerification(v) {
+  el("verification").hidden = false;
+  document.querySelector(".hero").before(el("steps"));
+  el("outcome").textContent = {
+    identical:"Both pairs match internally", resolved:"Rebuilt files match",
+    still_different:"Rebuilt files still differ", regressed:"New differences after rebuild"
+  }[v.outcome];
+  const summary = builds.map(c => n(c.different_bytes));
+  el("verifySummary").textContent = summary[0] + " differing positions before · " + summary[1] +
+    " after. The four files alone cannot establish the cause.";
+  const list = [];
+  let omitted = 0;
+  for (const [key,title,hint] of [
+      ["cleared","Cleared","No longer differ"],
+      ["persisted","Persisted","Same unequal bytes"],
+      ["changed","Changed","Still unequal, new values"],
+      ["introduced","Introduced","Only differ after rebuild"]]) {
+    const g = v[key];
+    const card = add(el("history"),"div");
+    add(card,"b",title);
+    add(card,"strong",n(g.bytes));
+    add(card,"span",hint);
+    omitted += g.omitted_ranges;
+    for (const range of g.ranges) {
+      el("historyRange").add(new Option(title + " · " + span(range),String(list.length)));
+      list.push(range);
+    }
+  }
+  for (const [side,check] of [["A",v.left_code],["B",v.right_code]]) {
+    const column = add(el("codeChecks"),"div");
+    add(column,"b","Code " + side + " · " + check.status,check.status === "changed" ? "change" : "");
+    add(column,"span",n(check.sections_checked)+" executable sections checked");
+    if (check.changes.length) {
+      const details = add(column,"details");
+      add(details,"summary","Changed sections ("+n(check.changes.length)+")");
+      for (const s of check.changes) {
+        add(details,"p",s.name+" · "+status(s)+" · "+span(s.left)+" → "+span(s.right));
+      }
+    }
+  }
+  el("positions").hidden = !list.length;
+  if (!list.length) return;
+  function locate() {
+    const target = list[el("historyRange").selectedIndex];
+    el("locate").replaceChildren();
+    for (const [index,c] of builds.entries()) {
+      const hit = c.ranges.find(r => {
+        const extent = r.left || r.right;
+        return extent.start <= target.start && target.start < extent.end;
+      });
+      const label = names[c.id];
+      if (!hit) {
+        const match = index === 0 ? v.introduced : v.cleared;
+        add(el("locate"),"span",label + (match.ranges.includes(target) ? " · No mismatch" : " · Range omitted"));
+        continue;
+      }
+      const button = add(el("locate"),"button","Inspect " + label + " at " + n(target.start));
+      button.onclick = () => {
+        showBuild(index);
+        el("section").value = "";
+        chooseSection(hit);
+        el("range").focus();
+      };
+    }
+    el("historyNote").textContent = omitted ? n(omitted)+" history ranges omitted across categories." : "";
+  }
+  el("historyRange").onchange = locate;
+  locate();
+}

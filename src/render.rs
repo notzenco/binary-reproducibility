@@ -17,6 +17,9 @@ impl Report {
 
     pub fn terminal(&self) -> String {
         let mut out = String::new();
+        if let Some(check) = &self.verification {
+            verification(&mut out, check);
+        }
         for pair in self
             .comparisons
             .iter()
@@ -223,4 +226,63 @@ fn evidence(out: &mut String, pair: &Comparison) {
             .unwrap();
         }
     }
+}
+
+fn verification(out: &mut String, check: &crate::verify::Verification) {
+    use crate::verify::Outcome;
+    let title = match check.outcome {
+        Outcome::Identical => "IDENTICAL  Both pairs match internally.",
+        Outcome::Resolved => "RESOLVED  Rebuilt files match.",
+        Outcome::StillDifferent => "STILL DIFFERENT  Rebuilt files differ.",
+        Outcome::Regressed => "REGRESSED  Only the original pair matches.",
+    };
+    writeln!(out, "{title} Cause unverified.").unwrap();
+    for (label, group) in [
+        ("cleared", &check.cleared),
+        ("persisted", &check.persisted),
+        ("changed but still different", &check.changed),
+        ("introduced", &check.introduced),
+    ] {
+        write!(out, "  {} {label}", group.bytes).unwrap();
+        for span in group.ranges.iter().take(3) {
+            write!(out, "  [{}..{})", span.start, span.end).unwrap();
+        }
+        if group.range_count > 3 {
+            write!(
+                out,
+                "  (3 of {} ranges, {} omitted in JSON and HTML)",
+                group.range_count, group.omitted_ranges
+            )
+            .unwrap();
+        }
+        out.push('\n');
+    }
+    writeln!(
+        out,
+        "  Positions use equal file offsets. A shift can change these counts."
+    )
+    .unwrap();
+    for (label, code) in [("A", &check.left_code), ("B", &check.right_code)] {
+        writeln!(
+            out,
+            "  Code {label}: {} ({} sections checked)",
+            code.status, code.sections_checked
+        )
+        .unwrap();
+        for section in code.changes.iter().take(4) {
+            writeln!(
+                out,
+                "    {}  {}  before {}  after {}",
+                section.name,
+                section.status,
+                bounds(section.left.as_ref()),
+                bounds(section.right.as_ref())
+            )
+            .unwrap();
+        }
+        if code.changes.len() > 4 {
+            writeln!(out, "    Further changes in JSON and HTML.").unwrap();
+        }
+    }
+    out.push('\n');
 }

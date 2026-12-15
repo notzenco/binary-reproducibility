@@ -20,6 +20,23 @@
 </header>
 <main class="wrap">
   <noscript>Enable local JavaScript to inspect this self-contained report.</noscript>
+  <section id="verification" hidden aria-labelledby="outcome">
+    <p class="eyebrow">Rebuild verification</p>
+    <h1 id="outcome"></h1>
+    <p id="verifySummary"></p>
+    <div class="panel">
+      <div class="head"><h2>Mismatch history</h2><span class="eyebrow">File positions</span></div>
+      <div id="history"></div>
+      <div id="codeChecks"></div>
+      <details id="positions">
+        <summary>Inspect mismatch positions</summary>
+        <p class="hint">Positions use the same file offset across all four files. Deleting bytes or moving sections can change the counts. Select a range to locate its first position in a pair.</p>
+        <label>History range<select id="historyRange"></select></label>
+        <div id="locate"></div>
+        <p class="hint" id="historyNote" aria-live="polite"></p>
+      </details>
+    </div>
+  </section>
   <section class="hero" aria-live="polite" aria-atomic="true">
     <div>
       <p class="eyebrow" id="stage"></p>

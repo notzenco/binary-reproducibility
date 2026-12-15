@@ -157,3 +157,33 @@ fn explicit_compare_alias_is_equivalent_to_the_original_pair_command() {
     assert_eq!(alias.status.code(), Some(1));
     assert_eq!(alias.stdout, run(&[]).stdout);
 }
+
+#[test]
+fn terminal_and_html_surface_outcomes_limits_and_provenance() {
+    let a = vec![0; 200];
+    let b = [1, 0].repeat(100);
+    let builds = Builds::new("render", [&a, &b, &a, &a]);
+    let terminal = String::from_utf8(builds.run(&[], 0).stdout).unwrap();
+    assert!(terminal.starts_with("RESOLVED"));
+    assert!(terminal.contains("100 cleared"));
+    assert!(terminal.contains("36 omitted"));
+    assert!(terminal.contains("Code A: unavailable"));
+    assert!(terminal.contains("Cause unverified"));
+    let html = String::from_utf8(builds.run(&["--html"], 0).stdout).unwrap();
+    assert!(html.contains("Rebuild verification"));
+    assert!(html.contains("Mismatch history"));
+    assert!(!html.contains("private-"));
+    assert!(!html.contains("innerHTML"));
+    assert!(!html.contains("https://"));
+    let embedded = html
+        .split_once("id=\"report\">")
+        .unwrap()
+        .1
+        .split_once("</script>")
+        .unwrap()
+        .0;
+    assert_eq!(
+        serde_json::from_str::<Value>(embedded).unwrap(),
+        builds.json(0)
+    );
+}

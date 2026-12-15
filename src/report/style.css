@@ -158,3 +158,26 @@ footer{padding:8px 0 32px}
   .tracerow code{font-size:12px}
   .tracerow code:last-child:before{content:"→ ";color:var(--green)}
 }
+#verification{margin-top:30px}
+#verification h1{margin-bottom:8px}
+#verifySummary,#history span,#codeChecks span,#locate span{color:var(--quiet)}
+#history,#codeChecks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+#history>div{background:#f3f6f3;padding:12px 15px;border-radius:8px}
+#history strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+#history span,#codeChecks span{display:block;font-size:13px}
+#codeChecks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#codeChecks p{font:13px/1.6 var(--mono)}
+#codeChecks summary,#positions summary{font-size:15px}
+#positions{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#positions label{margin-top:12px;max-width:440px}
+#locate{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font-size:14px}
+#locate button{padding:8px 12px}
+#verification:not([hidden]) + .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+#verification:not([hidden]) ~ .hero{margin:24px 0}
+#verification:not([hidden]) ~ .hero h1{font-size:32px}
+@media(max-width:700px){
+  #history{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #history>div{padding:9px}
+  #history strong{font-size:21px}
+  #codeChecks{grid-template-columns:1fr}
+}
