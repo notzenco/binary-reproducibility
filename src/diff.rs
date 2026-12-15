@@ -9,7 +9,17 @@ pub const PREVIEW_LIMIT: usize = 16;
 pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
     let left = Layout::read(a);
     let right = Layout::read(b);
-    let sections = match_sections(a, b, &left, &right);
+    compare_layouts(a, b, &left, &right, options)
+}
+
+pub(crate) fn compare_layouts(
+    a: &[u8],
+    b: &[u8],
+    left: &Layout,
+    right: &Layout,
+    options: Options,
+) -> Comparison {
+    let sections = match_sections(a, b, left, right, false);
     let mut raw = Raw::default();
 
     // Never let a run cross a boundary on either side, even at EOF.
@@ -43,13 +53,13 @@ pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
         .kept
         .iter()
         .map(|run| Difference {
-            left: span(a, &left, run, options.bytes),
-            right: span(b, &right, run, options.bytes),
+            left: span(a, left, run, options.bytes),
+            right: span(b, right, run, options.bytes),
         })
         .collect::<Vec<_>>();
     let identical = raw.bytes == 0;
     let single_edit = single_edit(a, b);
-    let dwarf = crate::dwarf::analyze(a, b, &left, &right, &sections);
+    let dwarf = crate::dwarf::analyze(a, b, left, right, &sections);
     let finding = if identical {
         Finding::new(
             "observation",
@@ -89,8 +99,8 @@ pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
     Comparison {
         id: "pair",
         identical,
-        left: info(a, &left),
-        right: info(b, &right),
+        left: info(a, left),
+        right: info(b, right),
         different_bytes: raw.bytes,
         range_count: raw.count,
         range_limit: RANGE_LIMIT,
@@ -178,15 +188,21 @@ fn single_edit(a: &[u8], b: &[u8]) -> Option<Edit> {
     })
 }
 
-fn match_sections(a: &[u8], b: &[u8], left: &Layout, right: &Layout) -> Vec<SectionDiff> {
+pub(crate) fn match_sections(
+    a: &[u8],
+    b: &[u8],
+    left: &Layout,
+    right: &Layout,
+    code_only: bool,
+) -> Vec<SectionDiff> {
     if left.warning.is_some() || right.warning.is_some() {
         return vec![];
     }
     let mut pairs = BTreeMap::new();
-    for region in left.sections() {
+    for region in left.sections().filter(|s| !code_only || s.executable) {
         pairs.entry(&region.name).or_insert((None, None)).0 = Some(region.span.clone());
     }
-    for region in right.sections() {
+    for region in right.sections().filter(|s| !code_only || s.executable) {
         pairs.entry(&region.name).or_insert((None, None)).1 = Some(region.span.clone());
     }
     let mut results = Vec::new();

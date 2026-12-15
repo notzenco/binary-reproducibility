@@ -296,3 +296,34 @@ fn help_version_and_report_agree_with_the_manifest() {
     assert_eq!(json["tool_version"], version);
     assert_eq!(json["schema_version"], 1);
 }
+
+#[test]
+fn verify_checks_each_builds_code_even_when_both_outputs_match() {
+    let a = macho(b"__text", 192);
+    let mut b = a.clone();
+    b[193] = 0;
+    let fixed = macho(b"__text", 200);
+    let pair = Pair::new("code", &a, &b);
+    fs::write(pair.0.join("fixed"), fixed).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_bytewhy"))
+        .current_dir(&pair.0)
+        .args([
+            "verify",
+            "--before",
+            "private-alpha",
+            "private-bravo",
+            "--after",
+            "fixed",
+            "fixed",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    let json: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let v = &json["verification"];
+    assert_eq!(v["left_code"]["status"], "unchanged");
+    assert_eq!(v["right_code"]["status"], "changed");
+    assert_eq!(v["right_code"]["changes"][0]["name"], "__TEXT,__text");
+    assert_eq!(v["right_code"]["changes"][0]["first_change"], 1);
+}

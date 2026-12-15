@@ -4,6 +4,8 @@ mod diff;
 pub mod dwarf;
 mod layout;
 mod render;
+pub mod verify;
+pub use verify::{verify_bytes, verify_files};
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -31,6 +33,8 @@ pub struct Report {
     pub comparisons: Vec<Comparison>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub experiment: Option<Experiment>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verification: Option<verify::Verification>,
 }
 
 #[derive(Serialize)]
@@ -196,6 +200,7 @@ impl Report {
             schema_version: 1,
             comparisons: vec![pair],
             experiment: None,
+            verification: None,
         }
     }
     pub fn json(&self) -> serde_json::Result<String> {

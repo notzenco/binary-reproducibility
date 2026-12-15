@@ -1,6 +1,6 @@
 mod experiment;
 
-use bytewhy::{Options, Report, compare_files};
+use bytewhy::{Options, Report, compare_files, verify_files};
 use std::{
     env,
     error::Error,
@@ -14,13 +14,15 @@ const HELP: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     "  •  Compare two local files without running them
 
-  bytewhy [--json | --html] [--paths] [--bytes] [--] A B
+  bytewhy [compare] [--json | --html] [--paths] [--bytes] [--] A B
+  bytewhy verify [--json | --html] [--paths] [--bytes] --before A B --after A2 B2
   bytewhy demo [--paths] [--bytes] NEW_DIRECTORY
 
 Default output hides paths and byte previews. --bytes includes up to 16 bytes
 per side of each retained interval. Offsets are zero-based, end exclusive.
-Use -- before names that look like options or the demo subcommand.
-Compare exits 0 identical, 1 different, 2 error. Demo exits 0 on completion,
+Use -- before names that look like options or subcommands.
+Compare exits 0 identical, 1 different, 2 error. Verify uses the after pair
+for the same exit codes. It never runs a build. Demo exits 0 on completion,
 even if mapped bytes still differ. Demo requires the pinned Apple Silicon host."
 );
 
@@ -38,9 +40,12 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let mut opts = Options::default();
     let mut paths = Vec::<PathBuf>::new();
     let mut format = None;
-    let mut demo = false;
+    let mut command = "compare";
+    let mut before = None;
+    let mut after = None;
     let mut literal = false;
-    for (index, arg) in env::args_os().skip(1).enumerate() {
+    let mut args = env::args_os().skip(1).enumerate();
+    while let Some((index, arg)) = args.next() {
         if literal {
             paths.push(arg.into());
             continue;
@@ -55,7 +60,21 @@ fn run() -> Result<u8, Box<dyn Error>> {
                 println!("bytewhy {}", env!("CARGO_PKG_VERSION"));
                 return Ok(0);
             }
-            Some("demo") if index == 0 => demo = true,
+            Some("demo") if index == 0 => command = "demo",
+            Some("compare") if index == 0 => (),
+            Some("verify") if index == 0 => command = "verify",
+            Some(flag @ ("--before" | "--after")) if command == "verify" => {
+                let pair = if flag == "--before" {
+                    &mut before
+                } else {
+                    &mut after
+                };
+                if pair.is_some() {
+                    return Err(HELP.into());
+                }
+                let mut take = || args.next().map(|(_, s)| PathBuf::from(s)).ok_or(HELP);
+                *pair = Some([take()?, take()?]);
+            }
             Some("--paths") => opts.paths = true,
             Some("--bytes") => opts.bytes = true,
             Some("--json") if format.is_none() => format = Some("json"),
@@ -64,20 +83,30 @@ fn run() -> Result<u8, Box<dyn Error>> {
             _ => paths.push(arg.into()),
         }
     }
-    let (text, code) = match (demo, paths.as_slice()) {
-        (true, [dir]) if format.is_none() => (experiment::run(dir, opts)?.terminal(), 0),
-        (false, [a, b]) => {
+    let (report, code) = match (command, paths.as_slice()) {
+        ("demo", [dir]) if format.is_none() => (experiment::run(dir, opts)?, 0),
+        ("compare", [a, b]) => {
             let pair = compare_files(a, b, opts)?;
             let code = u8::from(!pair.identical);
-            let report = Report::pair(pair);
-            let text = match format {
-                Some("json") => report.json()?,
-                Some("html") => report.html()?,
-                _ => report.terminal(),
-            };
-            (text, code)
+            (Report::pair(pair), code)
+        }
+        ("verify", []) => {
+            let old = before.as_ref().ok_or(HELP)?;
+            let new = after.as_ref().ok_or(HELP)?;
+            let report = verify_files(
+                old.each_ref().map(PathBuf::as_path),
+                new.each_ref().map(PathBuf::as_path),
+                opts,
+            )?;
+            let code = u8::from(!report.comparisons[1].identical);
+            (report, code)
         }
         _ => return Err(HELP.into()),
+    };
+    let text = match format {
+        Some("json") => report.json()?,
+        Some("html") => report.html()?,
+        _ => report.terminal(),
     };
     let mut out = io::stdout().lock();
     out.write_all(text.as_bytes())?;

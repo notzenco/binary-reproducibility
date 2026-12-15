@@ -10,6 +10,7 @@ pub(crate) struct Region {
     pub name: String,
     pub span: Range<usize>,
     pub section: bool,
+    pub executable: bool,
     pub relocations: (usize, usize),
 }
 
@@ -19,6 +20,7 @@ impl Region {
             name: name.into(),
             span,
             section: false,
+            executable: false,
             relocations: (0, 0),
         }
     }
@@ -105,6 +107,11 @@ fn macho(data: &[u8]) -> Result<Vec<Region>, &'static str> {
                 name,
                 span: offset..end,
                 section: true,
+                executable: (segment == "__TEXT" && section == "__text")
+                    || entry.flags(endian).intersects(
+                        object::macho::S_ATTR_PURE_INSTRUCTIONS
+                            | object::macho::S_ATTR_SOME_INSTRUCTIONS,
+                    ),
                 relocations: (entry.reloff(endian) as usize, entry.nreloc(endian) as usize),
             });
         }

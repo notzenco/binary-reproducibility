@@ -192,6 +192,7 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
         schema_version: 1,
         comparisons: vec![original, mapped, control],
         experiment: Some(experiment),
+        verification: None,
     };
     fs::write(dir.join("report.json"), report.json()?)?;
     fs::write(dir.join("report.html"), report.html()?)?;
