@@ -176,3 +176,73 @@ fn coincident_directory_and_producer_edits_are_not_a_single_table_edit() {
     assert_eq!(report["dwarf"]["attributes"][2]["changed"], true);
     assert!(report["dwarf"]["table_delta"].is_null());
 }
+
+// HASH v1. The DIE offset stored after the count is intentionally identical
+// to the string pointer so a blind integer scan would count it twice.
+fn apple_case(root: &[u8], mutate: impl FnOnce(&mut Vec<u8>)) -> Vec<u8> {
+    let (i, x) = unit(root, b"file.rs", b"compiler");
+    let off = root.len() as u32 + 1;
+    let mut apple = Vec::new();
+    let hash = b"file.rs".iter().fold(5381u32, |acc, &b| {
+        acc.wrapping_mul(33).wrapping_add(b as u32)
+    });
+    for word in [
+        0x48415348, 1, 1, 1, 12, 0, 1, 0x00060001, 0, hash, 44, off, 1, off, 0,
+    ] {
+        apple.extend_from_slice(&word.to_le_bytes());
+    }
+    mutate(&mut apple);
+    object(&[
+        ("__debug_info", &i),
+        ("__debug_abbrev", ABBREV),
+        ("__debug_str", &x),
+        ("__apple_names", &apple),
+    ])
+}
+
+#[test]
+fn apple_chains_count_references_but_skip_atom_values() {
+    let a = apple_case(b"/private/long", |_| {});
+    let b = apple_case(b"/src", |_| {});
+    let r = compare(&a, &b);
+    let d = &r["dwarf"];
+    assert_eq!(d["warnings"], json!([]));
+    let apple = &d["references"][1];
+    assert_eq!(apple["section"], "__DWARF,__apple_names");
+    assert_eq!(apple["shifted"], 1);
+    assert_eq!(apple["samples"][0]["left"]["field"]["start"], a.len() - 16);
+    assert_eq!(apple["samples"][0]["right"]["field"]["start"], b.len() - 16);
+    assert_eq!(apple["shifted_bytes"], 1);
+    assert_eq!(apple["linked"], 1);
+    assert_eq!(d["references"][0]["linked"], 2);
+    assert_eq!(d["linked_references"], 3);
+    assert_eq!(d["references"][0]["shifted_bytes"], 2);
+    assert_ne!(r["finding"]["status"], "confirmed");
+}
+
+#[test]
+fn incomplete_apple_chains_are_never_promoted_to_evidence() {
+    let a = apple_case(b"/first", |_| {});
+    for index in [0, 4, 28, 40, 44, 48, 56] {
+        let b = apple_case(b"/src", |bytes| {
+            bytes[index..index + 4].copy_from_slice(&u32::MAX.to_le_bytes())
+        });
+        let r = compare(&a, &b);
+        let d = &r["dwarf"];
+        assert!(d["warnings"][0].as_str().unwrap().contains("__apple_names"));
+        assert_eq!(d["references"].as_array().unwrap().len(), 1);
+        assert_eq!(d["linked_references"], 2);
+    }
+}
+
+#[test]
+fn diverging_tables_do_not_gain_links_from_a_matching_offset_delta() {
+    let a = apple_case(b"/first", |_| {});
+    let mut b = apple_case(b"/src", |_| {});
+    let i = b.windows(8).position(|x| x == b"compiler").unwrap();
+    b[i] = b'C';
+    let r = compare(&a, &b);
+    assert_eq!(r["dwarf"]["references"][1]["shifted"], 1);
+    assert_eq!(r["dwarf"]["linked_references"], 0);
+    assert!(r["dwarf"]["table_delta"].is_null());
+}

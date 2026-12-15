@@ -1,4 +1,6 @@
 //! Structural string evidence. No decoded strings are serialized.
+mod apple;
+
 use crate::layout::{Layout, Region};
 use gimli::{AttributeValue, DebugAbbrev, DebugInfo, LittleEndian};
 use serde::Serialize;
@@ -23,6 +25,8 @@ pub struct Analysis {
     /// Signed change in table size only when replacing one compilation directory
     /// reproduces the entire second table, including all other strings.
     pub table_delta: Option<i64>,
+    pub table_unit: Option<usize>,
+    pub linked_references: usize,
     pub warnings: Vec<String>,
 }
 
@@ -50,6 +54,8 @@ pub struct References {
     pub section: &'static str,
     pub compared: usize,
     pub shifted: usize,
+    pub shifted_bytes: usize,
+    pub linked: usize,
     pub changed_targets: usize,
     pub samples: Vec<Shift>,
 }
@@ -67,17 +73,44 @@ impl References {
             section,
             compared: 0,
             shifted: 0,
+            shifted_bytes: 0,
+            linked: 0,
             changed_targets: 0,
             samples: Vec::new(),
         }
     }
 
-    fn record(&mut self, name: &'static str, l: &Location, r: &Location, changed: bool) {
+    fn record(
+        &mut self,
+        name: &'static str,
+        l: &Location,
+        r: &Location,
+        changed: bool,
+        analysis: &Analysis,
+    ) {
         self.compared += 1;
         if changed {
             self.changed_targets += 1;
         } else if l.offset != r.offset {
             self.shifted += 1;
+            self.shifted_bytes += l
+                .offset
+                .to_le_bytes()
+                .iter()
+                .zip(r.offset.to_le_bytes())
+                .filter(|(a, b)| **a != *b)
+                .count();
+            if l.section == STR
+                && analysis.table_delta == Some(r.offset as i64 - l.offset as i64)
+                && analysis.attributes.iter().any(|attr| {
+                    attr.name == "DW_AT_comp_dir"
+                        && Some(attr.unit) == analysis.table_unit
+                        && l.string.start > attr.left.string.end
+                        && r.string.start > attr.right.string.end
+                })
+            {
+                self.linked += 1;
+            }
             if self.samples.len() < SAMPLE_LIMIT {
                 self.samples.push(Shift {
                     name,
@@ -327,6 +360,29 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
                     .push("Only the first 48 unit attributes are retained".into());
             }
         }
+    }
+    for attr in &result.attributes {
+        if attr.name != "DW_AT_comp_dir"
+            || !attr.changed
+            || attr.left.section != STR
+            || attr.right.section != STR
+        {
+            continue;
+        }
+        let x = a.bytes(a.region(STR).unwrap());
+        let y = b.bytes(b.region(STR).unwrap());
+        let (l, r) = (&attr.left, &attr.right);
+        if x[..l.offset] == y[..r.offset]
+            && x[l.offset + l.string.len()..] == y[r.offset + r.string.len()..]
+        {
+            result.table_unit = Some(attr.unit);
+            result.table_delta = Some(y.len() as i64 - x.len() as i64);
+            break;
+        }
+    }
+    for f in &left.fields {
+        let l = &f.location;
+        let name = f.name.static_string().unwrap_or("DW_AT_unknown");
         if l.section == INFO {
             continue;
         }
@@ -347,6 +403,7 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
             l,
             r,
             a.data[l.string.clone()] != b.data[r.string.clone()],
+            result,
         );
     }
     if group.compared
@@ -367,24 +424,6 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
             .push("Some DWARF references could not be paired by field offset and type".into());
     }
     result.references.push(group);
-    for attr in &result.attributes {
-        if attr.name != "DW_AT_comp_dir"
-            || !attr.changed
-            || attr.left.section != STR
-            || attr.right.section != STR
-        {
-            continue;
-        }
-        let x = a.bytes(a.region(STR).unwrap());
-        let y = b.bytes(b.region(STR).unwrap());
-        let (l, r) = (&attr.left, &attr.right);
-        if x[..l.offset] == y[..r.offset]
-            && x[l.offset + l.string.len()..] == y[r.offset + r.string.len()..]
-        {
-            result.table_delta = Some(y.len() as i64 - x.len() as i64);
-            break;
-        }
-    }
     Ok(())
 }
 
@@ -414,5 +453,7 @@ pub(crate) fn analyze(a: &[u8], b: &[u8], left: &Layout, right: &Layout) -> Opti
     {
         result.warnings.push(reason.into());
     }
+    apple::analyze(&a, &b, &mut result);
+    result.linked_references = result.references.iter().map(|s| s.linked).sum();
     Some(result)
 }
