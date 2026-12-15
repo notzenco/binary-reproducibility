@@ -1,4 +1,5 @@
 //! Partition file offsets, including the bytes outside sections.
+mod elf;
 use object::{
     Endianness,
     macho::MachHeader64,
@@ -27,18 +28,26 @@ impl Region {
 }
 
 pub(crate) struct Layout {
+    pub format: &'static str,
     pub regions: Vec<Region>,
     pub warning: Option<&'static str>,
 }
 
 impl Layout {
     pub fn read(data: &[u8]) -> Self {
-        match macho(data) {
+        let (format, result) = if data.starts_with(b"\x7fELF") {
+            ("ELF 64", elf::regions(data))
+        } else {
+            ("Mach-O 64", macho(data))
+        };
+        match result {
             Ok(regions) => Self {
+                format,
                 regions,
                 warning: None,
             },
             Err(reason) => Self {
+                format: "raw",
                 regions: vec![Region::other("raw", 0..data.len())],
                 warning: Some(reason),
             },
@@ -63,7 +72,7 @@ fn macho(data: &[u8]) -> Result<Vec<Region>, &'static str> {
         data.get(..4),
         Some([0xcf, 0xfa, 0xed, 0xfe] | [0xfe, 0xed, 0xfa, 0xcf])
     ) {
-        return Err("Unsupported format. Only thin 64-bit Mach-O has section analysis.");
+        return Err("Unsupported format. Expected thin 64-bit Mach-O or little-endian ELF64.");
     }
     let header = MachHeader64::<Endianness>::parse(data, 0).map_err(|_| INVALID)?;
     let endian = header.endian().map_err(|_| INVALID)?;
@@ -119,12 +128,21 @@ fn macho(data: &[u8]) -> Result<Vec<Region>, &'static str> {
     if command_end != size_of_val(header) + header.sizeofcmds(endian) as usize {
         return Err(INVALID);
     }
+    sections.push(Region::other("header / commands", 0..command_end));
+    partition(sections, data.len(), INVALID)
+}
+
+fn partition(
+    mut sections: Vec<Region>,
+    len: usize,
+    invalid: &'static str,
+) -> Result<Vec<Region>, &'static str> {
     sections.sort_by_key(|s| s.span.start);
-    let mut regions = vec![Region::other("header / commands", 0..command_end)];
-    let mut cursor = command_end;
+    let mut regions = Vec::new();
+    let mut cursor = 0;
     for section in sections {
-        if section.span.start < cursor {
-            return Err(INVALID);
+        if section.span.start < cursor || section.span.end > len {
+            return Err(invalid);
         }
         if cursor < section.span.start {
             regions.push(Region::other("gap / padding", cursor..section.span.start));
@@ -132,8 +150,8 @@ fn macho(data: &[u8]) -> Result<Vec<Region>, &'static str> {
         cursor = section.span.end;
         regions.push(section);
     }
-    if cursor < data.len() {
-        regions.push(Region::other("trailing / link data", cursor..data.len()));
+    if cursor < len {
+        regions.push(Region::other("trailing / link data", cursor..len));
     }
     Ok(regions)
 }

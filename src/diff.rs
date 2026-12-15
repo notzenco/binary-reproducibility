@@ -77,12 +77,11 @@ pub(crate) fn compare_layouts(
         )
     } else if !sections.is_empty()
         && ranges.iter().all(|r| {
-            r.left
-                .as_ref()
-                .is_some_and(|s| s.region.starts_with("__DWARF,"))
-                && r.right
-                    .as_ref()
-                    .is_some_and(|s| s.region.starts_with("__DWARF,"))
+            r.left.as_ref().is_some_and(|s| {
+                s.region.starts_with("__DWARF,") || s.region.starts_with(".debug_")
+            }) && r.right.as_ref().is_some_and(|s| {
+                s.region.starts_with("__DWARF,") || s.region.starts_with(".debug_")
+            })
         })
         && raw.count == ranges.len()
     {
@@ -140,11 +139,7 @@ fn info(data: &[u8], layout: &Layout) -> FileInfo {
     FileInfo {
         size: data.len(),
         sha256: digest(data),
-        format: if layout.warning.is_some() {
-            "raw"
-        } else {
-            "Mach-O 64"
-        },
+        format: layout.format,
         warning: layout.warning,
         path: None,
     }
@@ -195,7 +190,7 @@ pub(crate) fn match_sections(
     right: &Layout,
     code_only: bool,
 ) -> Vec<SectionDiff> {
-    if left.warning.is_some() || right.warning.is_some() {
+    if left.warning.is_some() || right.warning.is_some() || left.format != right.format {
         return vec![];
     }
     let mut pairs = BTreeMap::new();
