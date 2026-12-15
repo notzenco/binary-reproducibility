@@ -96,3 +96,11 @@ cargo test --locked --offline -j 2 -- --test-threads=2
 ```
 
 The tests cover raw ranges, section moves and edits, omissions, error exits, HTML escaping, privacy and the rebuild evidence. Native experiment tests run only on Apple Silicon macOS.
+
+## License
+
+You can use bytewhy under either the [MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE). You choose which license applies.
+
+## Contributions
+
+Unless you explicitly state otherwise, you offer any contribution you intentionally submit for inclusion in bytewhy under both licenses above, without additional terms. Recipients can choose either license.
