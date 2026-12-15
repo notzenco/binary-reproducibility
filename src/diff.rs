@@ -49,11 +49,14 @@ pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
         .collect::<Vec<_>>();
     let identical = raw.bytes == 0;
     let single_edit = single_edit(a, b);
+    let dwarf = crate::dwarf::analyze(a, b, &left, &right, &sections);
     let finding = if identical {
         Finding::new(
             "observation",
             "Every byte matches in this pair. Other environments were not tested.",
         )
+    } else if let Some(finding) = dwarf.as_ref().and_then(crate::dwarf::Analysis::hypothesis) {
+        finding
     } else if let Some(edit) = &single_edit {
         Finding::new(
             "observation",
@@ -97,7 +100,7 @@ pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
         sections,
         single_edit,
         finding,
-        dwarf: crate::dwarf::analyze(a, b, &left, &right),
+        dwarf,
     }
 }
 

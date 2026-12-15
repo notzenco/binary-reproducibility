@@ -246,3 +246,52 @@ fn diverging_tables_do_not_gain_links_from_a_matching_offset_delta() {
     assert_eq!(r["dwarf"]["linked_references"], 0);
     assert!(r["dwarf"]["table_delta"].is_null());
 }
+
+#[test]
+fn findings_name_the_specific_input_and_an_independent_check() {
+    let initial = unit(b"/first", b"lib.rs", b"compiler");
+    let a = fixture(&initial.0, &initial.1);
+    for (other, subject) in [
+        (unit(b"/other", b"lib.rs", b"compiler"), "DW_AT_comp_dir"),
+        (unit(b"/first", b"src.rs", b"compiler"), "DW_AT_name"),
+        (unit(b"/first", b"lib.rs", b"compiler2"), "DW_AT_producer"),
+    ] {
+        let b = fixture(&other.0, &other.1);
+        let report = compare(&a, &b);
+        let finding = &report["finding"];
+        assert_eq!(finding["status"], "hypothesis");
+        assert_eq!(finding["subject"], subject);
+        assert!(finding["alternative"].is_string());
+        assert!(finding["verification"].is_string());
+        assert!(finding["explanation"].as_str().unwrap().contains(subject));
+    }
+}
+
+#[test]
+fn changed_code_is_not_attributed_to_debug_paths() {
+    let make = |root: &[u8], code: u8| {
+        let (info, strings) = unit(root, b"lib.rs", b"compiler");
+        let mut data = object(&[
+            ("__debug_info", &info),
+            ("__debug_abbrev", ABBREV),
+            ("__debug_str", &strings),
+            ("__text", &[code]),
+        ]);
+        data[360..367].copy_from_slice(b"__TEXT\0");
+        data
+    };
+    let report = compare(&make(b"/first", 4), &make(b"/src", 6));
+    assert_eq!(report["dwarf"]["text_identical"], false);
+    assert!(
+        report["finding"]["explanation"]
+            .as_str()
+            .unwrap()
+            .contains("__text")
+    );
+    assert!(
+        report["finding"]["explanation"]
+            .as_str()
+            .unwrap()
+            .contains("unexplained")
+    );
+}

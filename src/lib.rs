@@ -34,6 +34,7 @@ pub struct Report {
 
 #[derive(Serialize)]
 pub struct Experiment {
+    pub mapping_effect: Comparison,
     pub compiler: String,
     pub target: &'static str,
     pub flags: Vec<&'static str>,
@@ -122,6 +123,12 @@ pub struct Edit {
 pub struct Finding {
     pub status: &'static str,
     pub explanation: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subject: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alternative: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verification: Option<&'static str>,
 }
 
 impl Finding {
@@ -129,6 +136,9 @@ impl Finding {
         Self {
             status,
             explanation: explanation.into(),
+            subject: None,
+            alternative: None,
+            verification: None,
         }
     }
 }

@@ -1,7 +1,10 @@
 //! Structural string evidence. No decoded strings are serialized.
 mod apple;
 
-use crate::layout::{Layout, Region};
+use crate::{
+    Finding, SectionDiff,
+    layout::{Layout, Region},
+};
 use gimli::{AttributeValue, DebugAbbrev, DebugInfo, LittleEndian};
 use serde::Serialize;
 use std::{collections::BTreeMap, ops::Range};
@@ -20,6 +23,8 @@ type Result<T> = std::result::Result<T, &'static str>;
 #[derive(Default, Serialize)]
 pub struct Analysis {
     pub units: usize,
+    pub text_identical: Option<bool>,
+    pub moved_unchanged: usize,
     pub attributes: Vec<UnitAttribute>,
     pub references: Vec<References>,
     /// Signed change in table size only when replacing one compilation directory
@@ -427,7 +432,13 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
     Ok(())
 }
 
-pub(crate) fn analyze(a: &[u8], b: &[u8], left: &Layout, right: &Layout) -> Option<Analysis> {
+pub(crate) fn analyze(
+    a: &[u8],
+    b: &[u8],
+    left: &Layout,
+    right: &Layout,
+    sections: &[SectionDiff],
+) -> Option<Analysis> {
     let a = Image {
         data: a,
         layout: left,
@@ -439,7 +450,14 @@ pub(crate) fn analyze(a: &[u8], b: &[u8], left: &Layout, right: &Layout) -> Opti
     if a.region(INFO).is_none() && b.region(INFO).is_none() {
         return None;
     }
-    let mut result = Analysis::default();
+    let mut result = Analysis {
+        text_identical: sections
+            .iter()
+            .find(|s| s.name == "__TEXT,__text")
+            .map(|s| s.different_bytes == 0),
+        moved_unchanged: sections.iter().filter(|s| s.status == "moved").count(),
+        ..Analysis::default()
+    };
     if !a.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
         || !b.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
     {
@@ -456,4 +474,47 @@ pub(crate) fn analyze(a: &[u8], b: &[u8], left: &Layout, right: &Layout) -> Opti
     apple::analyze(&a, &b, &mut result);
     result.linked_references = result.references.iter().map(|s| s.linked).sum();
     Some(result)
+}
+
+impl Analysis {
+    pub(crate) fn hypothesis(&self) -> Option<Finding> {
+        let (subject,label,alternative,verification)=[
+            ("DW_AT_comp_dir","Compilation directory",
+             "A different build root or a different path mapping can change this value.",
+             "Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes."),
+            ("DW_AT_producer","Compiler description",
+             "Compiler versions and recorded compiler options can both affect this string.",
+             "Pin the compiler build and flags, rebuild both inputs and compare again."),
+            ("DW_AT_name","Compilation unit name",
+             "The source filename, generated unit name or path mapping may have changed.",
+             "Check the source hashes, then rebuild with the same relative source name and mapping."),
+        ].into_iter().find(|(name,..)|self.attributes.iter().any(|a|a.changed && a.name==*name))?;
+        let mut explanation = format!("{label} changed ({subject}).");
+        if let Some(delta) = self.table_delta {
+            explanation.push_str(
+                " Replacing the directory alone reproduces the second debug string table.",
+            );
+            if delta != 0 {
+                explanation.push_str(&format!(" Table size changed by {delta:+} B."));
+            }
+        }
+        if self.linked_references > 0 {
+            explanation.push_str(&format!(
+                " {} references shifted with it and still resolve to identical strings.",
+                self.linked_references
+            ));
+        }
+        match self.text_identical {
+            Some(true) => explanation.push_str(" The __text bytes match."),
+            Some(false) => explanation.push_str(" The __text differences remain unexplained."),
+            None => (),
+        }
+        Some(Finding {
+            status: "hypothesis",
+            explanation,
+            subject: Some(subject),
+            alternative: Some(alternative),
+            verification: Some(verification),
+        })
+    }
 }

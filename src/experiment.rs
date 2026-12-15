@@ -1,5 +1,5 @@
 //! The only build entry point. No filenames, commands or flags come from an artifact.
-use bytewhy::{Comparison, Experiment, Finding, Options, Report, compare_files, digest};
+use bytewhy::{Comparison, Experiment, Finding, Options, Report, compare_bytes, digest};
 use std::{
     error::Error,
     fs,
@@ -52,7 +52,24 @@ fn pinned_compiler() -> Result<(PathBuf, String)> {
     Ok((compiler, details.trim().into()))
 }
 
-fn build(compiler: &Path, root: &Path, name: &str, map: bool) -> Result<PathBuf> {
+struct Artifact {
+    path: PathBuf,
+    bytes: Vec<u8>,
+}
+
+impl Artifact {
+    fn compare(&self, other: &Self, id: &'static str, opts: Options) -> Comparison {
+        let mut pair = compare_bytes(&self.bytes, &other.bytes, opts);
+        pair.id = id;
+        if opts.paths {
+            pair.left.path = Some(self.path.display().to_string());
+            pair.right.path = Some(other.path.display().to_string());
+        }
+        pair
+    }
+}
+
+fn build(compiler: &Path, root: &Path, name: &str, map: bool) -> Result<Artifact> {
     let mut command = Command::new(compiler);
     command.env_clear().current_dir(root).args(FLAGS);
     if map {
@@ -68,7 +85,10 @@ fn build(compiler: &Path, root: &Path, name: &str, map: bool) -> Result<PathBuf>
     }
     let artifact = root.join(name);
     fs::rename(root.join("meter.o"), &artifact)?;
-    Ok(artifact)
+    Ok(Artifact {
+        bytes: fs::read(&artifact)?,
+        path: artifact,
+    })
 }
 
 pub fn run(dir: &Path, opts: Options) -> Result<Report> {
@@ -100,28 +120,40 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
     fs::rename(b.join("fixture.rs"), b.join("changed.rs"))?;
     fs::write(b.join("fixture.rs"), SOURCE)?;
 
-    let mut original = compare_files(&original_a, &original_b, opts)?;
-    let mut mapped = compare_files(&mapped_a, &mapped_b, opts)?;
-    let mut control = compare_files(&mapped_b, &changed?, opts)?;
-    original.id = "original";
-    mapped.id = "mapped";
-    control.id = "control";
+    let mut original = original_a.compare(&original_b, "original", opts);
+    let mut mapped = mapped_a.compare(&mapped_b, "mapped", opts);
+    let mut control = mapped_b.compare(&changed?, "control", opts);
+    let mut mapping_effect = original_a.compare(&mapped_a, "impact", opts);
     let root_matches = matches_in_debug(
         &original,
-        &fs::read(&original_a)?,
-        &fs::read(&original_b)?,
+        &original_a.bytes,
+        &original_b.bytes,
         a.as_os_str().as_encoded_bytes(),
         b.as_os_str().as_encoded_bytes(),
     );
     let mapped_matches = matches_in_debug(
         &mapped,
-        &fs::read(&mapped_a)?,
-        &fs::read(&mapped_b)?,
+        &mapped_a.bytes,
+        &mapped_b.bytes,
         b"/build",
         b"/build",
     );
     let (finding, root_bytes, unexplained_bytes) =
         attribute(&original, &mapped, &root_matches, &mapped_matches);
+    if finding.status == "confirmed" {
+        let evidence = mapping_effect.dwarf.as_ref();
+        if let Some(d) = evidence
+            && let Some(delta) = d.table_delta
+        {
+            mapping_effect.finding = Finding::new(
+                "observation",
+                format!(
+                    "Only the path mapping changed. Replacing DW_AT_comp_dir reproduces the entire debug string table ({delta:+} B). {} references shifted with it. Other file differences require separate evidence.",
+                    d.linked_references
+                ),
+            );
+        }
+    }
     original.finding = finding;
     if !mapped.identical {
         mapped.finding = Finding::new(
@@ -142,6 +174,7 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
         )
     };
     let experiment = Experiment {
+        mapping_effect,
         compiler: details,
         target: TARGET,
         flags: FLAGS.to_vec(),
@@ -192,7 +225,7 @@ fn attribute(
     let finding = if confirmed {
         let summary = if unexplained_bytes == 0 {
             format!(
-                "The build roots account for all {root_bytes} differing bytes in debug data. Mapping both roots to /build made the rebuilt files byte-identical."
+                "The build roots in DW_AT_comp_dir account for all {root_bytes} differing bytes. Mapping both roots to /build made the rebuilt files byte-identical."
             )
         } else {
             format!(
@@ -212,8 +245,8 @@ fn attribute(
     (finding, root_bytes, unexplained_bytes)
 }
 
-// Require the entire expected strings at corresponding offsets in a matched debug
-// section. An isolated occurrence of either five-letter directory name is insufficient.
+// Only the resolved compilation directory counts. Matching text elsewhere
+// in debug data is insufficient, even when it contains the entire path.
 fn matches_in_debug(
     pair: &Comparison,
     a: &[u8],
@@ -221,25 +254,20 @@ fn matches_in_debug(
     x: &[u8],
     y: &[u8],
 ) -> Vec<Range<usize>> {
-    let mut matches = Vec::new();
-    for section in &pair.sections {
-        if !section.name.starts_with("__DWARF,") {
-            continue;
-        }
-        let (Some(l), Some(r)) = (&section.left, &section.right) else {
-            continue;
-        };
-        let mut offset = l.start.max(r.start);
-        while offset + x.len() <= l.end && offset + y.len() <= r.end {
-            if a[offset..].starts_with(x) && b[offset..].starts_with(y) {
-                matches.push(offset..offset + x.len());
-                offset += x.len();
-            } else {
-                offset += 1
-            }
+    let Some(d) = &pair.dwarf else { return vec![] };
+    let mut hits = Vec::new();
+    for attr in &d.attributes {
+        let range = &attr.left.string;
+        if attr.name == "DW_AT_comp_dir"
+            && *range == attr.right.string
+            && &a[range.clone()] == x
+            && &b[range.clone()] == y
+            && !hits.contains(range)
+        {
+            hits.push(range.clone())
         }
     }
-    matches
+    hits
 }
 
 #[cfg(test)]
