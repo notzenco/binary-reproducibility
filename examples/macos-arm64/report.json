@@ -1,4 +1,5 @@
 {
+  "tool_version": "0.2.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -6,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "fd4dc9afd7a875047d493eefd37eb41d4a47e71b2661ce864f970cde217733a5",
+        "sha256": "d4916308d3d5147e505815723f78100d90b4315b6a361634a72e5fc7577b9084",
         "format": "Mach-O 64",
         "warning": null
       },
       "right": {
         "size": 5584,
-        "sha256": "a035218f7ee880edfc6be27a39c72e1c6994b54b503152f54230b5f16991e25a",
+        "sha256": "81d3b0f22937b59d84329c59b6bfecc3575bb5773c0af20feedf910d8174b4bf",
         "format": "Mach-O 64",
         "warning": null
       },
@@ -208,7 +209,143 @@
       "single_edit": null,
       "finding": {
         "status": "confirmed",
-        "explanation": "The build roots account for all 5 differing bytes in debug data. Mapping both roots to /build made the rebuilt files byte-identical."
+        "explanation": "The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            },
+            "right": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            },
+            "right": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": true,
+            "left": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2964
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            },
+            "right": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2964
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": "__DWARF,__debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 1,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_names",
+            "compared": 8,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_namespac",
+            "compared": 12,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_types",
+            "compared": 16,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          }
+        ],
+        "table_delta": 0,
+        "table_unit": 1,
+        "linked_references": 0,
+        "warnings": []
       }
     },
     {
@@ -406,6 +543,142 @@
       "finding": {
         "status": "observation",
         "explanation": "Every byte matches in this pair. Other environments were not tested."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            },
+            "right": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            },
+            "right": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2900
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            },
+            "right": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2900
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": "__DWARF,__debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_names",
+            "compared": 8,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_namespac",
+            "compared": 12,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_types",
+            "compared": 16,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          }
+        ],
+        "table_delta": null,
+        "table_unit": null,
+        "linked_references": 0,
+        "warnings": []
       }
     },
     {
@@ -616,10 +889,3988 @@
       "finding": {
         "status": "confirmed",
         "explanation": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": false,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            },
+            "right": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            },
+            "right": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2900
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            },
+            "right": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2900
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": "__DWARF,__debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_names",
+            "compared": 8,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_namespac",
+            "compared": 12,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          },
+          {
+            "section": "__DWARF,__apple_types",
+            "compared": 16,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          }
+        ],
+        "table_delta": null,
+        "table_unit": null,
+        "linked_references": 0,
+        "warnings": []
       }
     }
   ],
   "experiment": {
+    "mapping_effect": {
+      "id": "impact",
+      "identical": false,
+      "left": {
+        "size": 5584,
+        "sha256": "d4916308d3d5147e505815723f78100d90b4315b6a361634a72e5fc7577b9084",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 5520,
+        "sha256": "356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 2194,
+      "range_count": 347,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 91,
+      "ranges": [
+        {
+          "left": {
+            "start": 64,
+            "end": 65,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 64,
+            "end": 65,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 80,
+            "end": 81,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 80,
+            "end": 81,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 400,
+            "end": 402,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 400,
+            "end": 402,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 480,
+            "end": 481,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 480,
+            "end": 481,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 544,
+            "end": 545,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 544,
+            "end": 545,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 616,
+            "end": 617,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 616,
+            "end": 617,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 632,
+            "end": 633,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 632,
+            "end": 633,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 696,
+            "end": 697,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 696,
+            "end": 697,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 712,
+            "end": 713,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 712,
+            "end": 713,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 776,
+            "end": 777,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 776,
+            "end": 777,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 792,
+            "end": 793,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 792,
+            "end": 793,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 856,
+            "end": 858,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 856,
+            "end": 858,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 872,
+            "end": 873,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 872,
+            "end": 873,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 936,
+            "end": 937,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 936,
+            "end": 937,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 952,
+            "end": 954,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 952,
+            "end": 954,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 960,
+            "end": 961,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 960,
+            "end": 961,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 1016,
+            "end": 1017,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1016,
+            "end": 1017,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 1032,
+            "end": 1034,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1032,
+            "end": 1034,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 1040,
+            "end": 1041,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1040,
+            "end": 1041,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 1096,
+            "end": 1097,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1096,
+            "end": 1097,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 1104,
+            "end": 1105,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1104,
+            "end": 1105,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 1911,
+            "end": 1912,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1911,
+            "end": 1912,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1916,
+            "end": 1917,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1916,
+            "end": 1917,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1921,
+            "end": 1922,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1921,
+            "end": 1922,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1926,
+            "end": 1927,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1926,
+            "end": 1927,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1930,
+            "end": 1931,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1930,
+            "end": 1931,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1943,
+            "end": 1945,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1943,
+            "end": 1945,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1955,
+            "end": 1957,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1955,
+            "end": 1957,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1970,
+            "end": 1972,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1970,
+            "end": 1972,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1975,
+            "end": 1977,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1975,
+            "end": 1977,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1980,
+            "end": 1982,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1980,
+            "end": 1982,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1985,
+            "end": 1987,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1985,
+            "end": 1987,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 1989,
+            "end": 1990,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 1989,
+            "end": 1990,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2006,
+            "end": 2008,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2006,
+            "end": 2008,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2011,
+            "end": 2013,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2011,
+            "end": 2013,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2023,
+            "end": 2024,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2023,
+            "end": 2024,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2037,
+            "end": 2038,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2037,
+            "end": 2038,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2049,
+            "end": 2051,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2049,
+            "end": 2051,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2054,
+            "end": 2055,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2054,
+            "end": 2055,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2069,
+            "end": 2070,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2069,
+            "end": 2070,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2074,
+            "end": 2075,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2074,
+            "end": 2075,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2079,
+            "end": 2080,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2079,
+            "end": 2080,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2084,
+            "end": 2085,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2084,
+            "end": 2085,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2088,
+            "end": 2089,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2088,
+            "end": 2089,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2104,
+            "end": 2106,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2104,
+            "end": 2106,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2109,
+            "end": 2111,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2109,
+            "end": 2111,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2121,
+            "end": 2123,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2121,
+            "end": 2123,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2134,
+            "end": 2135,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2134,
+            "end": 2135,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2147,
+            "end": 2148,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2147,
+            "end": 2148,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2164,
+            "end": 2165,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2164,
+            "end": 2165,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2176,
+            "end": 2178,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2176,
+            "end": 2178,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2181,
+            "end": 2183,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2181,
+            "end": 2183,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2193,
+            "end": 2194,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2193,
+            "end": 2194,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2205,
+            "end": 2206,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2205,
+            "end": 2206,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2220,
+            "end": 2221,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2220,
+            "end": 2221,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2225,
+            "end": 2226,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2225,
+            "end": 2226,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2247,
+            "end": 2248,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2247,
+            "end": 2248,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2260,
+            "end": 2261,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2260,
+            "end": 2261,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2273,
+            "end": 2274,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2273,
+            "end": 2274,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2285,
+            "end": 2287,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2285,
+            "end": 2287,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2291,
+            "end": 2292,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2291,
+            "end": 2292,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2303,
+            "end": 2305,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2303,
+            "end": 2305,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2308,
+            "end": 2309,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2308,
+            "end": 2309,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2323,
+            "end": 2324,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2323,
+            "end": 2324,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2328,
+            "end": 2329,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2328,
+            "end": 2329,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2340,
+            "end": 2342,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2340,
+            "end": 2342,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2348,
+            "end": 2349,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2348,
+            "end": 2349,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2355,
+            "end": 2357,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2355,
+            "end": 2357,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2362,
+            "end": 2363,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2362,
+            "end": 2363,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2373,
+            "end": 2374,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2373,
+            "end": 2374,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2386,
+            "end": 2387,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2386,
+            "end": 2387,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2395,
+            "end": 2396,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2395,
+            "end": 2396,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2406,
+            "end": 2407,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2406,
+            "end": 2407,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2419,
+            "end": 2420,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2419,
+            "end": 2420,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2428,
+            "end": 2429,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2428,
+            "end": 2429,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2435,
+            "end": 2437,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2435,
+            "end": 2437,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2454,
+            "end": 2456,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2454,
+            "end": 2456,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2458,
+            "end": 2460,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2458,
+            "end": 2460,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2473,
+            "end": 2475,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2473,
+            "end": 2475,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2501,
+            "end": 2502,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2501,
+            "end": 2502,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2530,
+            "end": 2531,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2530,
+            "end": 2531,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2559,
+            "end": 2560,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2559,
+            "end": 2560,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2586,
+            "end": 2587,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2586,
+            "end": 2587,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2707,
+            "end": 2709,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2707,
+            "end": 2709,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2714,
+            "end": 2715,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2714,
+            "end": 2715,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2725,
+            "end": 2726,
+            "region": "__DWARF,__debug_info"
+          },
+          "right": {
+            "start": 2725,
+            "end": 2726,
+            "region": "__DWARF,__debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 2895,
+            "end": 2969,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 2895,
+            "end": 2969,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2970,
+            "end": 3017,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 2970,
+            "end": 3017,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3018,
+            "end": 3032,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3018,
+            "end": 3032,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3033,
+            "end": 3066,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3033,
+            "end": 3066,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3067,
+            "end": 3101,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3067,
+            "end": 3101,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3102,
+            "end": 3151,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3102,
+            "end": 3151,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3152,
+            "end": 3206,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3152,
+            "end": 3206,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3207,
+            "end": 3244,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3207,
+            "end": 3244,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3245,
+            "end": 3257,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3245,
+            "end": 3257,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3258,
+            "end": 3313,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3258,
+            "end": 3313,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3314,
+            "end": 3376,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3314,
+            "end": 3376,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3377,
+            "end": 3423,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3377,
+            "end": 3423,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3424,
+            "end": 3433,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3424,
+            "end": 3433,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3434,
+            "end": 3446,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3434,
+            "end": 3446,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3450,
+            "end": 3466,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3450,
+            "end": 3466,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3467,
+            "end": 3561,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3467,
+            "end": 3561,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3562,
+            "end": 3591,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3562,
+            "end": 3591,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3592,
+            "end": 3600,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3592,
+            "end": 3600,
+            "region": "__DWARF,__debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 3600,
+            "end": 3617,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3600,
+            "end": 3617,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3618,
+            "end": 3622,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3618,
+            "end": 3622,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3623,
+            "end": 3657,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3623,
+            "end": 3657,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3658,
+            "end": 3663,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 3658,
+            "end": 3663,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3664,
+            "end": 3705,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3664,
+            "end": 3705,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3708,
+            "end": 3709,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3708,
+            "end": 3709,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3712,
+            "end": 3717,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3712,
+            "end": 3717,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3720,
+            "end": 3721,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3720,
+            "end": 3721,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3724,
+            "end": 3725,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3724,
+            "end": 3725,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3728,
+            "end": 3762,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3728,
+            "end": 3762,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3764,
+            "end": 3765,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3764,
+            "end": 3765,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3768,
+            "end": 3770,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3768,
+            "end": 3770,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3772,
+            "end": 3773,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3772,
+            "end": 3773,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3776,
+            "end": 3778,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3776,
+            "end": 3778,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3780,
+            "end": 3781,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3780,
+            "end": 3781,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3784,
+            "end": 3786,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3784,
+            "end": 3786,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3788,
+            "end": 3789,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3788,
+            "end": 3789,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3792,
+            "end": 3794,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3792,
+            "end": 3794,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3800,
+            "end": 3801,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3800,
+            "end": 3801,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3808,
+            "end": 3810,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3808,
+            "end": 3810,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3816,
+            "end": 3818,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3816,
+            "end": 3818,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3824,
+            "end": 3826,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3824,
+            "end": 3826,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3832,
+            "end": 3834,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3832,
+            "end": 3834,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3840,
+            "end": 3842,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3840,
+            "end": 3842,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3848,
+            "end": 3849,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3848,
+            "end": 3849,
+            "region": "__DWARF,__apple_names"
+          }
+        },
+        {
+          "left": {
+            "start": 3856,
+            "end": 3860,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3856,
+            "end": 3860,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3864,
+            "end": 3866,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3864,
+            "end": 3866,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3872,
+            "end": 3874,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3872,
+            "end": 3874,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3876,
+            "end": 3877,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3876,
+            "end": 3877,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3880,
+            "end": 3882,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3880,
+            "end": 3882,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3884,
+            "end": 3885,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3884,
+            "end": 3885,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3886,
+            "end": 3887,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3886,
+            "end": 3887,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3888,
+            "end": 3892,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3888,
+            "end": 3892,
+            "region": "__DWARF,__apple_objc"
+          }
+        },
+        {
+          "left": {
+            "start": 3892,
+            "end": 3898,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3892,
+            "end": 3898,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3900,
+            "end": 3901,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3900,
+            "end": 3901,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3904,
+            "end": 3906,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3904,
+            "end": 3906,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3908,
+            "end": 3909,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3908,
+            "end": 3909,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3912,
+            "end": 3914,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3912,
+            "end": 3914,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3916,
+            "end": 3917,
+            "region": "__DWARF,__apple_names"
+          },
+          "right": {
+            "start": 3916,
+            "end": 3917,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3920,
+            "end": 3929,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3920,
+            "end": 3929,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3932,
+            "end": 3933,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3932,
+            "end": 3933,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3936,
+            "end": 3937,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3936,
+            "end": 3937,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3940,
+            "end": 3941,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3940,
+            "end": 3941,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3944,
+            "end": 3945,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3944,
+            "end": 3945,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3948,
+            "end": 3949,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3948,
+            "end": 3949,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3950,
+            "end": 3951,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3950,
+            "end": 3951,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3952,
+            "end": 3956,
+            "region": "__DWARF,__apple_objc"
+          },
+          "right": {
+            "start": 3952,
+            "end": 3956,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3956,
+            "end": 3965,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 3956,
+            "end": 3965,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3968,
+            "end": 3969,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 3968,
+            "end": 3969,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 3972,
+            "end": 4029,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 3972,
+            "end": 4029,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4032,
+            "end": 4033,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4032,
+            "end": 4033,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4036,
+            "end": 4086,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4036,
+            "end": 4086,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4088,
+            "end": 4089,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4088,
+            "end": 4089,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4092,
+            "end": 4093,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4092,
+            "end": 4093,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4096,
+            "end": 4097,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4096,
+            "end": 4097,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4100,
+            "end": 4102,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4100,
+            "end": 4102,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4104,
+            "end": 4106,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4104,
+            "end": 4106,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4108,
+            "end": 4110,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4108,
+            "end": 4110,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4112,
+            "end": 4114,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4112,
+            "end": 4114,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4116,
+            "end": 4118,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4116,
+            "end": 4118,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4120,
+            "end": 4122,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4120,
+            "end": 4122,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4124,
+            "end": 4126,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4124,
+            "end": 4126,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4128,
+            "end": 4130,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4128,
+            "end": 4130,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4132,
+            "end": 4133,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4132,
+            "end": 4133,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4140,
+            "end": 4141,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4140,
+            "end": 4141,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4148,
+            "end": 4150,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4148,
+            "end": 4150,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4156,
+            "end": 4157,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4156,
+            "end": 4157,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4164,
+            "end": 4166,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4164,
+            "end": 4166,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4172,
+            "end": 4174,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4172,
+            "end": 4174,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4180,
+            "end": 4182,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4180,
+            "end": 4182,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4188,
+            "end": 4190,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4188,
+            "end": 4190,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4196,
+            "end": 4198,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4196,
+            "end": 4198,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4204,
+            "end": 4205,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4204,
+            "end": 4205,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4212,
+            "end": 4214,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4212,
+            "end": 4214,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4220,
+            "end": 4222,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4220,
+            "end": 4222,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4228,
+            "end": 4230,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4228,
+            "end": 4230,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4236,
+            "end": 4237,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4236,
+            "end": 4237,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4244,
+            "end": 4246,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4244,
+            "end": 4246,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4252,
+            "end": 4254,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4252,
+            "end": 4254,
+            "region": "__DWARF,__apple_namespac"
+          }
+        },
+        {
+          "left": {
+            "start": 4260,
+            "end": 4264,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4260,
+            "end": 4264,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4268,
+            "end": 4269,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4268,
+            "end": 4269,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4272,
+            "end": 4273,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4272,
+            "end": 4273,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4276,
+            "end": 4278,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4276,
+            "end": 4278,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4280,
+            "end": 4281,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4280,
+            "end": 4281,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4284,
+            "end": 4286,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4284,
+            "end": 4286,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4288,
+            "end": 4289,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4288,
+            "end": 4289,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4290,
+            "end": 4291,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4290,
+            "end": 4291,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4292,
+            "end": 4293,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4292,
+            "end": 4293,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4294,
+            "end": 4295,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4294,
+            "end": 4295,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4296,
+            "end": 4297,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4296,
+            "end": 4297,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4298,
+            "end": 4299,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4298,
+            "end": 4299,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4300,
+            "end": 4301,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4300,
+            "end": 4301,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4304,
+            "end": 4305,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4304,
+            "end": 4305,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4308,
+            "end": 4310,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4308,
+            "end": 4310,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4312,
+            "end": 4313,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4312,
+            "end": 4313,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4316,
+            "end": 4317,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4316,
+            "end": 4317,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4320,
+            "end": 4321,
+            "region": "__DWARF,__apple_namespac"
+          },
+          "right": {
+            "start": 4320,
+            "end": 4321,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4324,
+            "end": 4333,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4324,
+            "end": 4333,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4336,
+            "end": 4337,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4336,
+            "end": 4337,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4340,
+            "end": 4345,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4340,
+            "end": 4345,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4348,
+            "end": 4361,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4348,
+            "end": 4361,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4362,
+            "end": 4363,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4362,
+            "end": 4363,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4364,
+            "end": 4379,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4364,
+            "end": 4379,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4380,
+            "end": 4443,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4380,
+            "end": 4443,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4444,
+            "end": 4494,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4444,
+            "end": 4494,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4496,
+            "end": 4497,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4496,
+            "end": 4497,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4500,
+            "end": 4502,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4500,
+            "end": 4502,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4504,
+            "end": 4506,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4504,
+            "end": 4506,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4508,
+            "end": 4510,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4508,
+            "end": 4510,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4511,
+            "end": 4514,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4511,
+            "end": 4514,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4515,
+            "end": 4518,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4515,
+            "end": 4518,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4519,
+            "end": 4522,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4519,
+            "end": 4522,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4523,
+            "end": 4526,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4523,
+            "end": 4526,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4528,
+            "end": 4535,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4528,
+            "end": 4535,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4536,
+            "end": 4543,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4536,
+            "end": 4543,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4544,
+            "end": 4546,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4544,
+            "end": 4546,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4548,
+            "end": 4550,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4548,
+            "end": 4550,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4552,
+            "end": 4554,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4552,
+            "end": 4554,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4556,
+            "end": 4559,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4556,
+            "end": 4559,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4560,
+            "end": 4562,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4560,
+            "end": 4562,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4564,
+            "end": 4566,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4564,
+            "end": 4566,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4568,
+            "end": 4570,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4568,
+            "end": 4570,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4572,
+            "end": 4573,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4572,
+            "end": 4573,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4575,
+            "end": 4577,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4575,
+            "end": 4577,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4579,
+            "end": 4581,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4579,
+            "end": 4581,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4583,
+            "end": 4585,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4583,
+            "end": 4585,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4587,
+            "end": 4589,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4587,
+            "end": 4589,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4591,
+            "end": 4592,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4591,
+            "end": 4592,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4594,
+            "end": 4597,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4594,
+            "end": 4597,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4598,
+            "end": 4600,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4598,
+            "end": 4600,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4602,
+            "end": 4604,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4602,
+            "end": 4604,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4606,
+            "end": 4608,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4606,
+            "end": 4608,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4610,
+            "end": 4611,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4610,
+            "end": 4611,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4613,
+            "end": 4614,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4613,
+            "end": 4614,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4615,
+            "end": 4616,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4615,
+            "end": 4616,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4617,
+            "end": 4619,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4617,
+            "end": 4619,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4621,
+            "end": 4623,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4621,
+            "end": 4623,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4625,
+            "end": 4627,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4625,
+            "end": 4627,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4629,
+            "end": 4630,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4629,
+            "end": 4630,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4632,
+            "end": 4635,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4632,
+            "end": 4635,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4636,
+            "end": 4638,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4636,
+            "end": 4638,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4640,
+            "end": 4641,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4640,
+            "end": 4641,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4644,
+            "end": 4646,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4644,
+            "end": 4646,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4648,
+            "end": 4649,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4648,
+            "end": 4649,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4651,
+            "end": 4654,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4651,
+            "end": 4654,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4655,
+            "end": 4657,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4655,
+            "end": 4657,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4659,
+            "end": 4661,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4659,
+            "end": 4661,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4663,
+            "end": 4665,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4663,
+            "end": 4665,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4667,
+            "end": 4668,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4667,
+            "end": 4668,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4670,
+            "end": 4673,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4670,
+            "end": 4673,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4674,
+            "end": 4676,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4674,
+            "end": 4676,
+            "region": "__DWARF,__apple_types"
+          }
+        },
+        {
+          "left": {
+            "start": 4678,
+            "end": 4680,
+            "region": "__DWARF,__apple_types"
+          },
+          "right": {
+            "start": 4678,
+            "end": 4680,
+            "region": "__DWARF,__apple_types"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": "__DWARF,__debug_str",
+          "left": {
+            "start": 2794,
+            "end": 3664
+          },
+          "right": {
+            "start": 2794,
+            "end": 3600
+          },
+          "status": "changed",
+          "different_bytes": 749,
+          "first_change": 101
+        },
+        {
+          "name": "__DWARF,__debug_info",
+          "left": {
+            "start": 1868,
+            "end": 2746
+          },
+          "right": {
+            "start": 1868,
+            "end": 2746
+          },
+          "status": "changed",
+          "different_bytes": 88,
+          "first_change": 43
+        },
+        {
+          "name": "__DWARF,__apple_types",
+          "left": {
+            "start": 4324,
+            "end": 4860
+          },
+          "right": {
+            "start": 4260,
+            "end": 4796
+          },
+          "status": "moved_and_changed",
+          "different_bytes": 18,
+          "first_change": 232
+        },
+        {
+          "name": "__DWARF,__apple_namespac",
+          "left": {
+            "start": 3956,
+            "end": 4324
+          },
+          "right": {
+            "start": 3892,
+            "end": 4260
+          },
+          "status": "moved_and_changed",
+          "different_bytes": 16,
+          "first_change": 176
+        },
+        {
+          "name": "__DWARF,__apple_names",
+          "left": {
+            "start": 3664,
+            "end": 3920
+          },
+          "right": {
+            "start": 3600,
+            "end": 3856
+          },
+          "status": "moved_and_changed",
+          "different_bytes": 11,
+          "first_change": 128
+        },
+        {
+          "name": "__DWARF,__apple_objc",
+          "left": {
+            "start": 3920,
+            "end": 3956
+          },
+          "right": {
+            "start": 3856,
+            "end": 3892
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_frame",
+          "left": {
+            "start": 4864,
+            "end": 4912
+          },
+          "right": {
+            "start": 4800,
+            "end": 4848
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_line",
+          "left": {
+            "start": 4912,
+            "end": 5372
+          },
+          "right": {
+            "start": 4848,
+            "end": 5308
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_abbrev",
+          "left": {
+            "start": 1461,
+            "end": 1868
+          },
+          "right": {
+            "start": 1461,
+            "end": 1868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_aranges",
+          "left": {
+            "start": 2746,
+            "end": 2794
+          },
+          "right": {
+            "start": 2746,
+            "end": 2794
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_loc",
+          "left": {
+            "start": 1240,
+            "end": 1461
+          },
+          "right": {
+            "start": 1240,
+            "end": 1461
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 1192,
+            "end": 1240
+          },
+          "right": {
+            "start": 1192,
+            "end": 1240
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "observation",
+        "explanation": "Only the path mapping changed. Replacing DW_AT_comp_dir reproduces the entire debug string table (-64 B). 101 references shifted with it. Other file differences require separate evidence."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 3,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            },
+            "right": {
+              "field": {
+                "start": 1880,
+                "end": 1884
+              },
+              "string": {
+                "start": 2794,
+                "end": 2851
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 0
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            },
+            "right": {
+              "field": {
+                "start": 1886,
+                "end": 1890
+              },
+              "string": {
+                "start": 2852,
+                "end": 2893
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 58
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": true,
+            "left": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2964
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            },
+            "right": {
+              "field": {
+                "start": 1894,
+                "end": 1898
+              },
+              "string": {
+                "start": 2894,
+                "end": 2900
+              },
+              "section": "__DWARF,__debug_str",
+              "offset": 100
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": "__DWARF,__debug_info",
+            "compared": 68,
+            "shifted": 65,
+            "shifted_bytes": 88,
+            "linked": 65,
+            "changed_targets": 1,
+            "samples": [
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1911,
+                    "end": 1915
+                  },
+                  "string": {
+                    "start": 2965,
+                    "end": 2969
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 171
+                },
+                "right": {
+                  "field": {
+                    "start": 1911,
+                    "end": 1915
+                  },
+                  "string": {
+                    "start": 2901,
+                    "end": 2905
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 107
+                }
+              },
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1916,
+                    "end": 1920
+                  },
+                  "string": {
+                    "start": 2970,
+                    "end": 2973
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 176
+                },
+                "right": {
+                  "field": {
+                    "start": 1916,
+                    "end": 1920
+                  },
+                  "string": {
+                    "start": 2906,
+                    "end": 2909
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 112
+                }
+              },
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1921,
+                    "end": 1925
+                  },
+                  "string": {
+                    "start": 2974,
+                    "end": 2982
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 180
+                },
+                "right": {
+                  "field": {
+                    "start": 1921,
+                    "end": 1925
+                  },
+                  "string": {
+                    "start": 2910,
+                    "end": 2918
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 116
+                }
+              },
+              {
+                "name": "DW_AT_linkage_name",
+                "left": {
+                  "field": {
+                    "start": 1926,
+                    "end": 1930
+                  },
+                  "string": {
+                    "start": 2983,
+                    "end": 3033
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 189
+                },
+                "right": {
+                  "field": {
+                    "start": 1926,
+                    "end": 1930
+                  },
+                  "string": {
+                    "start": 2919,
+                    "end": 2969
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 125
+                }
+              }
+            ]
+          },
+          {
+            "section": "__DWARF,__apple_names",
+            "compared": 8,
+            "shifted": 8,
+            "shifted_bytes": 11,
+            "linked": 8,
+            "changed_targets": 0,
+            "samples": [
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 3792,
+                    "end": 3796
+                  },
+                  "string": {
+                    "start": 2983,
+                    "end": 3033
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 189
+                },
+                "right": {
+                  "field": {
+                    "start": 3728,
+                    "end": 3732
+                  },
+                  "string": {
+                    "start": 2919,
+                    "end": 2969
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 125
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 3808,
+                    "end": 3812
+                  },
+                  "string": {
+                    "start": 3195,
+                    "end": 3201
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 401
+                },
+                "right": {
+                  "field": {
+                    "start": 3744,
+                    "end": 3748
+                  },
+                  "string": {
+                    "start": 3131,
+                    "end": 3137
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 337
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 3824,
+                    "end": 3828
+                  },
+                  "string": {
+                    "start": 3299,
+                    "end": 3421
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 505
+                },
+                "right": {
+                  "field": {
+                    "start": 3760,
+                    "end": 3764
+                  },
+                  "string": {
+                    "start": 3235,
+                    "end": 3357
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 441
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 3840,
+                    "end": 3844
+                  },
+                  "string": {
+                    "start": 3422,
+                    "end": 3430
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 628
+                },
+                "right": {
+                  "field": {
+                    "start": 3776,
+                    "end": 3780
+                  },
+                  "string": {
+                    "start": 3358,
+                    "end": 3366
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 564
+                }
+              }
+            ]
+          },
+          {
+            "section": "__DWARF,__apple_namespac",
+            "compared": 12,
+            "shifted": 12,
+            "shifted_bytes": 16,
+            "linked": 12,
+            "changed_targets": 0,
+            "samples": [
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4132,
+                    "end": 4136
+                  },
+                  "string": {
+                    "start": 2970,
+                    "end": 2973
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 176
+                },
+                "right": {
+                  "field": {
+                    "start": 4068,
+                    "end": 4072
+                  },
+                  "string": {
+                    "start": 2906,
+                    "end": 2909
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 112
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4148,
+                    "end": 4152
+                  },
+                  "string": {
+                    "start": 3277,
+                    "end": 3282
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 483
+                },
+                "right": {
+                  "field": {
+                    "start": 4084,
+                    "end": 4088
+                  },
+                  "string": {
+                    "start": 3213,
+                    "end": 3218
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 419
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4164,
+                    "end": 4168
+                  },
+                  "string": {
+                    "start": 3567,
+                    "end": 3572
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 773
+                },
+                "right": {
+                  "field": {
+                    "start": 4100,
+                    "end": 4104
+                  },
+                  "string": {
+                    "start": 3503,
+                    "end": 3508
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 709
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4180,
+                    "end": 4184
+                  },
+                  "string": {
+                    "start": 3066,
+                    "end": 3074
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 272
+                },
+                "right": {
+                  "field": {
+                    "start": 4116,
+                    "end": 4120
+                  },
+                  "string": {
+                    "start": 3002,
+                    "end": 3010
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 208
+                }
+              }
+            ]
+          },
+          {
+            "section": "__DWARF,__apple_types",
+            "compared": 16,
+            "shifted": 16,
+            "shifted_bytes": 18,
+            "linked": 16,
+            "changed_targets": 0,
+            "samples": [
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4556,
+                    "end": 4560
+                  },
+                  "string": {
+                    "start": 3623,
+                    "end": 3628
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 829
+                },
+                "right": {
+                  "field": {
+                    "start": 4492,
+                    "end": 4496
+                  },
+                  "string": {
+                    "start": 3559,
+                    "end": 3564
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 765
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4575,
+                    "end": 4579
+                  },
+                  "string": {
+                    "start": 3505,
+                    "end": 3513
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 711
+                },
+                "right": {
+                  "field": {
+                    "start": 4511,
+                    "end": 4515
+                  },
+                  "string": {
+                    "start": 3441,
+                    "end": 3449
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 647
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4594,
+                    "end": 4598
+                  },
+                  "string": {
+                    "start": 3202,
+                    "end": 3206
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 408
+                },
+                "right": {
+                  "field": {
+                    "start": 4530,
+                    "end": 4534
+                  },
+                  "string": {
+                    "start": 3138,
+                    "end": 3142
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 344
+                }
+              },
+              {
+                "name": "Apple string offset",
+                "left": {
+                  "field": {
+                    "start": 4613,
+                    "end": 4617
+                  },
+                  "string": {
+                    "start": 3085,
+                    "end": 3087
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 291
+                },
+                "right": {
+                  "field": {
+                    "start": 4549,
+                    "end": 4553
+                  },
+                  "string": {
+                    "start": 3021,
+                    "end": 3023
+                  },
+                  "section": "__DWARF,__debug_str",
+                  "offset": 227
+                }
+              }
+            ]
+          }
+        ],
+        "table_delta": -64,
+        "table_unit": 1,
+        "linked_references": 101,
+        "warnings": []
+      }
+    },
     "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
     "target": "aarch64-apple-darwin",
     "flags": [

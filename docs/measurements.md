@@ -1,18 +1,18 @@
 # Local measurements
 
-Measured on 16 December 2026 with an Apple M5 Max, 128 GiB of memory, macOS 27.3 arm64, rustc 1.100.0 and the release profile. Compilation of bytewhy is excluded. These are local observations with warm filesystem caches. No comparison across machines is implied.
+Measured bytewhy 0.2.0 on 16 December 2026 with an Apple M5 Max, 128 GiB of memory, macOS 27.3 arm64, rustc 1.100.0 and the release profile. Compilation of bytewhy is excluded. These are local observations with warm filesystem caches. No comparison across machines is implied.
 
 | Workload | Input sizes | Wall time | Maximum resident set size |
 | --- | --- | ---: | ---: |
-| Original pair, JSON | 2 × 5,584 B | 2.52 ms median | 2,031,616 B |
-| Fragmented raw pair, JSON | 2 × 67,108,864 B | 0.10 s | 136,462,336 B |
-| Complete demo in a fresh directory, including five compiler calls and all reports | 2 × 5,608 B original and 3 × 5,520 B mapped or edited | 0.17 s | 90,783,744 B |
+| Original pair with DWARF analysis, JSON | 2 × 5,616 B | 2.69 ms median | 2,228,224 B |
+| Fragmented raw pair, JSON | 2 × 67,108,864 B | 0.10 s | 136,527,872 B |
+| Complete demo in a fresh directory, including five compiler calls and all reports | 2 × 5,616 B original and 3 × 5,520 B mapped or edited | 0.19 s | 90,652,672 B |
 
-The small comparison fell below the display precision of `/usr/bin/time -l`. Its elapsed time is the median of 21 sequential CLI launches measured with Python's `time.perf_counter_ns()`, including process startup and JSON output to the null device. The minimum was 2.07 ms and the maximum 3.30 ms. Its memory measurement used a separate invocation. The other rows are individual `/usr/bin/time -l` readings. The demo's reported peak includes compiler work and should not be read as a sum of concurrent processes.
+The small comparison fell below the display precision of `/usr/bin/time -l`. Its elapsed time is the median of 21 sequential CLI launches measured with Python's `time.perf_counter_ns()`, including process startup and JSON output to the null device. Its memory measurement used a separate invocation. The other rows are individual `/usr/bin/time -l` readings. The demo's reported peak includes compiler work and should not be read as a sum of concurrent processes.
 
-The original sample used a shorter directory path than the fresh timed demo. The mapped and edited objects matched their counterparts across both runs.
+The [sample report](../examples/macos-arm64/report.json) used a shorter directory path than the timed demo, giving 5,584-byte originals. Both rows with compiler-generated objects above use the timed demo's files.
 
-The large input on the left contained zeros. On the right, even offsets held 1 and odd offsets held 0. The result counted 33,554,432 one-byte ranges, retained 256, and reported 33,554,176 omitted. The JSON output occupied 62,984 bytes. Input buffers dominate peak memory.
+The large input on the left contained zeros. On the right, even offsets held 1 and odd offsets held 0. The result counted 33,554,432 one-byte ranges, retained 256, and reported 33,554,176 omitted. The JSON output occupied 63,011 bytes. Input buffers dominate peak memory.
 
 ## Repeat the measurements on macOS
 

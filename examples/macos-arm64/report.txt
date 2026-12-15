@@ -1,8 +1,10 @@
 original  DIFFERENT  5 differing bytes in 1 range
   Largest  __DWARF,__debug_str  [2959..2964)
-  confirmed  The build roots account for all 5 differing bytes in debug data. Mapping both roots to /build made the rebuilt files byte-identical.
-  A  5584 B  Mach-O 64  SHA-256 fd4dc9afd7a875047d493eefd37eb41d4a47e71b2661ce864f970cde217733a5
-  B  5584 B  Mach-O 64  SHA-256 a035218f7ee880edfc6be27a39c72e1c6994b54b503152f54230b5f16991e25a
+  confirmed  The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical.
+  Unit 1  DW_AT_comp_dir   A [1894..1898) → [2894..2964)   B [1894..1898) → [2894..2964)
+  __debug_str  +0 B   0 linked references   0 sections moved intact
+  A  5584 B  Mach-O 64  SHA-256 d4916308d3d5147e505815723f78100d90b4315b6a361634a72e5fc7577b9084
+  B  5584 B  Mach-O 64  SHA-256 81d3b0f22937b59d84329c59b6bfecc3575bb5773c0af20feedf910d8174b4bf
   __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3664)  5 differing section bytes
   A [2959..2964) __DWARF,__debug_str  |  B [2959..2964) __DWARF,__debug_str
 
@@ -18,6 +20,39 @@ control  DIFFERENT  1 differing byte in 1 range
   B  5520 B  Mach-O 64  SHA-256 3eee7f2fc14c685ee72cdacd688eed546efcd324eb0b5739927edc134346064f
   __TEXT,__text  changed  A [1192..1240)  B [1192..1240)  1 differing section byte
   A [1200..1201) __TEXT,__text  |  B [1200..1201) __TEXT,__text
+
+impact  DIFFERENT  2194 differing bytes in 347 ranges
+  Largest  __DWARF,__debug_str  [3467..3561)
+  observation  Only the path mapping changed. Replacing DW_AT_comp_dir reproduces the entire debug string table (-64 B). 101 references shifted with it. Other file differences require separate evidence.
+  Unit 1  DW_AT_comp_dir   A [1894..1898) → [2894..2964)   B [1894..1898) → [2894..2900)
+  __debug_str  -64 B   101 linked references   3 sections moved intact
+  __DWARF,__debug_info   65 shifted, 65 linked, 88 changed field bytes
+    DW_AT_name   A [1911..1915) → [2965..2969)   B [1911..1915) → [2901..2905)
+  __DWARF,__apple_names   8 shifted, 8 linked, 11 changed field bytes
+    Apple string offset   A [3792..3796) → [2983..3033)   B [3728..3732) → [2919..2969)
+  __DWARF,__apple_namespac   12 shifted, 12 linked, 16 changed field bytes
+    Apple string offset   A [4132..4136) → [2970..2973)   B [4068..4072) → [2906..2909)
+  __DWARF,__apple_types   16 shifted, 16 linked, 18 changed field bytes
+    Apple string offset   A [4556..4560) → [3623..3628)   B [4492..4496) → [3559..3564)
+  A  5584 B  Mach-O 64  SHA-256 d4916308d3d5147e505815723f78100d90b4315b6a361634a72e5fc7577b9084
+  B  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
+  __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3600)  749 differing section bytes
+  __DWARF,__debug_info  changed  A [1868..2746)  B [1868..2746)  88 differing section bytes
+  __DWARF,__apple_types  moved_and_changed  A [4324..4860)  B [4260..4796)  18 differing section bytes
+  __DWARF,__apple_namespac  moved_and_changed  A [3956..4324)  B [3892..4260)  16 differing section bytes
+  __DWARF,__apple_names  moved_and_changed  A [3664..3920)  B [3600..3856)  11 differing section bytes
+  __DWARF,__apple_objc  moved  A [3920..3956)  B [3856..3892)  0 differing section bytes
+  __DWARF,__debug_frame  moved  A [4864..4912)  B [4800..4848)  0 differing section bytes
+  __DWARF,__debug_line  moved  A [4912..5372)  B [4848..5308)  0 differing section bytes
+  A [64..65) header / commands  |  B [64..65) header / commands
+  A [80..81) header / commands  |  B [80..81) header / commands
+  A [400..402) header / commands  |  B [400..402) header / commands
+  A [480..481) header / commands  |  B [480..481) header / commands
+  A [544..545) header / commands  |  B [544..545) header / commands
+  A [616..617) header / commands  |  B [616..617) header / commands
+  A [632..633) header / commands  |  B [632..633) header / commands
+  A [696..697) header / commands  |  B [696..697) header / commands
+  Showing 8 of 347. JSON and HTML retain 256 ranges (91 omitted).
 
 Root strings   [2894..2964) → mapped [2894..2900)
 Differences inside root strings   5 B     Unexplained   0 B
