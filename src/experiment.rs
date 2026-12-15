@@ -9,25 +9,33 @@ use std::{
 };
 
 const SOURCE: &str = include_str!("../fixture/fixture.rs");
-const TARGET: &str = "aarch64-apple-darwin";
+const TARGETS: &[&str] = &[
+    "aarch64-apple-darwin",
+    "x86_64-unknown-linux-musl",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "aarch64-unknown-linux-musl",
+];
 const RELEASE: &str = "1.100.0";
 const COMMIT: &str = "0ef1bc386059596dada8fb65b50425aab2ea637a";
-const FLAGS: &[&str] = &[
-    "--crate-name",
-    "meter",
-    "--crate-type",
-    "lib",
-    "--edition",
-    "2024",
-    "--emit",
-    "obj",
-    "--target",
-    TARGET,
-    "-Cdebuginfo=2",
-    "-Copt-level=1",
-    "-Ccodegen-units=1",
-    "-Cpanic=abort",
-];
+fn flags(target: &'static str) -> Vec<&'static str> {
+    vec![
+        "--crate-name",
+        "meter",
+        "--crate-type",
+        "lib",
+        "--edition",
+        "2024",
+        "--emit",
+        "obj",
+        "--target",
+        target,
+        "-Cdebuginfo=2",
+        "-Copt-level=1",
+        "-Ccodegen-units=1",
+        "-Cpanic=abort",
+    ]
+}
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 fn pinned_compiler() -> Result<(PathBuf, String)> {
@@ -41,13 +49,12 @@ fn pinned_compiler() -> Result<(PathBuf, String)> {
     let version = Command::new(&compiler).env_clear().arg("-vV").output()?;
     let details = String::from_utf8(version.stdout)?;
     if !version.status.success()
-        || !details.lines().any(|s| s == format!("host: {TARGET}"))
         || !details
             .lines()
             .any(|s| s == format!("commit-hash: {COMMIT}"))
         || !details.lines().any(|s| s == format!("release: {RELEASE}"))
     {
-        return Err("the demo requires rustc 1.100.0 on aarch64-apple-darwin".into());
+        return Err("the demo requires the pinned rustc 1.100.0 build".into());
     }
     Ok((compiler, details.trim().into()))
 }
@@ -69,9 +76,9 @@ impl Artifact {
     }
 }
 
-fn build(compiler: &Path, root: &Path, name: &str, map: bool) -> Result<Artifact> {
+fn build(compiler: &Path, flags: &[&str], root: &Path, name: &str, map: bool) -> Result<Artifact> {
     let mut command = Command::new(compiler);
-    command.env_clear().current_dir(root).args(FLAGS);
+    command.env_clear().current_dir(root).args(flags);
     if map {
         command.arg(format!("--remap-path-prefix={}=/build", root.display()));
     }
@@ -91,8 +98,28 @@ fn build(compiler: &Path, root: &Path, name: &str, map: bool) -> Result<Artifact
     })
 }
 
-pub fn run(dir: &Path, opts: Options) -> Result<Report> {
+pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report> {
     let (compiler, details) = pinned_compiler()?;
+    let host = details
+        .lines()
+        .find_map(|s| s.strip_prefix("host: "))
+        .ok_or("rustc host missing")?;
+    let target = TARGETS
+        .iter()
+        .copied()
+        .find(|&s| s == requested.unwrap_or(host))
+        .ok_or("unsupported demo target")?;
+    let flags = flags(target);
+    let libdir = Command::new(&compiler)
+        .env_clear()
+        .args(["--print", "target-libdir", "--target", target])
+        .output()?;
+    if !libdir.status.success() || !Path::new(String::from_utf8(libdir.stdout)?.trim()).is_dir() {
+        return Err(format!(
+            "demo requires the locally installed {target} target for Rust {RELEASE}"
+        )
+        .into());
+    }
     fs::create_dir(dir)
         .map_err(|e| format!("demo needs a new directory under an existing parent: {e}"))?;
     let dir = dir.canonicalize()?;
@@ -105,10 +132,10 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
         fs::create_dir(root)?;
         fs::write(root.join("fixture.rs"), SOURCE)?;
     }
-    let original_a = build(&compiler, &a, "original.o", false)?;
-    let original_b = build(&compiler, &b, "original.o", false)?;
-    let mapped_a = build(&compiler, &a, "mapped.o", true)?;
-    let mapped_b = build(&compiler, &b, "mapped.o", true)?;
+    let original_a = build(&compiler, &flags, &a, "original.o", false)?;
+    let original_b = build(&compiler, &flags, &b, "original.o", false)?;
+    let mapped_a = build(&compiler, &flags, &a, "mapped.o", true)?;
+    let mapped_b = build(&compiler, &flags, &b, "mapped.o", true)?;
 
     // Change only source bytes. Retain the same file name, root and compiler arguments.
     let edited = SOURCE.replacen("{ 4 }", "{ 6 }", 1);
@@ -116,7 +143,7 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
         return Err("expected tab-width expression is missing".into());
     }
     fs::write(b.join("fixture.rs"), &edited)?;
-    let changed = build(&compiler, &b, "changed.o", true);
+    let changed = build(&compiler, &flags, &b, "changed.o", true);
     fs::rename(b.join("fixture.rs"), b.join("changed.rs"))?;
     fs::write(b.join("fixture.rs"), SOURCE)?;
 
@@ -176,8 +203,8 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
     let experiment = Experiment {
         mapping_effect,
         compiler: details,
-        target: TARGET,
-        flags: FLAGS.to_vec(),
+        target,
+        flags,
         mapping: "--remap-path-prefix=<root>=/build",
         source_sha256: digest(SOURCE.as_bytes()),
         changed_source_sha256: digest(edited.as_bytes()),

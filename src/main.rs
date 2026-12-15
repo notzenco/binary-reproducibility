@@ -16,14 +16,15 @@ const HELP: &str = concat!(
 
   bytewhy [compare] [--json | --html] [--paths] [--bytes] [--] A B
   bytewhy verify [--json | --html] [--paths] [--bytes] --before A B --after A2 B2
-  bytewhy demo [--paths] [--bytes] NEW_DIRECTORY
+  bytewhy demo [--target TRIPLE] [--paths] [--bytes] NEW_DIRECTORY
 
 Default output hides paths and byte previews. --bytes includes up to 16 bytes
 per side of each retained interval. Offsets are zero-based, end exclusive.
 Use -- before names that look like options or subcommands.
 Compare exits 0 identical, 1 different, 2 error. Verify uses the after pair
 for the same exit codes. It never runs a build. Demo exits 0 on completion,
-even if mapped bytes still differ. Demo requires the pinned Apple Silicon host."
+even if mapped bytes still differ. Demo uses a pinned compiler and an installed
+Apple Silicon macOS or x86-64/AArch64 Linux target."
 );
 
 fn main() -> ExitCode {
@@ -41,6 +42,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let mut paths = Vec::<PathBuf>::new();
     let mut format = None;
     let mut command = "compare";
+    let mut target = None;
     let mut before = None;
     let mut after = None;
     let mut literal = false;
@@ -61,6 +63,9 @@ fn run() -> Result<u8, Box<dyn Error>> {
                 return Ok(0);
             }
             Some("demo") if index == 0 => command = "demo",
+            Some("--target") if command == "demo" && target.is_none() => {
+                target = Some(args.next().ok_or(HELP)?.1.into_string().map_err(|_| HELP)?);
+            }
             Some("compare") if index == 0 => (),
             Some("verify") if index == 0 => command = "verify",
             Some(flag @ ("--before" | "--after")) if command == "verify" => {
@@ -84,7 +89,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
         }
     }
     let (report, code) = match (command, paths.as_slice()) {
-        ("demo", [dir]) if format.is_none() => (experiment::run(dir, opts)?, 0),
+        ("demo", [dir]) if format.is_none() => (experiment::run(dir, target.as_deref(), opts)?, 0),
         ("compare", [a, b]) => {
             let pair = compare_files(a, b, opts)?;
             let code = u8::from(!pair.identical);
