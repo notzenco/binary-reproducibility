@@ -1,3 +1,5 @@
+mod experiment;
+
 use bytewhy::{Options, Report, compare_files};
 use std::{
     env,
@@ -11,11 +13,13 @@ const HELP: &str = "\
 bytewhy 0.1.0  •  Compare two local files without running them
 
   bytewhy [--json | --html] [--paths] [--bytes] [--] A B
+  bytewhy demo [--paths] [--bytes] NEW_DIRECTORY
 
 Default output hides paths and byte previews. --bytes includes up to 16 bytes
 per side of each retained interval. Offsets are zero-based, end exclusive.
-Use -- before names that look like options.
-Compare exits 0 identical, 1 different, 2 error.";
+Use -- before names that look like options or the demo subcommand.
+Compare exits 0 identical, 1 different, 2 error. Demo exits 0 on completion,
+even if mapped bytes still differ. Demo requires the pinned Apple Silicon host.";
 
 fn main() -> ExitCode {
     match run() {
@@ -31,8 +35,9 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let mut opts = Options::default();
     let mut paths = Vec::<PathBuf>::new();
     let mut format = None;
+    let mut demo = false;
     let mut literal = false;
-    for arg in env::args_os().skip(1) {
+    for (index, arg) in env::args_os().skip(1).enumerate() {
         if literal {
             paths.push(arg.into());
             continue;
@@ -47,6 +52,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
                 println!("bytewhy {}", env!("CARGO_PKG_VERSION"));
                 return Ok(0);
             }
+            Some("demo") if index == 0 => demo = true,
             Some("--paths") => opts.paths = true,
             Some("--bytes") => opts.bytes = true,
             Some("--json") if format.is_none() => format = Some("json"),
@@ -55,8 +61,9 @@ fn run() -> Result<u8, Box<dyn Error>> {
             _ => paths.push(arg.into()),
         }
     }
-    let (text, code) = match paths.as_slice() {
-        [a, b] => {
+    let (text, code) = match (demo, paths.as_slice()) {
+        (true, [dir]) if format.is_none() => (experiment::run(dir, opts)?.terminal(), 0),
+        (false, [a, b]) => {
             let pair = compare_files(a, b, opts)?;
             let code = u8::from(!pair.identical);
             let report = Report::pair(pair);
