@@ -9,8 +9,10 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "\
-bytewhy 0.1.0  •  Compare two local files without running them
+const HELP: &str = concat!(
+    "bytewhy ",
+    env!("CARGO_PKG_VERSION"),
+    "  •  Compare two local files without running them
 
   bytewhy [--json | --html] [--paths] [--bytes] [--] A B
   bytewhy demo [--paths] [--bytes] NEW_DIRECTORY
@@ -19,7 +21,8 @@ Default output hides paths and byte previews. --bytes includes up to 16 bytes
 per side of each retained interval. Offsets are zero-based, end exclusive.
 Use -- before names that look like options or the demo subcommand.
 Compare exits 0 identical, 1 different, 2 error. Demo exits 0 on completion,
-even if mapped bytes still differ. Demo requires the pinned Apple Silicon host.";
+even if mapped bytes still differ. Demo requires the pinned Apple Silicon host."
+);
 
 fn main() -> ExitCode {
     match run() {

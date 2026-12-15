@@ -188,6 +188,7 @@ pub fn run(dir: &Path, opts: Options) -> Result<Report> {
         unexplained_bytes,
     };
     let report = Report {
+        tool_version: env!("CARGO_PKG_VERSION"),
         schema_version: 1,
         comparisons: vec![original, mapped, control],
         experiment: Some(experiment),

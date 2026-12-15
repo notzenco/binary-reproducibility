@@ -275,3 +275,24 @@ fn byte_preview_is_capped_and_html_embeds_the_json_result() {
         .unwrap();
     assert_eq!(preview.split(' ').collect::<Vec<_>>(), ["2b"; 16]);
 }
+
+#[test]
+fn help_version_and_report_agree_with_the_manifest() {
+    let version = env!("CARGO_PKG_VERSION");
+    for flag in ["--help", "--version"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_bytewhy"))
+            .arg(flag)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains(&format!("bytewhy {version}"))
+        );
+    }
+    let pair = Pair::new("version", b"a", b"b");
+    let json: Value = serde_json::from_slice(&pair.run(&["--json"], 1).stdout).unwrap();
+    assert_eq!(json["tool_version"], version);
+    assert_eq!(json["schema_version"], 1);
+}

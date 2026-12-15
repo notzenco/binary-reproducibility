@@ -157,7 +157,7 @@ function drawMap(active) {
 }
 
 el("kind").textContent = report.experiment ? "Rebuild experiment" : "Binary comparison";
-el("version").textContent = "Offline report / v" + report.schema_version;
+el("version").textContent = "v" + report.tool_version + " · Offline report";
 el("section").onchange = () => chooseSection();
 el("range").onchange = inspect;
 for (const [id,delta] of [["prev",-1],["next",1]]) {

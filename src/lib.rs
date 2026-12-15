@@ -26,6 +26,7 @@ pub struct Options {
 
 #[derive(Serialize)]
 pub struct Report {
+    pub tool_version: &'static str,
     pub schema_version: u32,
     pub comparisons: Vec<Comparison>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -191,6 +192,7 @@ fn read_file(path: &Path) -> io::Result<Vec<u8>> {
 impl Report {
     pub fn pair(pair: Comparison) -> Self {
         Self {
+            tool_version: env!("CARGO_PKG_VERSION"),
             schema_version: 1,
             comparisons: vec![pair],
             experiment: None,
