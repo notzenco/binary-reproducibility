@@ -168,6 +168,63 @@ fn relocated_string_fields_do_not_claim_a_directory() {
 }
 
 #[test]
+fn v5_line_strings_are_distinct_from_the_main_string_table() {
+    // A DWARF v5 compile unit with a DW_FORM_line_strp directory at offset 1.
+    let make = |line_strings: &[u8]| {
+        object(&[
+            (
+                "__debug_info",
+                &[13, 0, 0, 0, 5, 0, 1, 8, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+            ),
+            ("__debug_abbrev", &[1, 0x11, 0, 0x1b, 0x1f, 0, 0, 0]),
+            ("__debug_line_str", line_strings),
+            ("__debug_str", b"\0unrelated\0"),
+        ])
+    };
+    let a = make(b"\0/first\0");
+    let b = make(b"\0/other\0");
+    let pair = compare(&a, &b);
+    let d = &pair["dwarf"];
+    assert_eq!(d["warnings"], json!([]));
+    let directory = &d["attributes"][0];
+    assert_eq!(directory["changed"], true);
+    let left = &directory["left"];
+    assert_eq!(left["section"], "__DWARF,__debug_line_str");
+    assert_eq!(left["offset"], 1);
+    let start = left["string"]["start"].as_u64().unwrap() as usize;
+    assert_eq!(&a[start..start + 6], b"/first");
+    assert_eq!(d["references"][0]["changed_targets"], 1);
+    assert!(d["table_delta"].is_null());
+    assert_eq!(d["linked_references"], 0);
+}
+
+#[test]
+fn the_string_limit_is_inclusive_and_does_not_limit_the_raw_scan() {
+    let make = |len| {
+        let (info, strings) = unit(&vec![b'a'; len], b"unit.rs", b"cc");
+        fixture(&info, &strings)
+    };
+    let at_limit = make(16 * 1024);
+    let beyond_limit = make(16 * 1024 + 1);
+    let valid = compare(&at_limit, &at_limit);
+    assert_eq!(valid["dwarf"]["warnings"], json!([]));
+    assert_eq!(valid["dwarf"]["attributes"][0]["name"], "DW_AT_comp_dir");
+    let partial = compare(&at_limit, &beyond_limit);
+    assert_eq!(
+        partial["dwarf"]["warnings"],
+        json!(["B: DWARF analysis limit reached"])
+    );
+    assert_eq!(partial["dwarf"]["attributes"], json!([]));
+    let mismatches = at_limit
+        .iter()
+        .zip(&beyond_limit)
+        .filter(|(a, b)| a != b)
+        .count();
+    assert_eq!(partial["different_bytes"], mismatches + 1);
+    assert_eq!(partial["identical"], false);
+}
+
+#[test]
 fn coincident_directory_and_producer_edits_are_not_a_single_table_edit() {
     let (i, a) = unit(b"/first", b"source.rs", b"original");
     let (j, b) = unit(b"/second", b"source.rs", b"modified");
