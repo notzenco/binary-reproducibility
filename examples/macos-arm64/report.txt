@@ -1,0 +1,28 @@
+original  DIFFERENT  5 differing bytes in 1 range
+  Largest  __DWARF,__debug_str  [2959..2964)
+  confirmed  The build roots account for all 5 differing bytes in debug data. Mapping both roots to /build made the rebuilt files byte-identical.
+  A  5584 B  Mach-O 64  SHA-256 fd4dc9afd7a875047d493eefd37eb41d4a47e71b2661ce864f970cde217733a5
+  B  5584 B  Mach-O 64  SHA-256 a035218f7ee880edfc6be27a39c72e1c6994b54b503152f54230b5f16991e25a
+  __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3664)  5 differing section bytes
+  A [2959..2964) __DWARF,__debug_str  |  B [2959..2964) __DWARF,__debug_str
+
+mapped  IDENTICAL  0 differing bytes in 0 ranges
+  observation  Every byte matches in this pair. Other environments were not tested.
+  A  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
+  B  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
+
+control  DIFFERENT  1 differing byte in 1 range
+  Largest  __TEXT,__text  [1200..1201)
+  confirmed  In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object.
+  A  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
+  B  5520 B  Mach-O 64  SHA-256 3eee7f2fc14c685ee72cdacd688eed546efcd324eb0b5739927edc134346064f
+  __TEXT,__text  changed  A [1192..1240)  B [1192..1240)  1 differing section byte
+  A [1200..1201) __TEXT,__text  |  B [1200..1201) __TEXT,__text
+
+Root strings   [2894..2964) → mapped [2894..2900)
+Differences inside root strings   5 B     Unexplained   0 B
+rustc 1.100.0 (0ef1bc386 2026-11-09)  aarch64-apple-darwin
+rustc --crate-name meter --crate-type lib --edition 2024 --emit obj --target aarch64-apple-darwin -Cdebuginfo=2 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -o meter.o fixture.rs
+Rebuild adds --remap-path-prefix=<root>=/build. In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.
+Source SHA-256 dbe07fbbd2720ba3c1e2dcc5ab1556814b10e8c2baa3b2f79896d824b8850cc6
+Edited SHA-256 57845f193c4ddd0356a547c01221443bfcb58d054deadb72ee59d2ea4b52cf8d

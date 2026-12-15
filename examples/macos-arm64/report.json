@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "comparisons": [
+    {
+      "id": "original",
+      "identical": false,
+      "left": {
+        "size": 5584,
+        "sha256": "fd4dc9afd7a875047d493eefd37eb41d4a47e71b2661ce864f970cde217733a5",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 5584,
+        "sha256": "a035218f7ee880edfc6be27a39c72e1c6994b54b503152f54230b5f16991e25a",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 5,
+      "range_count": 1,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 2959,
+            "end": 2964,
+            "region": "__DWARF,__debug_str"
+          },
+          "right": {
+            "start": 2959,
+            "end": 2964,
+            "region": "__DWARF,__debug_str"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": "__DWARF,__debug_str",
+          "left": {
+            "start": 2794,
+            "end": 3664
+          },
+          "right": {
+            "start": 2794,
+            "end": 3664
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 165
+        },
+        {
+          "name": "__DWARF,__apple_names",
+          "left": {
+            "start": 3664,
+            "end": 3920
+          },
+          "right": {
+            "start": 3664,
+            "end": 3920
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_namespac",
+          "left": {
+            "start": 3956,
+            "end": 4324
+          },
+          "right": {
+            "start": 3956,
+            "end": 4324
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_objc",
+          "left": {
+            "start": 3920,
+            "end": 3956
+          },
+          "right": {
+            "start": 3920,
+            "end": 3956
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_types",
+          "left": {
+            "start": 4324,
+            "end": 4860
+          },
+          "right": {
+            "start": 4324,
+            "end": 4860
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_abbrev",
+          "left": {
+            "start": 1461,
+            "end": 1868
+          },
+          "right": {
+            "start": 1461,
+            "end": 1868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_aranges",
+          "left": {
+            "start": 2746,
+            "end": 2794
+          },
+          "right": {
+            "start": 2746,
+            "end": 2794
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_frame",
+          "left": {
+            "start": 4864,
+            "end": 4912
+          },
+          "right": {
+            "start": 4864,
+            "end": 4912
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_info",
+          "left": {
+            "start": 1868,
+            "end": 2746
+          },
+          "right": {
+            "start": 1868,
+            "end": 2746
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_line",
+          "left": {
+            "start": 4912,
+            "end": 5372
+          },
+          "right": {
+            "start": 4912,
+            "end": 5372
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_loc",
+          "left": {
+            "start": 1240,
+            "end": 1461
+          },
+          "right": {
+            "start": 1240,
+            "end": 1461
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 1192,
+            "end": 1240
+          },
+          "right": {
+            "start": 1192,
+            "end": 1240
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "confirmed",
+        "explanation": "The build roots account for all 5 differing bytes in debug data. Mapping both roots to /build made the rebuilt files byte-identical."
+      }
+    },
+    {
+      "id": "mapped",
+      "identical": true,
+      "left": {
+        "size": 5520,
+        "sha256": "356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 5520,
+        "sha256": "356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 0,
+      "range_count": 0,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [],
+      "sections": [
+        {
+          "name": "__DWARF,__apple_names",
+          "left": {
+            "start": 3600,
+            "end": 3856
+          },
+          "right": {
+            "start": 3600,
+            "end": 3856
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_namespac",
+          "left": {
+            "start": 3892,
+            "end": 4260
+          },
+          "right": {
+            "start": 3892,
+            "end": 4260
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_objc",
+          "left": {
+            "start": 3856,
+            "end": 3892
+          },
+          "right": {
+            "start": 3856,
+            "end": 3892
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_types",
+          "left": {
+            "start": 4260,
+            "end": 4796
+          },
+          "right": {
+            "start": 4260,
+            "end": 4796
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_abbrev",
+          "left": {
+            "start": 1461,
+            "end": 1868
+          },
+          "right": {
+            "start": 1461,
+            "end": 1868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_aranges",
+          "left": {
+            "start": 2746,
+            "end": 2794
+          },
+          "right": {
+            "start": 2746,
+            "end": 2794
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_frame",
+          "left": {
+            "start": 4800,
+            "end": 4848
+          },
+          "right": {
+            "start": 4800,
+            "end": 4848
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_info",
+          "left": {
+            "start": 1868,
+            "end": 2746
+          },
+          "right": {
+            "start": 1868,
+            "end": 2746
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_line",
+          "left": {
+            "start": 4848,
+            "end": 5308
+          },
+          "right": {
+            "start": 4848,
+            "end": 5308
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_loc",
+          "left": {
+            "start": 1240,
+            "end": 1461
+          },
+          "right": {
+            "start": 1240,
+            "end": 1461
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_str",
+          "left": {
+            "start": 2794,
+            "end": 3600
+          },
+          "right": {
+            "start": 2794,
+            "end": 3600
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 1192,
+            "end": 1240
+          },
+          "right": {
+            "start": 1192,
+            "end": 1240
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "observation",
+        "explanation": "Every byte matches in this pair. Other environments were not tested."
+      }
+    },
+    {
+      "id": "control",
+      "identical": false,
+      "left": {
+        "size": 5520,
+        "sha256": "356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 5520,
+        "sha256": "3eee7f2fc14c685ee72cdacd688eed546efcd324eb0b5739927edc134346064f",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 1,
+      "range_count": 1,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 1200,
+            "end": 1201,
+            "region": "__TEXT,__text"
+          },
+          "right": {
+            "start": 1200,
+            "end": 1201,
+            "region": "__TEXT,__text"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 1192,
+            "end": 1240
+          },
+          "right": {
+            "start": 1192,
+            "end": 1240
+          },
+          "status": "changed",
+          "different_bytes": 1,
+          "first_change": 8
+        },
+        {
+          "name": "__DWARF,__apple_names",
+          "left": {
+            "start": 3600,
+            "end": 3856
+          },
+          "right": {
+            "start": 3600,
+            "end": 3856
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_namespac",
+          "left": {
+            "start": 3892,
+            "end": 4260
+          },
+          "right": {
+            "start": 3892,
+            "end": 4260
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_objc",
+          "left": {
+            "start": 3856,
+            "end": 3892
+          },
+          "right": {
+            "start": 3856,
+            "end": 3892
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__apple_types",
+          "left": {
+            "start": 4260,
+            "end": 4796
+          },
+          "right": {
+            "start": 4260,
+            "end": 4796
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_abbrev",
+          "left": {
+            "start": 1461,
+            "end": 1868
+          },
+          "right": {
+            "start": 1461,
+            "end": 1868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_aranges",
+          "left": {
+            "start": 2746,
+            "end": 2794
+          },
+          "right": {
+            "start": 2746,
+            "end": 2794
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_frame",
+          "left": {
+            "start": 4800,
+            "end": 4848
+          },
+          "right": {
+            "start": 4800,
+            "end": 4848
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_info",
+          "left": {
+            "start": 1868,
+            "end": 2746
+          },
+          "right": {
+            "start": 1868,
+            "end": 2746
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_line",
+          "left": {
+            "start": 4848,
+            "end": 5308
+          },
+          "right": {
+            "start": 4848,
+            "end": 5308
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_loc",
+          "left": {
+            "start": 1240,
+            "end": 1461
+          },
+          "right": {
+            "start": 1240,
+            "end": 1461
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": "__DWARF,__debug_str",
+          "left": {
+            "start": 2794,
+            "end": 3600
+          },
+          "right": {
+            "start": 2794,
+            "end": 3600
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "confirmed",
+        "explanation": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object."
+      }
+    }
+  ],
+  "experiment": {
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
+    "target": "aarch64-apple-darwin",
+    "flags": [
+      "--crate-name",
+      "meter",
+      "--crate-type",
+      "lib",
+      "--edition",
+      "2024",
+      "--emit",
+      "obj",
+      "--target",
+      "aarch64-apple-darwin",
+      "-Cdebuginfo=2",
+      "-Copt-level=1",
+      "-Ccodegen-units=1",
+      "-Cpanic=abort"
+    ],
+    "mapping": "--remap-path-prefix=<root>=/build",
+    "source_sha256": "dbe07fbbd2720ba3c1e2dcc5ab1556814b10e8c2baa3b2f79896d824b8850cc6",
+    "changed_source_sha256": "57845f193c4ddd0356a547c01221443bfcb58d054deadb72ee59d2ea4b52cf8d",
+    "change": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.",
+    "root_matches": [
+      {
+        "start": 2894,
+        "end": 2964
+      }
+    ],
+    "mapped_matches": [
+      {
+        "start": 2894,
+        "end": 2900
+      }
+    ],
+    "root_bytes": 5,
+    "unexplained_bytes": 0
+  }
+}
