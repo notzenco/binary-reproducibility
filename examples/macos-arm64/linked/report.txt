@@ -1,0 +1,63 @@
+original  DIFFERENT  85 differing bytes in 4 ranges
+  Largest  trailing / link data  [469506..469538)
+  confirmed  The embedded file!() paths differ at 5 positions. Mapping both roots to /src/build made the executables byte-identical. Linker fields are counted separately.
+  Linker fields  LC_UUID changed (16 at matching offsets) · LC_CODE_SIGNATURE changed (64 at matching offsets) · 5 other positions · code unchanged
+    LC_UUID  A [1944..1960)  B [1944..1960)
+    LC_CODE_SIGNATURE  A [469392..473192)  B [469392..473192)
+    Signature payload comparison only. Validity was not checked.
+  Layout at file offsets  5 other content · 80 unresolved
+  Alignment  8 edits, 473111 bytes matched, 4 matched at shifted offsets
+    replacement  A [1944..1960)  B [1944..1960)
+    replacement  A [224421..224426)  B [224421..224426)
+    replacement  A [469506..469538)  B [469506..469538)
+    Further aligned ranges in JSON and HTML.
+  A  473192 B  Mach-O 64  SHA-256 a6f1291c25c73a71b6b40f8143f09fe29b9250ab679f69a9cfca30b490673f15
+  B  473192 B  Mach-O 64  SHA-256 b5fb8b925790a4e0967af1f5bdabe4aa471807b27c8002001200c30cd9217c0c
+  __TEXT,__const  changed  A [224416..236016)  B [224416..236016)  5 differing section bytes
+  A [1944..1960) header / commands  |  B [1944..1960) header / commands
+  A [224421..224426) __TEXT,__const  |  B [224421..224426) __TEXT,__const
+  A [469506..469538) trailing / link data  |  B [469506..469538) trailing / link data
+  A [471234..471266) trailing / link data  |  B [471234..471266) trailing / link data
+
+mapped  IDENTICAL  0 differing bytes in 0 ranges
+  observation  Every byte matches in this pair. Other environments were not tested.
+  Linker fields  LC_UUID equal (0 at matching offsets) · LC_CODE_SIGNATURE equal (0 at matching offsets) · 0 other positions · code unchanged
+    LC_UUID  A [1944..1960)  B [1944..1960)
+    LC_CODE_SIGNATURE  A [469392..473192)  B [469392..473192)
+    Signature payload comparison only. Validity was not checked.
+  A  473192 B  Mach-O 64  SHA-256 06449e8586936e55410efc3a6ce7cac35779158a062e0fc875a6b8388999d442
+  B  473192 B  Mach-O 64  SHA-256 06449e8586936e55410efc3a6ce7cac35779158a062e0fc875a6b8388999d442
+
+control  DIFFERENT  52 differing bytes in 8 ranges
+  Largest  trailing / link data  [469509..469538)
+  confirmed  In bravo, change tab width from 4 to 6 in linked.rs with the same mapping. The edit changed executable section bytes.
+  Linker fields  LC_UUID changed (16 at matching offsets) · LC_CODE_SIGNATURE changed (31 at matching offsets) · 5 other positions · code changed
+    LC_UUID  A [1944..1960)  B [1944..1960)
+    LC_CODE_SIGNATURE  A [469392..473192)  B [469392..473192)
+    Signature payload comparison only. Validity was not checked.
+  Layout at file offsets  5 other content · 47 unresolved
+  Alignment  7 edits, 473111 bytes matched, 2 matched at shifted offsets
+    replacement  A [1944..1960)  B [1944..1960)
+    replacement  A [2629..2662)  B [2629..2662)
+    replacement  A [2681..2682)  B [2681..2682)
+    Further aligned ranges in JSON and HTML.
+  A  473192 B  Mach-O 64  SHA-256 06449e8586936e55410efc3a6ce7cac35779158a062e0fc875a6b8388999d442
+  B  473192 B  Mach-O 64  SHA-256 abf9a7f303ae9e2121d1c541ead5a106298d67cc7bcfdf4d8a5bc8427267ee51
+  __TEXT,__text  changed  A [2240..222760)  B [2240..222760)  5 differing section bytes
+  A [1944..1960) header / commands  |  B [1944..1960) header / commands
+  A [2629..2630) __TEXT,__text  |  B [2629..2630) __TEXT,__text
+  A [2645..2646) __TEXT,__text  |  B [2645..2646) __TEXT,__text
+  A [2661..2662) __TEXT,__text  |  B [2661..2662) __TEXT,__text
+  A [2681..2682) __TEXT,__text  |  B [2681..2682) __TEXT,__text
+  A [2729..2730) __TEXT,__text  |  B [2729..2730) __TEXT,__text
+  A [469506..469508) trailing / link data  |  B [469506..469508) trailing / link data
+  A [469509..469538) trailing / link data  |  B [469509..469538) trailing / link data
+
+Embedded file!() paths   [224416..224436) → mapped [224416..224436)
+Path differences   5 B   Unexplained outside linker fields   0 B
+rustc 1.100.0 (0ef1bc386 2026-11-09)  aarch64-apple-darwin
+Link driver  Apple clang version 21.0.0 (clang-2100.5.3.3)
+rustc --crate-name meter --edition 2024 --target aarch64-apple-darwin -Cdebuginfo=0 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -Clinker=cc --remap-path-prefix=<parent>=/src -o meter <root>/linked.rs
+Replace mapping with --remap-path-prefix=<root>=/src/build. In bravo, change tab width from 4 to 6 in linked.rs with the same mapping.
+Source SHA-256 3dfb22d58302a905f13712b848e9719eec4cb2254cebc0856ff8b0e4e2d02528
+Edited SHA-256 5a7ea4c9588e8f4ef8f097d9095e49abc8911bed0da98cc42c1eb4595511f50b

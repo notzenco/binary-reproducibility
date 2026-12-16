@@ -4,11 +4,11 @@
 
 Runs offline. Reads regular files. Never executes an input or runs a build command from a report.
 
-**New in 0.6** · [Trace how one shorter path moves later sections](#how-much-of-the-difference-is-just-movement). Check both sides of a mismatch, inspect an updated reference and see which positions still lack an explanation.
+**New in 0.7** · [Compare linked executables](#compare-linked-executables). Find a Mach-O UUID or GNU build ID, inspect the exact payload offsets and see which differences remain in code or data.
 
-[Verification report](examples/linux-x86_64/verify.html) · [CI summary](examples/linux-x86_64/verify.md) · [Linux ELF](examples/linux-x86_64/report.html) · [macOS Mach-O](examples/macos-arm64/report.html) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
+[Linked Mach-O](examples/macos-arm64/linked/report.html) · [Linked ELF](examples/linux-x86_64/linked/report.html) · [CI summary](examples/linux-x86_64/linked/verify.md) · [Section movement](#how-much-of-the-difference-is-just-movement) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
 
-![The Mach-O report shows 2,194 differing file positions. At offset 4912 both bytes match their counterparts after a 64-byte shift.](examples/macos-arm64/report.png)
+![Of 85 differences between two Mach-O executables, 16 are in the UUID, 64 in the signature payload and five in the source path. Executable sections match.](examples/macos-arm64/linked/report.png)
 
 ## Quick start
 
@@ -30,7 +30,45 @@ Both commands read in blocks by default. Add `--stream` to raise the per-file si
 target/release/bytewhy compare --stream --html build-a/app build-b/app > comparison.html
 ```
 
-### Try it with the included fixture
+## Compare linked executables
+
+Two pairs in the [Linux example](examples/linux-x86_64/linked/report.json) each differ at **25 positions**. In both pairs the GNU build ID accounts for 20. Where are the other five? For the two original builds they spell the difference between `alpha` and `bravo` in a source path. For the edited build they are in `.text`.
+
+Run the [linked fixture](fixture/linked.rs) in a fresh directory. The command builds five executables and writes a standalone report. It never runs the executables.
+
+```sh
+cargo run --locked --offline --release -j 2 -- demo --linked demo-linked
+```
+
+Open `demo-linked/report.html` locally. Under **Linker evidence**, choose the identifier, then **Inspect mismatch**. Select **Other positions** to locate the embedded path. Compare **Mapped** with **Control** to see how the tool distinguishes the fix from an actual code change.
+
+| Original pair in each sample | Size per file | Identifier | Signature payload | Path | Total differing positions | After remapping |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Apple Silicon Mach-O](examples/macos-arm64/linked/report.json) | 473,192 B | 16 | 64 | 5 | 85 | 0 |
+| [x86-64 musl ELF](examples/linux-x86_64/linked/report.json) | 433,224 B | 20 | — | 5 | 25 | 0 |
+
+The fixture stores Rust's `file!()` value in program data with debug information disabled. The first mapping replaces the shared parent with `/src`, preserving the different root names without embedding a local checkout path in that value. The second maps each root to `/src/build`. All three names have five letters so the stored path length stays fixed.
+
+- In [Mach-O](examples/macos-arm64/linked/report.txt), `LC_UUID` occupies `[1944, 1960)`. The path differs at `[224421, 224426)` in `__TEXT,__const`. Two 32-byte ranges within the signature payload also differ. The control changes five code bytes and 47 linker field bytes.
+- In [ELF](examples/linux-x86_64/linked/report.txt), the ID occupies `[696, 716)`. A note section and a program header point to the same payload, counted once. The path differs at `[17317, 17322)` in `.rodata`. See the [mobile report view](examples/linux-x86_64/linked/mobile.png).
+
+The controlled rebuild confirms the path change and the byte identity of the rebuilt files. It leaves zero differing positions outside the measured paths and linker fields in these samples. The field locations alone cannot tell you how a linker generated an ID. bytewhy compares signature payloads as opaque bytes and does not validate signatures. An equal ID never overrides a file mismatch.
+
+### Verify the result
+
+```sh
+cmp demo-linked/alpha/mapped demo-linked/bravo/mapped
+target/release/bytewhy verify --require-unchanged-code \
+  --before demo-linked/alpha/original demo-linked/bravo/original \
+  --after demo-linked/alpha/mapped demo-linked/bravo/mapped
+python3 -B scripts/check_rebuild.py target/release/bytewhy --linked
+```
+
+The Python check creates another fresh build, reads the load commands or GNU note, recounts mismatches from disk and verifies the payload digests. It also supplies the edited executable on **both** sides of the after pair. The strict check must exit 1 even though those two inputs match.
+
+Native linking uses `cc` on Apple Silicon macOS or GNU Linux. To reproduce the ELF example with the installed x86-64 musl Rust target, run `target/release/bytewhy demo --linked --target x86_64-unknown-linux-musl demo-linked-elf`. This uses the pinned toolchain's `rust-lld`. The compiler is pinned, but the host SDK and native link driver can vary. See **Build inputs & evidence** in the report for the flags and versions.
+
+## Try the debug object fixture
 
 ```sh
 cargo run --locked --offline --release -j 2 -- demo demo
@@ -49,7 +87,9 @@ By default the demo uses the pinned compiler's host target. The accepted targets
 
 ## Investigate a difference
 
-Open the [macOS sample](examples/macos-arm64/report.html) locally. Select **Mapping effect** to see how a shorter build path can move data elsewhere in an object.
+Open the [macOS object sample](examples/macos-arm64/report.html) locally. Select **Mapping effect** to see how a shorter build path can move data elsewhere in an object.
+
+![The object report shows 2,194 differing file positions. At offset 4912 both bytes match their counterparts after a 64-byte shift.](examples/macos-arm64/report.png)
 
 1. In **Layout effects**, choose **Intact move**. The selected section moved 64 bytes earlier. **Inspect sample** locates one mismatch even when its full range was omitted. The map labels that single position and shows no preview for it.
 2. Choose **Moved reference** to see the field that changed as it moved. **Unresolved** breaks down the positions left over. Use **Section and evidence** to inspect other sections, including those with no shared file offsets.
@@ -94,7 +134,7 @@ With bytewhy on the runner's PATH, a GitHub Actions job can run the same check o
 
 To exercise the second row, pass `demo/bravo/changed.o` for **both** after arguments. The files match, but the code check catches the tab-width edit. For a two-input check, use `bytewhy compare --markdown A B`. The Markdown format omits paths, section names and byte values and rejects `--paths` and `--bytes`. The CLI only writes the summary to standard output.
 
-The [repository workflow](.github/workflows/ci.yml) runs on pushes to `main` and pull requests. It prepares the pinned toolchain and fetches locked dependencies, then runs offline Cargo checks and the controlled experiment on Linux and macOS. It checks the HTML in headless Chrome on Linux. It uploads no build artifacts.
+The [repository workflow](.github/workflows/ci.yml) runs on pushes to `main` and pull requests. It prepares the pinned toolchain and fetches locked dependencies, then runs offline Cargo checks and both controlled experiments on Linux and macOS. It checks the HTML in headless Chrome on Linux. It uploads no build artifacts.
 
 ### Read a verification report
 
@@ -244,8 +284,9 @@ Paths and byte previews are omitted by default. Debug evidence shows field names
 
 ## Scope and limits
 
-- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The local suite ran 69 Rust tests on macOS. The x86-64 Linux CLI and 64 tests ran in an isolated Linux container on Apple Silicon using prebuilt fixtures. Both CLIs produced byte-identical layout JSON and verification JSON, HTML and Markdown for the same ELF inputs. Local checks did not cover native Linux compilation, AArch64 Linux or GNU targets.
-- Section analysis covers thin 64-bit Mach-O and little-endian ELF64. Unsupported formats, sectionless ELF, ambiguous names and malformed layouts retain the byte scan with a warning. ELF32, universal binaries and archives have no section analysis.
+- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The linked reports use 0.7.0. The earlier object reports use 0.6.0. The local suite ran 79 Rust tests on macOS and 72 in an isolated x86-64 Linux container on Apple Silicon. Both CLIs produced byte-identical JSON, HTML and Markdown when comparing the same linked pairs. The container used prebuilt fixtures. Local checks did not cover native Linux compilation, AArch64 Linux or GNU targets.
+- Section analysis covers thin 64-bit Mach-O and little-endian ELF64. Unsupported formats, ambiguous names and malformed layouts retain the byte scan with a warning. Sectionless ELF executables can still supply a GNU ID through `PT_NOTE`. Code checks remain unavailable without sections. ELF32, universal binaries and archives have no section analysis.
+- Only payloads at identical intervals contribute to the linker position counts. Moved or resized fields can compare equal or changed while contributing zero positions. The layout and linker panels group the same underlying mismatches in different ways. [Parsing rules and limits](docs/architecture.md#linker-fields) explain how incomplete or ambiguous records are handled.
 - DWARF analysis covers a subset of little-endian Mach-O and ELF debug information. It checks compilation directory, unit name, producer and direct string references. ELF supports selected x86-64 and AArch64 absolute RELA records. Unsupported encodings, unresolved string relocations and analysis limits produce warnings. The raw verdict remains available.
 - The scan reads 256 KiB per file at a time. Format analysis can cache up to 32 MiB of metadata per file, with a warning if that budget runs out. Parser state, alignment and the report also use memory. Sections, previews and alignment can require additional reads. Concurrent changes may go undetected.
 - Positions are zero-based and end-exclusive. A single insertion or deletion can align an entire suffix. For more complex changes, bytewhy looks for matching spans and shows one possible alignment. Repeated data can admit several. The search stops after 64 edits or when no anchor is found in the next 16 KiB. Unresolved spans remain visible.
@@ -273,6 +314,7 @@ cargo test --locked --offline -j 2 -- --test-threads=2
 cargo build --locked --offline --release -j 2
 python3 -B scripts/test_benchmark.py
 python3 -B scripts/check_rebuild.py target/release/bytewhy
+python3 -B scripts/check_rebuild.py target/release/bytewhy --linked
 python3 -B scripts/test_report.py target/release/bytewhy --browser google-chrome
 ```
 

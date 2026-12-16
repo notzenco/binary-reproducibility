@@ -33,6 +33,24 @@ Mach-O section matching uses the exact segment and section names. Names must be 
 
 [The ELF reader](../src/layout/elf.rs) uses `object` to read little-endian ELF64 file, program and section headers. Headers occupy their own regions. Nonempty file-backed sections match by exact name. Null sections and `SHT_NOBITS` have no file bytes. The reader rejects overlaps, missing section tables and ambiguous names. Limits are 512 section headers, 4,096 program headers and 256 bytes per name. Names must be printable ASCII without spaces, commas or path separators. An ELF segment can overlap many sections and is never added to the file partition a second time.
 
+## Linker fields
+
+[Linker analysis](../src/linker.rs) compares identifiers and signature payloads from two inputs of the same supported format. It works in normal comparisons and verification without invoking a compiler, linker or signature tool.
+
+**Mach-O** uses the validated load command sequence. A 24-byte `LC_UUID` stores its 16-byte payload after the command header. A 16-byte `LC_CODE_SIGNATURE` gives the file offset and size of a separate blob. An empty, out-of-bounds or overlapping signature interval produces a warning. The comparison reads the blob as opaque data. It makes no claim about validity, identity of a signer or signature format.
+
+**ELF** uses [note records](../src/layout/notes.rs) in `SHT_NOTE` sections and `PT_NOTE` segments. The owner must be exactly `GNU` followed by NUL, the type must be `NT_GNU_BUILD_ID` and the descriptor must have 1–256 bytes. The reader uses the record alignment to locate the descriptor. A matching section name alone has no effect. A descriptor found at the same file interval through both tables counts once. Separate candidates are ambiguous even if their bytes match.
+
+The note scans share a budget of 1 MiB and 4,096 records per file, including repeated visits through both tables. A malformed record, unsupported alignment, conflicting region or exceeded limit makes the ID unavailable and leaves the byte comparison intact. For a linked ELF file with a program table and no section table, the reader can still use `PT_NOTE`. It warns that section analysis is unavailable. It never substitutes an executable segment for an executable section.
+
+For each field the reader compares the actual payloads in blocks, even when their start positions differ. SHA-256 fingerprints allow independent checks without disclosing the payload. Only matching file intervals contribute to `at_offsets` and `first_mismatch`. A missing, moved, resized or ambiguous field leaves its positions in `other_bytes`. The first mismatch can be located even when the detailed range was omitted.
+
+```text
+different_bytes = identifier.at_offsets + signature.at_offsets + other_bytes
+```
+
+Treat an absent signature as zero in this equation. This is a separate breakdown of the same positions counted by [layout attribution](#accounting-for-section-movement). For example, Mach-O load commands lie outside sections, so the layout view includes a UUID change in `unresolved` while the linker view locates it precisely. Neither calculation changes the verdict or a code check.
+
 ## Two coordinate systems
 
 [The scan](../src/diff.rs) compares equal file offsets and splits mismatching runs at every boundary in either file, including EOF. An unmatched tail counts once. A common prefix and a matching shifted suffix can also identify a possible single insertion or deletion. Repeated bytes can admit multiple alignments. The algorithm uses the longest common prefix.
@@ -97,7 +115,11 @@ A shifted reference has a different target offset and the same string bytes. To 
 
 For an ordinary pair, a changed compilation directory, producer or unit name can support a hypothesis. The finding describes possible inputs and a verification step. A matching code section alone cannot establish reproducibility.
 
-[The demo](../src/experiment.rs) is the only build entry point. It uses a compiled-in fixture, checks the installed rustc release and commit, records the host and selects a target from a fixed list, and runs five sequential compiler invocations. Each object is captured once. The same snapshots supply the three build comparisons and the additional comparison of Alpha before and after mapping.
+[The demo](../src/experiment.rs) is the only build entry point. It uses a compiled-in fixture, checks the installed rustc release and commit, records the host and selects a target from a fixed list, and runs five sequential compiler invocations. Each artifact is captured once. The default object experiment uses the same snapshots for the three build comparisons and the additional comparison of Alpha before and after mapping.
+
+The [linked experiment](../src/experiment/linked.rs) instead passes an absolute source filename to rustc and uses `file!()` in a fixed-size byte array. Both builds use the same link driver, output basename, compiler settings and environment cleared except for a fixed system PATH. The original mapping keeps the last root component. The second replaces it with an equal-length common name. The final build changes only the tab width. No compiled fixture is run.
+
+The path finding requires a unique complete expected filename per input in a shared data section at matching offsets, the common mapped filename in both rebuilt files and a byte-identical rebuilt pair. It counts differing positions in that filename. The linker fields are measured separately. Any unmatched positions outside those fields remain unexplained. The experiment records the driver version, without claiming to pin native SDKs or identify the linker's internal algorithm.
 
 Path evidence requires `DW_AT_comp_dir` to resolve to both complete build roots at matching file intervals. The original ranges must be complete and overlap the roots. Both rebuilt objects must resolve the field to `/build` and match byte for byte. Only the overlap is attributed. If the evidence is incomplete, the original differences stay unexplained.
 
@@ -151,7 +173,7 @@ These checks use up to four reusable 256 KiB read buffers and one sample per non
 
 [Investigation controls](../src/report/investigation.js) operate on retained data. The hex cursor indexes a maximum of 16 disclosed bytes per range and side. Zoom changes the visible interval on both tracks. File headers count as metadata. Gaps and trailing data fall under other bytes. A category filter includes a range if either side matches. File-offset counts and section-relative counts keep their original meaning.
 
-The fragment forms are `#BUILD/finding`, `#BUILD/range/START`, `#BUILD/field/INDEX`, `#BUILD/layout/INDEX` and `#BUILD/aligned/INDEX`. START is an absolute decimal file offset. Indices are zero-based positions in the report's menus. Use fragments with the exact same report. The reader validates the build, view and number before selecting a destination. Invalid links fall back to the default view.
+The fragment forms are `#BUILD/finding`, `#BUILD/range/START`, `#BUILD/field/INDEX`, `#BUILD/linker/INDEX`, `#BUILD/layout/INDEX` and `#BUILD/aligned/INDEX`. START is an absolute decimal file offset. Indices are zero-based positions in the report's menus or field buttons. Use fragments with the exact same report. The reader validates the build, view and number before selecting a destination. Invalid links fall back to the default view.
 
 The [layout panel](../src/report/layout.js) links a sample to its retained range when available. Otherwise it can mark the single sampled position in both files. This overlay has no hex preview or range link and leaves the retained list and its counts intact.
 
@@ -159,7 +181,7 @@ The [Markdown renderer](../src/render/markdown.rs) uses predefined labels, count
 
 ## JSON v1
 
-See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../examples/linux-x86_64/report.json) and [verification](../examples/linux-x86_64/verify.json). Consumers should check `schema_version`, tolerate additional fields and use structured data instead of parsing the explanation text.
+See the linked [Mach-O](../examples/macos-arm64/linked/report.json) and [ELF](../examples/linux-x86_64/linked/report.json) examples, [object demo](../examples/macos-arm64/report.json) and [verification](../examples/linux-x86_64/verify.json). Consumers should check `schema_version`, tolerate additional fields and use structured data instead of parsing the explanation text.
 
 | Field | Meaning |
 | --- | --- |
@@ -167,6 +189,9 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `comparisons[].id` | `pair` for a local comparison, `before` and `after` for verification, or `original`, `mapped`, `control` in demo order |
 | `left`, `right` | Size in bytes, lowercase SHA-256, format and nullable warning. Path is opt-in. |
 | `identical`, `different_bytes` | Whole-file verdict and exact positional count |
+| `linker` | Optional since 0.7.0. Same-format linked images or recognised linker fields. Contains `identifier`, optional `signature`, `other_bytes` and `code_status` of `unchanged`, `changed` or `unavailable` for executable sections across this pair. |
+| `linker.identifier`, `linker.signature` | `kind` is `LC_UUID`, `GNU build ID` or `LC_CODE_SIGNATURE`. Payload `status` is `equal`, `changed`, `left_only`, `right_only`, `absent` or `unavailable`. Check `warnings` before interpreting a missing location. |
+| Linker field locations and counts | Nullable `left` and `right` contain `source`, `span` and payload `sha256`. `at_offsets` counts mismatches inside a shared, identical interval. `first_mismatch` is the first such absolute offset or null. |
 | `range_count`, `range_limit`, `omitted_ranges` | Total boundary-split runs, retention limit and excluded runs |
 | `ranges[]` | Each side is null past EOF or has `start`, `end`, `region` and an optional `preview` limited by `hex_byte_limit`. |
 | `sections[]` | Section name, nullable left and right bounds, status, relative mismatch count and nullable relative `first_change`. Status is `unchanged`, `moved`, `changed`, `moved_and_changed`, `added` or `removed`. |
@@ -192,7 +217,8 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `verification.outcome` | `identical` when both pairs match internally, `resolved` when only the after pair matches, `regressed` when only the before pair matches, or `still_different` when both differ. |
 | `verification.cleared`, `persisted`, `changed`, `introduced` | Each has exact `bytes` and `range_count`, the first `verification.range_limit` contiguous `ranges` (64) and `omitted_ranges`. |
 | `verification.left_code`, `right_code` | `status`, `sections_checked` and `changes` for each side of the rebuild. Each change uses the section diff format with `left` for before and `right` for after. |
-| `experiment` | Demo only. Compiler, target, shared flags, mapping, source hashes, change, full-string match intervals, observed root overlap and unexplained original byte count. |
+| `linked_experiment` | Linked demo only, added in 0.7.0. Compiler, driver, target, shared flags, original and replacement mappings, source digests and control. `original_path` and `mapped_path` are nullable intervals. `root_bytes` counts differing path positions. `unexplained_bytes` counts positions outside comparable linker fields and confirmed path evidence. |
+| `experiment` | Object demo only. Compiler, target, shared flags, mapping, source hashes, change, full-string match intervals, observed root overlap and unexplained original byte count. |
 | `experiment.mapping_effect` | Additional comparison with ID `impact`. Keeps the three existing `comparisons` in their original order. |
 | `experiment.mapping_attribution` | The original fixed-offset breakdown. `string_table_bytes`, `reference_bytes` and `unexplained_bytes` sum to `mapping_effect.different_bytes` before considering section movement. |
 

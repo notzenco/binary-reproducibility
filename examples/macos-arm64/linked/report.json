@@ -1,0 +1,1520 @@
+{
+  "tool_version": "0.7.0",
+  "schema_version": 1,
+  "comparisons": [
+    {
+      "id": "original",
+      "identical": false,
+      "left": {
+        "size": 473192,
+        "sha256": "a6f1291c25c73a71b6b40f8143f09fe29b9250ab679f69a9cfca30b490673f15",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 473192,
+        "sha256": "b5fb8b925790a4e0967af1f5bdabe4aa471807b27c8002001200c30cd9217c0c",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 85,
+      "range_count": 4,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 1944,
+            "end": 1960,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1944,
+            "end": 1960,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 224421,
+            "end": 224426,
+            "region": "__TEXT,__const"
+          },
+          "right": {
+            "start": 224421,
+            "end": 224426,
+            "region": "__TEXT,__const"
+          }
+        },
+        {
+          "left": {
+            "start": 469506,
+            "end": 469538,
+            "region": "trailing / link data"
+          },
+          "right": {
+            "start": 469506,
+            "end": 469538,
+            "region": "trailing / link data"
+          }
+        },
+        {
+          "left": {
+            "start": 471234,
+            "end": 471266,
+            "region": "trailing / link data"
+          },
+          "right": {
+            "start": 471234,
+            "end": 471266,
+            "region": "trailing / link data"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "kind": "other",
+          "name": "__TEXT,__const",
+          "left": {
+            "start": 224416,
+            "end": 236016
+          },
+          "right": {
+            "start": 224416,
+            "end": 236016
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 5
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__data",
+          "left": {
+            "start": 295456,
+            "end": 298088
+          },
+          "right": {
+            "start": 295456,
+            "end": 298088
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__la_symbol_ptr",
+          "left": {
+            "start": 294912,
+            "end": 295456
+          },
+          "right": {
+            "start": 294912,
+            "end": 295456
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__thread_data",
+          "left": {
+            "start": 298232,
+            "end": 298280
+          },
+          "right": {
+            "start": 298232,
+            "end": 298280
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__thread_vars",
+          "left": {
+            "start": 298088,
+            "end": 298232
+          },
+          "right": {
+            "start": 298088,
+            "end": 298232
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA_CONST,__const",
+          "left": {
+            "start": 278528,
+            "end": 285368
+          },
+          "right": {
+            "start": 278528,
+            "end": 285368
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA_CONST,__got",
+          "left": {
+            "start": 285368,
+            "end": 285384
+          },
+          "right": {
+            "start": 285368,
+            "end": 285384
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__cstring",
+          "left": {
+            "start": 236016,
+            "end": 242280
+          },
+          "right": {
+            "start": 236016,
+            "end": 242280
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__eh_frame",
+          "left": {
+            "start": 251824,
+            "end": 278116
+          },
+          "right": {
+            "start": 251824,
+            "end": 278116
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__gcc_except_tab",
+          "left": {
+            "start": 242280,
+            "end": 246868
+          },
+          "right": {
+            "start": 242280,
+            "end": 246868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__stub_helper",
+          "left": {
+            "start": 223576,
+            "end": 224416
+          },
+          "right": {
+            "start": 223576,
+            "end": 224416
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__stubs",
+          "left": {
+            "start": 222760,
+            "end": 223576
+          },
+          "right": {
+            "start": 222760,
+            "end": 223576
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 2240,
+            "end": 222760
+          },
+          "right": {
+            "start": 2240,
+            "end": 222760
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__unwind_info",
+          "left": {
+            "start": 246868,
+            "end": 251820
+          },
+          "right": {
+            "start": 246868,
+            "end": 251820
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "alignment": {
+        "complete": true,
+        "matched_bytes": 473111,
+        "shifted_bytes": 4,
+        "edit_count": 8,
+        "edit_limit": 64,
+        "anchor_bytes": 16,
+        "lookahead_bytes": 16384,
+        "segments": [
+          {
+            "kind": "equal",
+            "left": {
+              "start": 0,
+              "end": 1944
+            },
+            "right": {
+              "start": 0,
+              "end": 1944
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 1944,
+              "end": 1960
+            },
+            "right": {
+              "start": 1944,
+              "end": 1960
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 1960,
+              "end": 224421
+            },
+            "right": {
+              "start": 1960,
+              "end": 224421
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 224421,
+              "end": 224426
+            },
+            "right": {
+              "start": 224421,
+              "end": 224426
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 224426,
+              "end": 469506
+            },
+            "right": {
+              "start": 224426,
+              "end": 469506
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 469506,
+              "end": 469538
+            },
+            "right": {
+              "start": 469506,
+              "end": 469538
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 469538,
+              "end": 471234
+            },
+            "right": {
+              "start": 469538,
+              "end": 471234
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 471234,
+              "end": 471239
+            },
+            "right": {
+              "start": 471234,
+              "end": 471237
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 471239,
+              "end": 471240
+            },
+            "right": {
+              "start": 471237,
+              "end": 471238
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 471240,
+              "end": 471242
+            },
+            "right": {
+              "start": 471238,
+              "end": 471255
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 471242,
+              "end": 471243
+            },
+            "right": {
+              "start": 471255,
+              "end": 471256
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 471243,
+              "end": 471252
+            },
+            "right": {
+              "start": 471256,
+              "end": 471263
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 471252,
+              "end": 471253
+            },
+            "right": {
+              "start": 471263,
+              "end": 471264
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 471253,
+              "end": 471260
+            },
+            "right": {
+              "start": 471264,
+              "end": 471265
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 471260,
+              "end": 471261
+            },
+            "right": {
+              "start": 471265,
+              "end": 471266
+            }
+          },
+          {
+            "kind": "deletion",
+            "left": {
+              "start": 471261,
+              "end": 471266
+            },
+            "right": {
+              "start": 471266,
+              "end": 471266
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 471266,
+              "end": 473192
+            },
+            "right": {
+              "start": 471266,
+              "end": 473192
+            }
+          }
+        ],
+        "warning": null
+      },
+      "attribution": {
+        "totals": {
+          "string_table": 0,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 5,
+          "unresolved": 80
+        },
+        "outside_overlap": 80,
+        "outside": {
+          "eof": 0,
+          "non_section": 80,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": "__TEXT,__const",
+            "shift": 0,
+            "size_change": 0,
+            "follows": "__TEXT,__stub_helper",
+            "gap_change": 0,
+            "overlap": {
+              "start": 224416,
+              "end": 236016
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 5,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 224421
+              }
+            ]
+          }
+        ]
+      },
+      "linker": {
+        "identifier": {
+          "kind": "LC_UUID",
+          "status": "changed",
+          "left": {
+            "source": "LC_UUID",
+            "span": {
+              "start": 1944,
+              "end": 1960
+            },
+            "sha256": "a6ef5fcf054b7995f5e4caf9b004b9a56c30c70aa8dae1c6b8f471a550614f49"
+          },
+          "right": {
+            "source": "LC_UUID",
+            "span": {
+              "start": 1944,
+              "end": 1960
+            },
+            "sha256": "f5f447af6dae3d0f7d1ed7492a3555f55becbb85d0701bfacfd3cd6a67f2066b"
+          },
+          "warnings": [],
+          "at_offsets": 16,
+          "first_mismatch": 1944
+        },
+        "signature": {
+          "kind": "LC_CODE_SIGNATURE",
+          "status": "changed",
+          "left": {
+            "source": "LC_CODE_SIGNATURE",
+            "span": {
+              "start": 469392,
+              "end": 473192
+            },
+            "sha256": "dcd8906501f199eff9ec0f0bffb96c4ca8edc63ff7a92d173cd32dd380429e31"
+          },
+          "right": {
+            "source": "LC_CODE_SIGNATURE",
+            "span": {
+              "start": 469392,
+              "end": 473192
+            },
+            "sha256": "50b9d0c8bf94898e375e985b5422349586966539ddf729f8e2defa0489d0a43f"
+          },
+          "warnings": [],
+          "at_offsets": 64,
+          "first_mismatch": 469506
+        },
+        "code_status": "unchanged",
+        "other_bytes": 5
+      },
+      "finding": {
+        "status": "confirmed",
+        "explanation": "The embedded file!() paths differ at 5 positions. Mapping both roots to /src/build made the executables byte-identical. Linker fields are counted separately."
+      }
+    },
+    {
+      "id": "mapped",
+      "identical": true,
+      "left": {
+        "size": 473192,
+        "sha256": "06449e8586936e55410efc3a6ce7cac35779158a062e0fc875a6b8388999d442",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 473192,
+        "sha256": "06449e8586936e55410efc3a6ce7cac35779158a062e0fc875a6b8388999d442",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 0,
+      "range_count": 0,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [],
+      "sections": [
+        {
+          "kind": "other",
+          "name": "__DATA,__data",
+          "left": {
+            "start": 295456,
+            "end": 298088
+          },
+          "right": {
+            "start": 295456,
+            "end": 298088
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__la_symbol_ptr",
+          "left": {
+            "start": 294912,
+            "end": 295456
+          },
+          "right": {
+            "start": 294912,
+            "end": 295456
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__thread_data",
+          "left": {
+            "start": 298232,
+            "end": 298280
+          },
+          "right": {
+            "start": 298232,
+            "end": 298280
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__thread_vars",
+          "left": {
+            "start": 298088,
+            "end": 298232
+          },
+          "right": {
+            "start": 298088,
+            "end": 298232
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA_CONST,__const",
+          "left": {
+            "start": 278528,
+            "end": 285368
+          },
+          "right": {
+            "start": 278528,
+            "end": 285368
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA_CONST,__got",
+          "left": {
+            "start": 285368,
+            "end": 285384
+          },
+          "right": {
+            "start": 285368,
+            "end": 285384
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__const",
+          "left": {
+            "start": 224416,
+            "end": 236016
+          },
+          "right": {
+            "start": 224416,
+            "end": 236016
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__cstring",
+          "left": {
+            "start": 236016,
+            "end": 242280
+          },
+          "right": {
+            "start": 236016,
+            "end": 242280
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__eh_frame",
+          "left": {
+            "start": 251824,
+            "end": 278116
+          },
+          "right": {
+            "start": 251824,
+            "end": 278116
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__gcc_except_tab",
+          "left": {
+            "start": 242280,
+            "end": 246868
+          },
+          "right": {
+            "start": 242280,
+            "end": 246868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__stub_helper",
+          "left": {
+            "start": 223576,
+            "end": 224416
+          },
+          "right": {
+            "start": 223576,
+            "end": 224416
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__stubs",
+          "left": {
+            "start": 222760,
+            "end": 223576
+          },
+          "right": {
+            "start": 222760,
+            "end": 223576
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 2240,
+            "end": 222760
+          },
+          "right": {
+            "start": 2240,
+            "end": 222760
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__unwind_info",
+          "left": {
+            "start": 246868,
+            "end": 251820
+          },
+          "right": {
+            "start": 246868,
+            "end": 251820
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "linker": {
+        "identifier": {
+          "kind": "LC_UUID",
+          "status": "equal",
+          "left": {
+            "source": "LC_UUID",
+            "span": {
+              "start": 1944,
+              "end": 1960
+            },
+            "sha256": "35f6e4f19e2db4b032511facd32258e1e0f456be42e6c424f33d04bdfc5ebb5b"
+          },
+          "right": {
+            "source": "LC_UUID",
+            "span": {
+              "start": 1944,
+              "end": 1960
+            },
+            "sha256": "35f6e4f19e2db4b032511facd32258e1e0f456be42e6c424f33d04bdfc5ebb5b"
+          },
+          "warnings": [],
+          "at_offsets": 0,
+          "first_mismatch": null
+        },
+        "signature": {
+          "kind": "LC_CODE_SIGNATURE",
+          "status": "equal",
+          "left": {
+            "source": "LC_CODE_SIGNATURE",
+            "span": {
+              "start": 469392,
+              "end": 473192
+            },
+            "sha256": "fa39fc81ebfc22df6e9230736e0de7e8fe5890f90fd181b147da5198bde165f4"
+          },
+          "right": {
+            "source": "LC_CODE_SIGNATURE",
+            "span": {
+              "start": 469392,
+              "end": 473192
+            },
+            "sha256": "fa39fc81ebfc22df6e9230736e0de7e8fe5890f90fd181b147da5198bde165f4"
+          },
+          "warnings": [],
+          "at_offsets": 0,
+          "first_mismatch": null
+        },
+        "code_status": "unchanged",
+        "other_bytes": 0
+      },
+      "finding": {
+        "status": "observation",
+        "explanation": "Every byte matches in this pair. Other environments were not tested."
+      }
+    },
+    {
+      "id": "control",
+      "identical": false,
+      "left": {
+        "size": 473192,
+        "sha256": "06449e8586936e55410efc3a6ce7cac35779158a062e0fc875a6b8388999d442",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "right": {
+        "size": 473192,
+        "sha256": "abf9a7f303ae9e2121d1c541ead5a106298d67cc7bcfdf4d8a5bc8427267ee51",
+        "format": "Mach-O 64",
+        "warning": null
+      },
+      "different_bytes": 52,
+      "range_count": 8,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 1944,
+            "end": 1960,
+            "region": "header / commands"
+          },
+          "right": {
+            "start": 1944,
+            "end": 1960,
+            "region": "header / commands"
+          }
+        },
+        {
+          "left": {
+            "start": 2629,
+            "end": 2630,
+            "region": "__TEXT,__text"
+          },
+          "right": {
+            "start": 2629,
+            "end": 2630,
+            "region": "__TEXT,__text"
+          }
+        },
+        {
+          "left": {
+            "start": 2645,
+            "end": 2646,
+            "region": "__TEXT,__text"
+          },
+          "right": {
+            "start": 2645,
+            "end": 2646,
+            "region": "__TEXT,__text"
+          }
+        },
+        {
+          "left": {
+            "start": 2661,
+            "end": 2662,
+            "region": "__TEXT,__text"
+          },
+          "right": {
+            "start": 2661,
+            "end": 2662,
+            "region": "__TEXT,__text"
+          }
+        },
+        {
+          "left": {
+            "start": 2681,
+            "end": 2682,
+            "region": "__TEXT,__text"
+          },
+          "right": {
+            "start": 2681,
+            "end": 2682,
+            "region": "__TEXT,__text"
+          }
+        },
+        {
+          "left": {
+            "start": 2729,
+            "end": 2730,
+            "region": "__TEXT,__text"
+          },
+          "right": {
+            "start": 2729,
+            "end": 2730,
+            "region": "__TEXT,__text"
+          }
+        },
+        {
+          "left": {
+            "start": 469506,
+            "end": 469508,
+            "region": "trailing / link data"
+          },
+          "right": {
+            "start": 469506,
+            "end": 469508,
+            "region": "trailing / link data"
+          }
+        },
+        {
+          "left": {
+            "start": 469509,
+            "end": 469538,
+            "region": "trailing / link data"
+          },
+          "right": {
+            "start": 469509,
+            "end": 469538,
+            "region": "trailing / link data"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "kind": "code",
+          "name": "__TEXT,__text",
+          "left": {
+            "start": 2240,
+            "end": 222760
+          },
+          "right": {
+            "start": 2240,
+            "end": 222760
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 389
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__data",
+          "left": {
+            "start": 295456,
+            "end": 298088
+          },
+          "right": {
+            "start": 295456,
+            "end": 298088
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__la_symbol_ptr",
+          "left": {
+            "start": 294912,
+            "end": 295456
+          },
+          "right": {
+            "start": 294912,
+            "end": 295456
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__thread_data",
+          "left": {
+            "start": 298232,
+            "end": 298280
+          },
+          "right": {
+            "start": 298232,
+            "end": 298280
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA,__thread_vars",
+          "left": {
+            "start": 298088,
+            "end": 298232
+          },
+          "right": {
+            "start": 298088,
+            "end": 298232
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA_CONST,__const",
+          "left": {
+            "start": 278528,
+            "end": 285368
+          },
+          "right": {
+            "start": 278528,
+            "end": 285368
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__DATA_CONST,__got",
+          "left": {
+            "start": 285368,
+            "end": 285384
+          },
+          "right": {
+            "start": 285368,
+            "end": 285384
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__const",
+          "left": {
+            "start": 224416,
+            "end": 236016
+          },
+          "right": {
+            "start": 224416,
+            "end": 236016
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__cstring",
+          "left": {
+            "start": 236016,
+            "end": 242280
+          },
+          "right": {
+            "start": 236016,
+            "end": 242280
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__eh_frame",
+          "left": {
+            "start": 251824,
+            "end": 278116
+          },
+          "right": {
+            "start": 251824,
+            "end": 278116
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__gcc_except_tab",
+          "left": {
+            "start": 242280,
+            "end": 246868
+          },
+          "right": {
+            "start": 242280,
+            "end": 246868
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__stub_helper",
+          "left": {
+            "start": 223576,
+            "end": 224416
+          },
+          "right": {
+            "start": 223576,
+            "end": 224416
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": "__TEXT,__stubs",
+          "left": {
+            "start": 222760,
+            "end": 223576
+          },
+          "right": {
+            "start": 222760,
+            "end": 223576
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": "__TEXT,__unwind_info",
+          "left": {
+            "start": 246868,
+            "end": 251820
+          },
+          "right": {
+            "start": 246868,
+            "end": 251820
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "alignment": {
+        "complete": true,
+        "matched_bytes": 473111,
+        "shifted_bytes": 2,
+        "edit_count": 7,
+        "edit_limit": 64,
+        "anchor_bytes": 16,
+        "lookahead_bytes": 16384,
+        "segments": [
+          {
+            "kind": "equal",
+            "left": {
+              "start": 0,
+              "end": 1944
+            },
+            "right": {
+              "start": 0,
+              "end": 1944
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 1944,
+              "end": 1960
+            },
+            "right": {
+              "start": 1944,
+              "end": 1960
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 1960,
+              "end": 2629
+            },
+            "right": {
+              "start": 1960,
+              "end": 2629
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 2629,
+              "end": 2662
+            },
+            "right": {
+              "start": 2629,
+              "end": 2662
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 2662,
+              "end": 2681
+            },
+            "right": {
+              "start": 2662,
+              "end": 2681
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 2681,
+              "end": 2682
+            },
+            "right": {
+              "start": 2681,
+              "end": 2682
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 2682,
+              "end": 2729
+            },
+            "right": {
+              "start": 2682,
+              "end": 2729
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 2729,
+              "end": 2730
+            },
+            "right": {
+              "start": 2729,
+              "end": 2730
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 2730,
+              "end": 469506
+            },
+            "right": {
+              "start": 2730,
+              "end": 469506
+            }
+          },
+          {
+            "kind": "deletion",
+            "left": {
+              "start": 469506,
+              "end": 469523
+            },
+            "right": {
+              "start": 469506,
+              "end": 469506
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 469523,
+              "end": 469524
+            },
+            "right": {
+              "start": 469506,
+              "end": 469507
+            }
+          },
+          {
+            "kind": "replacement",
+            "left": {
+              "start": 469524,
+              "end": 469537
+            },
+            "right": {
+              "start": 469507,
+              "end": 469508
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 469537,
+              "end": 469538
+            },
+            "right": {
+              "start": 469508,
+              "end": 469509
+            }
+          },
+          {
+            "kind": "insertion",
+            "left": {
+              "start": 469538,
+              "end": 469538
+            },
+            "right": {
+              "start": 469509,
+              "end": 469538
+            }
+          },
+          {
+            "kind": "equal",
+            "left": {
+              "start": 469538,
+              "end": 473192
+            },
+            "right": {
+              "start": 469538,
+              "end": 473192
+            }
+          }
+        ],
+        "warning": null
+      },
+      "attribution": {
+        "totals": {
+          "string_table": 0,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 5,
+          "unresolved": 47
+        },
+        "outside_overlap": 47,
+        "outside": {
+          "eof": 0,
+          "non_section": 47,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": "__TEXT,__text",
+            "shift": 0,
+            "size_change": 0,
+            "follows": null,
+            "gap_change": null,
+            "overlap": {
+              "start": 2240,
+              "end": 222760
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 5,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 2629
+              }
+            ]
+          }
+        ]
+      },
+      "linker": {
+        "identifier": {
+          "kind": "LC_UUID",
+          "status": "changed",
+          "left": {
+            "source": "LC_UUID",
+            "span": {
+              "start": 1944,
+              "end": 1960
+            },
+            "sha256": "35f6e4f19e2db4b032511facd32258e1e0f456be42e6c424f33d04bdfc5ebb5b"
+          },
+          "right": {
+            "source": "LC_UUID",
+            "span": {
+              "start": 1944,
+              "end": 1960
+            },
+            "sha256": "84757a7b172b09fd9b63004f5d7d4bdd80998118d681511afc1ac61efaf85ba7"
+          },
+          "warnings": [],
+          "at_offsets": 16,
+          "first_mismatch": 1944
+        },
+        "signature": {
+          "kind": "LC_CODE_SIGNATURE",
+          "status": "changed",
+          "left": {
+            "source": "LC_CODE_SIGNATURE",
+            "span": {
+              "start": 469392,
+              "end": 473192
+            },
+            "sha256": "fa39fc81ebfc22df6e9230736e0de7e8fe5890f90fd181b147da5198bde165f4"
+          },
+          "right": {
+            "source": "LC_CODE_SIGNATURE",
+            "span": {
+              "start": 469392,
+              "end": 473192
+            },
+            "sha256": "b7154872c9616440f20386d139d32ff015ac120d4c69ab4831450d9f35ff2f0c"
+          },
+          "warnings": [],
+          "at_offsets": 31,
+          "first_mismatch": 469506
+        },
+        "code_status": "changed",
+        "other_bytes": 5
+      },
+      "finding": {
+        "status": "confirmed",
+        "explanation": "In bravo, change tab width from 4 to 6 in linked.rs with the same mapping. The edit changed executable section bytes."
+      }
+    }
+  ],
+  "linked_experiment": {
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
+    "target": "aarch64-apple-darwin",
+    "driver": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "flags": [
+      "--crate-name",
+      "meter",
+      "--edition",
+      "2024",
+      "--target",
+      "aarch64-apple-darwin",
+      "-Cdebuginfo=0",
+      "-Copt-level=1",
+      "-Ccodegen-units=1",
+      "-Cpanic=abort",
+      "-Clinker=cc"
+    ],
+    "original_mapping": "--remap-path-prefix=<parent>=/src",
+    "mapping": "--remap-path-prefix=<root>=/src/build",
+    "source_sha256": "3dfb22d58302a905f13712b848e9719eec4cb2254cebc0856ff8b0e4e2d02528",
+    "changed_source_sha256": "5a7ea4c9588e8f4ef8f097d9095e49abc8911bed0da98cc42c1eb4595511f50b",
+    "change": "In bravo, change tab width from 4 to 6 in linked.rs with the same mapping.",
+    "original_path": {
+      "start": 224416,
+      "end": 224436
+    },
+    "mapped_path": {
+      "start": 224416,
+      "end": 224436
+    },
+    "root_bytes": 5,
+    "unexplained_bytes": 0
+  }
+}

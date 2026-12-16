@@ -1,0 +1,57 @@
+{
+  "tool": "bytewhy 0.7.0",
+  "host": "Apple M5 Max, macOS 27.3 arm64",
+  "command": "bytewhy --json alpha/original bravo/original",
+  "warmups": 1,
+  "runs": 11,
+  "results": [
+    {
+      "format": "Mach-O 64",
+      "size_each": 473192,
+      "inputs": [
+        "a6f1291c25c73a71b6b40f8143f09fe29b9250ab679f69a9cfca30b490673f15",
+        "b5fb8b925790a4e0967af1f5bdabe4aa471807b27c8002001200c30cd9217c0c"
+      ],
+      "json_bytes": 14218,
+      "elapsed_ns": [
+        4282875,
+        4881834,
+        5030875,
+        3767833,
+        3509292,
+        3602042,
+        4840125,
+        5256209,
+        4698583,
+        4348958,
+        4428958
+      ],
+      "median_ms": 4.429,
+      "peak_rss_bytes": 4456448
+    },
+    {
+      "format": "ELF 64",
+      "size_each": 433224,
+      "inputs": [
+        "80b71c40f3ac74266608123acd01d5d63c086f50f7d68efd4a6d691ec270640e",
+        "9083a7cfbe59e1dfd3514dd7f2611d1c864c2780dccf445e2d027990b08138a7"
+      ],
+      "json_bytes": 12060,
+      "elapsed_ns": [
+        3986667,
+        3786125,
+        3320334,
+        3048875,
+        4269458,
+        3228167,
+        3372167,
+        3883583,
+        3202583,
+        6167667,
+        3665541
+      ],
+      "median_ms": 3.666,
+      "peak_rss_bytes": 4734976
+    }
+  ]
+}

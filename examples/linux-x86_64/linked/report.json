@@ -1,0 +1,1486 @@
+{
+  "tool_version": "0.7.0",
+  "schema_version": 1,
+  "comparisons": [
+    {
+      "id": "original",
+      "identical": false,
+      "left": {
+        "size": 433224,
+        "sha256": "80b71c40f3ac74266608123acd01d5d63c086f50f7d68efd4a6d691ec270640e",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 433224,
+        "sha256": "9083a7cfbe59e1dfd3514dd7f2611d1c864c2780dccf445e2d027990b08138a7",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 25,
+      "range_count": 2,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 696,
+            "end": 716,
+            "region": ".note.gnu.build-id"
+          },
+          "right": {
+            "start": 696,
+            "end": 716,
+            "region": ".note.gnu.build-id"
+          }
+        },
+        {
+          "left": {
+            "start": 17317,
+            "end": 17322,
+            "region": ".rodata"
+          },
+          "right": {
+            "start": 17317,
+            "end": 17322,
+            "region": ".rodata"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "kind": "metadata",
+          "name": ".note.gnu.build-id",
+          "left": {
+            "start": 680,
+            "end": 716
+          },
+          "right": {
+            "start": 680,
+            "end": 716
+          },
+          "status": "changed",
+          "different_bytes": 20,
+          "first_change": 16
+        },
+        {
+          "kind": "other",
+          "name": ".rodata",
+          "left": {
+            "start": 17312,
+            "end": 53620
+          },
+          "right": {
+            "start": 17312,
+            "end": 53620
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 5
+        },
+        {
+          "kind": "metadata",
+          "name": ".comment",
+          "left": {
+            "start": 431072,
+            "end": 431243
+          },
+          "right": {
+            "start": 431072,
+            "end": 431243
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".data",
+          "left": {
+            "start": 428160,
+            "end": 431072
+          },
+          "right": {
+            "start": 428160,
+            "end": 431072
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".data.rel.ro",
+          "left": {
+            "start": 418448,
+            "end": 425456
+          },
+          "right": {
+            "start": 418448,
+            "end": 425456
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynamic",
+          "left": {
+            "start": 425456,
+            "end": 425776
+          },
+          "right": {
+            "start": 425456,
+            "end": 425776
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynstr",
+          "left": {
+            "start": 788,
+            "end": 789
+          },
+          "right": {
+            "start": 788,
+            "end": 789
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynsym",
+          "left": {
+            "start": 720,
+            "end": 744
+          },
+          "right": {
+            "start": 720,
+            "end": 744
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".eh_frame",
+          "left": {
+            "start": 71712,
+            "end": 95532
+          },
+          "right": {
+            "start": 71712,
+            "end": 95532
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".eh_frame_hdr",
+          "left": {
+            "start": 66988,
+            "end": 71712
+          },
+          "right": {
+            "start": 66988,
+            "end": 71712
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".fini",
+          "left": {
+            "start": 418374,
+            "end": 418377
+          },
+          "right": {
+            "start": 418374,
+            "end": 418377
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".fini_array",
+          "left": {
+            "start": 418432,
+            "end": 418440
+          },
+          "right": {
+            "start": 418432,
+            "end": 418440
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".gcc_except_table",
+          "left": {
+            "start": 53620,
+            "end": 66988
+          },
+          "right": {
+            "start": 53620,
+            "end": 66988
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".gnu.hash",
+          "left": {
+            "start": 744,
+            "end": 772
+          },
+          "right": {
+            "start": 744,
+            "end": 772
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".got",
+          "left": {
+            "start": 425776,
+            "end": 428128
+          },
+          "right": {
+            "start": 425776,
+            "end": 428128
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".got.plt",
+          "left": {
+            "start": 428128,
+            "end": 428152
+          },
+          "right": {
+            "start": 428128,
+            "end": 428152
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".hash",
+          "left": {
+            "start": 772,
+            "end": 788
+          },
+          "right": {
+            "start": 772,
+            "end": 788
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".init",
+          "left": {
+            "start": 418371,
+            "end": 418374
+          },
+          "right": {
+            "start": 418371,
+            "end": 418374
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".init_array",
+          "left": {
+            "start": 418440,
+            "end": 418448
+          },
+          "right": {
+            "start": 418440,
+            "end": 418448
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".rela.dyn",
+          "left": {
+            "start": 792,
+            "end": 17304
+          },
+          "right": {
+            "start": 792,
+            "end": 17304
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".shstrtab",
+          "left": {
+            "start": 431243,
+            "end": 431491
+          },
+          "right": {
+            "start": 431243,
+            "end": 431491
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".tdata",
+          "left": {
+            "start": 418384,
+            "end": 418432
+          },
+          "right": {
+            "start": 418384,
+            "end": 418432
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".text",
+          "left": {
+            "start": 95536,
+            "end": 418371
+          },
+          "right": {
+            "start": 95536,
+            "end": 418371
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 0,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 25,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": ".note.gnu.build-id",
+            "shift": 0,
+            "size_change": 0,
+            "follows": null,
+            "gap_change": null,
+            "overlap": {
+              "start": 680,
+              "end": 716
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 20,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 696
+              }
+            ]
+          },
+          {
+            "name": ".rodata",
+            "shift": 0,
+            "size_change": 0,
+            "follows": ".rela.dyn",
+            "gap_change": 0,
+            "overlap": {
+              "start": 17312,
+              "end": 53620
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 5,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 17317
+              }
+            ]
+          }
+        ]
+      },
+      "linker": {
+        "identifier": {
+          "kind": "GNU build ID",
+          "status": "changed",
+          "left": {
+            "source": "SHT_NOTE + PT_NOTE",
+            "span": {
+              "start": 696,
+              "end": 716
+            },
+            "sha256": "3115384088d6cd9a090886a28baa65bca923fb3b02299029debd6a37571fea9e"
+          },
+          "right": {
+            "source": "SHT_NOTE + PT_NOTE",
+            "span": {
+              "start": 696,
+              "end": 716
+            },
+            "sha256": "8c796837c355df933cdc4488da7c84486fb0404d2794d4afd4fd9f2ab22a9b42"
+          },
+          "warnings": [],
+          "at_offsets": 20,
+          "first_mismatch": 696
+        },
+        "code_status": "unchanged",
+        "other_bytes": 5
+      },
+      "finding": {
+        "status": "confirmed",
+        "explanation": "The embedded file!() paths differ at 5 positions. Mapping both roots to /src/build made the executables byte-identical. Linker fields are counted separately."
+      }
+    },
+    {
+      "id": "mapped",
+      "identical": true,
+      "left": {
+        "size": 433224,
+        "sha256": "0bf83b497cfdca0e6275360d1b90ecebb209aea1b7b82a7c097e9384f8d1f891",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 433224,
+        "sha256": "0bf83b497cfdca0e6275360d1b90ecebb209aea1b7b82a7c097e9384f8d1f891",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 0,
+      "range_count": 0,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [],
+      "sections": [
+        {
+          "kind": "metadata",
+          "name": ".comment",
+          "left": {
+            "start": 431072,
+            "end": 431243
+          },
+          "right": {
+            "start": 431072,
+            "end": 431243
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".data",
+          "left": {
+            "start": 428160,
+            "end": 431072
+          },
+          "right": {
+            "start": 428160,
+            "end": 431072
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".data.rel.ro",
+          "left": {
+            "start": 418448,
+            "end": 425456
+          },
+          "right": {
+            "start": 418448,
+            "end": 425456
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynamic",
+          "left": {
+            "start": 425456,
+            "end": 425776
+          },
+          "right": {
+            "start": 425456,
+            "end": 425776
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynstr",
+          "left": {
+            "start": 788,
+            "end": 789
+          },
+          "right": {
+            "start": 788,
+            "end": 789
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynsym",
+          "left": {
+            "start": 720,
+            "end": 744
+          },
+          "right": {
+            "start": 720,
+            "end": 744
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".eh_frame",
+          "left": {
+            "start": 71712,
+            "end": 95532
+          },
+          "right": {
+            "start": 71712,
+            "end": 95532
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".eh_frame_hdr",
+          "left": {
+            "start": 66988,
+            "end": 71712
+          },
+          "right": {
+            "start": 66988,
+            "end": 71712
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".fini",
+          "left": {
+            "start": 418374,
+            "end": 418377
+          },
+          "right": {
+            "start": 418374,
+            "end": 418377
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".fini_array",
+          "left": {
+            "start": 418432,
+            "end": 418440
+          },
+          "right": {
+            "start": 418432,
+            "end": 418440
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".gcc_except_table",
+          "left": {
+            "start": 53620,
+            "end": 66988
+          },
+          "right": {
+            "start": 53620,
+            "end": 66988
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".gnu.hash",
+          "left": {
+            "start": 744,
+            "end": 772
+          },
+          "right": {
+            "start": 744,
+            "end": 772
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".got",
+          "left": {
+            "start": 425776,
+            "end": 428128
+          },
+          "right": {
+            "start": 425776,
+            "end": 428128
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".got.plt",
+          "left": {
+            "start": 428128,
+            "end": 428152
+          },
+          "right": {
+            "start": 428128,
+            "end": 428152
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".hash",
+          "left": {
+            "start": 772,
+            "end": 788
+          },
+          "right": {
+            "start": 772,
+            "end": 788
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".init",
+          "left": {
+            "start": 418371,
+            "end": 418374
+          },
+          "right": {
+            "start": 418371,
+            "end": 418374
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".init_array",
+          "left": {
+            "start": 418440,
+            "end": 418448
+          },
+          "right": {
+            "start": 418440,
+            "end": 418448
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".note.gnu.build-id",
+          "left": {
+            "start": 680,
+            "end": 716
+          },
+          "right": {
+            "start": 680,
+            "end": 716
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".rela.dyn",
+          "left": {
+            "start": 792,
+            "end": 17304
+          },
+          "right": {
+            "start": 792,
+            "end": 17304
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".rodata",
+          "left": {
+            "start": 17312,
+            "end": 53620
+          },
+          "right": {
+            "start": 17312,
+            "end": 53620
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".shstrtab",
+          "left": {
+            "start": 431243,
+            "end": 431491
+          },
+          "right": {
+            "start": 431243,
+            "end": 431491
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".tdata",
+          "left": {
+            "start": 418384,
+            "end": 418432
+          },
+          "right": {
+            "start": 418384,
+            "end": 418432
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".text",
+          "left": {
+            "start": 95536,
+            "end": 418371
+          },
+          "right": {
+            "start": 95536,
+            "end": 418371
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "linker": {
+        "identifier": {
+          "kind": "GNU build ID",
+          "status": "equal",
+          "left": {
+            "source": "SHT_NOTE + PT_NOTE",
+            "span": {
+              "start": 696,
+              "end": 716
+            },
+            "sha256": "369e853ac0dc24bc6304b13f0d0f02756d547025aa05c0b285e99b9f8d6e670b"
+          },
+          "right": {
+            "source": "SHT_NOTE + PT_NOTE",
+            "span": {
+              "start": 696,
+              "end": 716
+            },
+            "sha256": "369e853ac0dc24bc6304b13f0d0f02756d547025aa05c0b285e99b9f8d6e670b"
+          },
+          "warnings": [],
+          "at_offsets": 0,
+          "first_mismatch": null
+        },
+        "code_status": "unchanged",
+        "other_bytes": 0
+      },
+      "finding": {
+        "status": "observation",
+        "explanation": "Every byte matches in this pair. Other environments were not tested."
+      }
+    },
+    {
+      "id": "control",
+      "identical": false,
+      "left": {
+        "size": 433224,
+        "sha256": "0bf83b497cfdca0e6275360d1b90ecebb209aea1b7b82a7c097e9384f8d1f891",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 433224,
+        "sha256": "a0ee2f89e9f651edb53078ff0fdc3f59d2d1eb81590d7884995868fabc7ee349",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 25,
+      "range_count": 6,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 696,
+            "end": 716,
+            "region": ".note.gnu.build-id"
+          },
+          "right": {
+            "start": 696,
+            "end": 716,
+            "region": ".note.gnu.build-id"
+          }
+        },
+        {
+          "left": {
+            "start": 96652,
+            "end": 96653,
+            "region": ".text"
+          },
+          "right": {
+            "start": 96652,
+            "end": 96653,
+            "region": ".text"
+          }
+        },
+        {
+          "left": {
+            "start": 96668,
+            "end": 96669,
+            "region": ".text"
+          },
+          "right": {
+            "start": 96668,
+            "end": 96669,
+            "region": ".text"
+          }
+        },
+        {
+          "left": {
+            "start": 96683,
+            "end": 96684,
+            "region": ".text"
+          },
+          "right": {
+            "start": 96683,
+            "end": 96684,
+            "region": ".text"
+          }
+        },
+        {
+          "left": {
+            "start": 96706,
+            "end": 96707,
+            "region": ".text"
+          },
+          "right": {
+            "start": 96706,
+            "end": 96707,
+            "region": ".text"
+          }
+        },
+        {
+          "left": {
+            "start": 96749,
+            "end": 96750,
+            "region": ".text"
+          },
+          "right": {
+            "start": 96749,
+            "end": 96750,
+            "region": ".text"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "kind": "metadata",
+          "name": ".note.gnu.build-id",
+          "left": {
+            "start": 680,
+            "end": 716
+          },
+          "right": {
+            "start": 680,
+            "end": 716
+          },
+          "status": "changed",
+          "different_bytes": 20,
+          "first_change": 16
+        },
+        {
+          "kind": "code",
+          "name": ".text",
+          "left": {
+            "start": 95536,
+            "end": 418371
+          },
+          "right": {
+            "start": 95536,
+            "end": 418371
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 1116
+        },
+        {
+          "kind": "metadata",
+          "name": ".comment",
+          "left": {
+            "start": 431072,
+            "end": 431243
+          },
+          "right": {
+            "start": 431072,
+            "end": 431243
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".data",
+          "left": {
+            "start": 428160,
+            "end": 431072
+          },
+          "right": {
+            "start": 428160,
+            "end": 431072
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".data.rel.ro",
+          "left": {
+            "start": 418448,
+            "end": 425456
+          },
+          "right": {
+            "start": 418448,
+            "end": 425456
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynamic",
+          "left": {
+            "start": 425456,
+            "end": 425776
+          },
+          "right": {
+            "start": 425456,
+            "end": 425776
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynstr",
+          "left": {
+            "start": 788,
+            "end": 789
+          },
+          "right": {
+            "start": 788,
+            "end": 789
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".dynsym",
+          "left": {
+            "start": 720,
+            "end": 744
+          },
+          "right": {
+            "start": 720,
+            "end": 744
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".eh_frame",
+          "left": {
+            "start": 71712,
+            "end": 95532
+          },
+          "right": {
+            "start": 71712,
+            "end": 95532
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".eh_frame_hdr",
+          "left": {
+            "start": 66988,
+            "end": 71712
+          },
+          "right": {
+            "start": 66988,
+            "end": 71712
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".fini",
+          "left": {
+            "start": 418374,
+            "end": 418377
+          },
+          "right": {
+            "start": 418374,
+            "end": 418377
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".fini_array",
+          "left": {
+            "start": 418432,
+            "end": 418440
+          },
+          "right": {
+            "start": 418432,
+            "end": 418440
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".gcc_except_table",
+          "left": {
+            "start": 53620,
+            "end": 66988
+          },
+          "right": {
+            "start": 53620,
+            "end": 66988
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".gnu.hash",
+          "left": {
+            "start": 744,
+            "end": 772
+          },
+          "right": {
+            "start": 744,
+            "end": 772
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".got",
+          "left": {
+            "start": 425776,
+            "end": 428128
+          },
+          "right": {
+            "start": 425776,
+            "end": 428128
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".got.plt",
+          "left": {
+            "start": 428128,
+            "end": 428152
+          },
+          "right": {
+            "start": 428128,
+            "end": 428152
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".hash",
+          "left": {
+            "start": 772,
+            "end": 788
+          },
+          "right": {
+            "start": 772,
+            "end": 788
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "code",
+          "name": ".init",
+          "left": {
+            "start": 418371,
+            "end": 418374
+          },
+          "right": {
+            "start": 418371,
+            "end": 418374
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".init_array",
+          "left": {
+            "start": 418440,
+            "end": 418448
+          },
+          "right": {
+            "start": 418440,
+            "end": 418448
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".rela.dyn",
+          "left": {
+            "start": 792,
+            "end": 17304
+          },
+          "right": {
+            "start": 792,
+            "end": 17304
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".rodata",
+          "left": {
+            "start": 17312,
+            "end": 53620
+          },
+          "right": {
+            "start": 17312,
+            "end": 53620
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "metadata",
+          "name": ".shstrtab",
+          "left": {
+            "start": 431243,
+            "end": 431491
+          },
+          "right": {
+            "start": 431243,
+            "end": 431491
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "kind": "other",
+          "name": ".tdata",
+          "left": {
+            "start": 418384,
+            "end": 418432
+          },
+          "right": {
+            "start": 418384,
+            "end": 418432
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 0,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 25,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": ".note.gnu.build-id",
+            "shift": 0,
+            "size_change": 0,
+            "follows": null,
+            "gap_change": null,
+            "overlap": {
+              "start": 680,
+              "end": 716
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 20,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 696
+              }
+            ]
+          },
+          {
+            "name": ".text",
+            "shift": 0,
+            "size_change": 0,
+            "follows": ".eh_frame",
+            "gap_change": 0,
+            "overlap": {
+              "start": 95536,
+              "end": 418371
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 5,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 96652
+              }
+            ]
+          }
+        ]
+      },
+      "linker": {
+        "identifier": {
+          "kind": "GNU build ID",
+          "status": "changed",
+          "left": {
+            "source": "SHT_NOTE + PT_NOTE",
+            "span": {
+              "start": 696,
+              "end": 716
+            },
+            "sha256": "369e853ac0dc24bc6304b13f0d0f02756d547025aa05c0b285e99b9f8d6e670b"
+          },
+          "right": {
+            "source": "SHT_NOTE + PT_NOTE",
+            "span": {
+              "start": 696,
+              "end": 716
+            },
+            "sha256": "13df79b6630438af7cb4a66aecf71ed73e7c1f908220c1dc8520a270313da35c"
+          },
+          "warnings": [],
+          "at_offsets": 20,
+          "first_mismatch": 696
+        },
+        "code_status": "changed",
+        "other_bytes": 5
+      },
+      "finding": {
+        "status": "confirmed",
+        "explanation": "In bravo, change tab width from 4 to 6 in linked.rs with the same mapping. The edit changed executable section bytes."
+      }
+    }
+  ],
+  "linked_experiment": {
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
+    "target": "x86_64-unknown-linux-musl",
+    "driver": "LLD 23.1.5",
+    "flags": [
+      "--crate-name",
+      "meter",
+      "--edition",
+      "2024",
+      "--target",
+      "x86_64-unknown-linux-musl",
+      "-Cdebuginfo=0",
+      "-Copt-level=1",
+      "-Ccodegen-units=1",
+      "-Cpanic=abort",
+      "-Cstrip=symbols",
+      "-Clinker=rust-lld",
+      "-Clink-arg=--build-id=sha1"
+    ],
+    "original_mapping": "--remap-path-prefix=<parent>=/src",
+    "mapping": "--remap-path-prefix=<root>=/src/build",
+    "source_sha256": "3dfb22d58302a905f13712b848e9719eec4cb2254cebc0856ff8b0e4e2d02528",
+    "changed_source_sha256": "5a7ea4c9588e8f4ef8f097d9095e49abc8911bed0da98cc42c1eb4595511f50b",
+    "change": "In bravo, change tab width from 4 to 6 in linked.rs with the same mapping.",
+    "original_path": {
+      "start": 17312,
+      "end": 17332
+    },
+    "mapped_path": {
+      "start": 17312,
+      "end": 17332
+    },
+    "root_bytes": 5,
+    "unexplained_bytes": 0
+  }
+}

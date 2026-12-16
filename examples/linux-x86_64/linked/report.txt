@@ -1,0 +1,45 @@
+original  DIFFERENT  25 differing bytes in 2 ranges
+  Largest  .note.gnu.build-id  [696..716)
+  confirmed  The embedded file!() paths differ at 5 positions. Mapping both roots to /src/build made the executables byte-identical. Linker fields are counted separately.
+  Linker fields  GNU build ID changed (20 at matching offsets) · 5 other positions · code unchanged
+    GNU build ID  A [696..716)  B [696..716)
+  Layout at file offsets  25 other content
+  A  433224 B  ELF 64  SHA-256 80b71c40f3ac74266608123acd01d5d63c086f50f7d68efd4a6d691ec270640e
+  B  433224 B  ELF 64  SHA-256 9083a7cfbe59e1dfd3514dd7f2611d1c864c2780dccf445e2d027990b08138a7
+  .note.gnu.build-id  changed  A [680..716)  B [680..716)  20 differing section bytes
+  .rodata  changed  A [17312..53620)  B [17312..53620)  5 differing section bytes
+  A [696..716) .note.gnu.build-id  |  B [696..716) .note.gnu.build-id
+  A [17317..17322) .rodata  |  B [17317..17322) .rodata
+
+mapped  IDENTICAL  0 differing bytes in 0 ranges
+  observation  Every byte matches in this pair. Other environments were not tested.
+  Linker fields  GNU build ID equal (0 at matching offsets) · 0 other positions · code unchanged
+    GNU build ID  A [696..716)  B [696..716)
+  A  433224 B  ELF 64  SHA-256 0bf83b497cfdca0e6275360d1b90ecebb209aea1b7b82a7c097e9384f8d1f891
+  B  433224 B  ELF 64  SHA-256 0bf83b497cfdca0e6275360d1b90ecebb209aea1b7b82a7c097e9384f8d1f891
+
+control  DIFFERENT  25 differing bytes in 6 ranges
+  Largest  .note.gnu.build-id  [696..716)
+  confirmed  In bravo, change tab width from 4 to 6 in linked.rs with the same mapping. The edit changed executable section bytes.
+  Linker fields  GNU build ID changed (20 at matching offsets) · 5 other positions · code changed
+    GNU build ID  A [696..716)  B [696..716)
+  Layout at file offsets  25 other content
+  A  433224 B  ELF 64  SHA-256 0bf83b497cfdca0e6275360d1b90ecebb209aea1b7b82a7c097e9384f8d1f891
+  B  433224 B  ELF 64  SHA-256 a0ee2f89e9f651edb53078ff0fdc3f59d2d1eb81590d7884995868fabc7ee349
+  .note.gnu.build-id  changed  A [680..716)  B [680..716)  20 differing section bytes
+  .text  changed  A [95536..418371)  B [95536..418371)  5 differing section bytes
+  A [696..716) .note.gnu.build-id  |  B [696..716) .note.gnu.build-id
+  A [96652..96653) .text  |  B [96652..96653) .text
+  A [96668..96669) .text  |  B [96668..96669) .text
+  A [96683..96684) .text  |  B [96683..96684) .text
+  A [96706..96707) .text  |  B [96706..96707) .text
+  A [96749..96750) .text  |  B [96749..96750) .text
+
+Embedded file!() paths   [17312..17332) → mapped [17312..17332)
+Path differences   5 B   Unexplained outside linker fields   0 B
+rustc 1.100.0 (0ef1bc386 2026-11-09)  x86_64-unknown-linux-musl
+Link driver  LLD 23.1.5
+rustc --crate-name meter --edition 2024 --target x86_64-unknown-linux-musl -Cdebuginfo=0 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -Cstrip=symbols -Clinker=rust-lld -Clink-arg=--build-id=sha1 --remap-path-prefix=<parent>=/src -o meter <root>/linked.rs
+Replace mapping with --remap-path-prefix=<root>=/src/build. In bravo, change tab width from 4 to 6 in linked.rs with the same mapping.
+Source SHA-256 3dfb22d58302a905f13712b848e9719eec4cb2254cebc0856ff8b0e4e2d02528
+Edited SHA-256 5a7ea4c9588e8f4ef8f097d9095e49abc8911bed0da98cc42c1eb4595511f50b

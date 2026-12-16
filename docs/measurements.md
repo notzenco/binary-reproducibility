@@ -45,3 +45,42 @@ The fragmented pair has 167,772,160 differing positions in 167,772,160 separate 
 - Each row excludes one warm-up and measures five consecutive CLI processes. The timer starts before `posix_spawn` and stops after `wait4`. It includes startup, comparisons, SHA-256 and JSON output to a temporary file. Building the CLI, preparing input data and validating JSON are outside the timer. The script checks exit status, mismatch counts and byte-for-byte repeatability of the output.
 - Peak RSS is the largest child-process `ru_maxrss` across the five measured runs. It excludes the Python driver. Throughput divides the sum of file sizes across arguments by median wall time. Extra reads for alignment and analysis do not increase that numerator. The resulting rate measures application throughput with cached files.
 - These measurements cover sizes up to 320 MiB plus the insertions. The 1 TiB option is a size guard. Performance at that size and on other hosts remains unmeasured.
+
+## Linked executables in 0.7.0
+
+The [individual timings and input hashes](benchmarks/0.7.0-linked-macos-arm64.json) cover the original executable pairs from the [linked demo](../README.md#compare-linked-executables). These measurements used the 0.7.0 release CLI on an Apple M5 Max running macOS 27.3 arm64 with Rust 1.100.0.
+
+| Input pair | Size per input | Median elapsed | Peak RSS | JSON bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Apple Silicon Mach-O | 473,192 B | 4.429 ms | 4.25 MiB | 14,218 |
+| x86-64 musl ELF | 433,224 B | 3.666 ms | 4.52 MiB | 12,060 |
+
+These small, warm-cache comparisons include process startup and JSON output to a temporary file. Both used the same macOS CLI. Each row excludes one warm-up, then reports the median elapsed time and highest resident memory across 11 processes. Every measured report matched its warm-up byte for byte. Build time is excluded.
+
+After building the release CLI and generating `demo-linked` and `demo-linked-elf` as in the README, run the following from the repository root.
+
+```sh
+python3 -B - <<'PY'
+from pathlib import Path
+from statistics import median
+from tempfile import TemporaryDirectory
+import sys
+
+sys.path.insert(0, "scripts")
+from benchmark import measure
+
+with TemporaryDirectory() as tmp:
+    output = Path(tmp) / "result.json"
+    for root in ("demo-linked", "demo-linked-elf"):
+        args = ["target/release/bytewhy", "--json", f"{root}/alpha/original", f"{root}/bravo/original"]
+        measure(args, output, 1)
+        reference = output.read_bytes()
+        times, peaks = [], []
+        for _ in range(11):
+            elapsed, peak = measure(args, output, 1)
+            assert output.read_bytes() == reference
+            times.append(elapsed)
+            peaks.append(peak)
+        print(root, median(times) / 1e6, "ms", max(peaks) / 2**20, "MiB", len(reference), "bytes")
+PY
+```
