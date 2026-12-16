@@ -6,6 +6,7 @@ mod diff;
 pub mod dwarf;
 mod input;
 mod layout;
+pub mod linker;
 mod render;
 pub mod verify;
 pub use verify::{verify_bytes, verify_files, verify_files_streaming};
@@ -78,6 +79,8 @@ pub struct Comparison {
     pub alignment: Option<alignment::Alignment>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attribution: Option<attribution::Attribution>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub linker: Option<linker::Analysis>,
     pub finding: Finding,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dwarf: Option<dwarf::Analysis>,

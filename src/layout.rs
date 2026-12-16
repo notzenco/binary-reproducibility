@@ -1,6 +1,8 @@
 //! Partition file offsets, including the bytes outside sections.
 mod elf;
+mod notes;
 use crate::input::Source;
+use crate::linker::{Metadata, Slot};
 use object::{
     Endianness,
     macho::MachHeader64,
@@ -30,6 +32,7 @@ impl Region {
 }
 
 pub(crate) struct Layout {
+    pub linker: Metadata,
     pub format: &'static str,
     pub regions: Vec<Region>,
     pub warning: Option<&'static str>,
@@ -37,19 +40,26 @@ pub(crate) struct Layout {
 
 impl Layout {
     pub fn read(data: &Source<'_>) -> Self {
+        let mut linker = Metadata::default();
         let (format, result) = if data.read_bytes_at(0, 4) == Ok(b"\x7fELF") {
-            ("ELF 64", elf::regions(data))
+            ("ELF 64", elf::regions(data, &mut linker))
         } else {
-            ("Mach-O 64", macho(data))
+            ("Mach-O 64", macho(data, &mut linker))
         };
         match result {
             Ok(regions) => Self {
                 format,
+                warning: (format == "ELF 64"
+                    && !regions.iter().any(|r| r.name == "section headers"))
+                .then_some(
+                    "ELF section headers unavailable. Section and code analysis unavailable.",
+                ),
                 regions,
-                warning: None,
+                linker,
             },
             Err(reason) => Self {
                 format: "raw",
+                linker: Metadata::default(),
                 regions: vec![Region::other("raw", 0..data.len())],
                 warning: Some(reason),
             },
@@ -69,7 +79,7 @@ impl Layout {
 const INVALID: &str = "Invalid or truncated Mach-O layout. Raw comparison only.";
 const LIMIT: &str = "Mach-O exceeds 256 sections or 4096 load commands. Raw comparison only.";
 
-fn macho(data: &Source<'_>) -> Result<Vec<Region>, &'static str> {
+fn macho(data: &Source<'_>, linker: &mut Metadata) -> Result<Vec<Region>, &'static str> {
     if !matches!(
         data.read_bytes_at(0, 4).ok(),
         Some([0xcf, 0xfa, 0xed, 0xfe] | [0xfe, 0xed, 0xfa, 0xcf])
@@ -78,6 +88,11 @@ fn macho(data: &Source<'_>) -> Result<Vec<Region>, &'static str> {
     }
     let header = MachHeader64::<Endianness>::parse(data, 0).map_err(|_| INVALID)?;
     let endian = header.endian().map_err(|_| INVALID)?;
+    use object::macho;
+    linker.linked = matches!(
+        header.filetype(endian),
+        macho::MH_EXECUTE | macho::MH_DYLIB | macho::MH_BUNDLE
+    );
     if header.ncmds(endian) > 4096 {
         return Err(LIMIT);
     }
@@ -87,7 +102,34 @@ fn macho(data: &Source<'_>) -> Result<Vec<Region>, &'static str> {
     let mut command_end = size_of_val(header);
     let mut count = 0;
     while let Some(command) = commands.next().map_err(|_| INVALID)? {
+        let start = command_end;
         command_end += command.cmdsize() as usize;
+        match command.cmd() {
+            macho::LC_UUID if command.cmdsize() == 24 => {
+                linker.identifier.record(start + 8..command_end, "LC_UUID")
+            }
+            macho::LC_UUID => linker.identifier = Slot::Invalid("Invalid UUID command length."),
+            macho::LC_CODE_SIGNATURE => {
+                let info = command.data::<macho::LinkeditDataCommand<Endianness>>();
+                if let Ok(cmd) = info
+                    && command.cmdsize() == 16
+                {
+                    let offset = cmd.dataoff.get(endian) as usize;
+                    let len = cmd.datasize.get(endian) as usize;
+                    if let Some(end) = offset.checked_add(len)
+                        && end <= data.len()
+                        && len > 0
+                    {
+                        linker.signature.record(offset..end, "LC_CODE_SIGNATURE");
+                    } else {
+                        linker.signature = Slot::Invalid("Invalid signature payload bounds.");
+                    }
+                } else {
+                    linker.signature = Slot::Invalid("Invalid signature command length.");
+                }
+            }
+            _ => (),
+        }
         let Some((segment, table)) = command.segment_64().map_err(|_| INVALID)? else {
             continue;
         };
@@ -129,6 +171,14 @@ fn macho(data: &Source<'_>) -> Result<Vec<Region>, &'static str> {
     }
     if command_end != size_of_val(header) + header.sizeofcmds(endian) as usize {
         return Err(INVALID);
+    }
+    if let Slot::Found(span, _) = &linker.signature
+        && (span.start < command_end
+            || sections
+                .iter()
+                .any(|s| span.start < s.span.end && s.span.start < span.end))
+    {
+        linker.signature = Slot::Invalid("Signature payload overlaps commands or a section.");
     }
     sections.push(Region::other("header / commands", 0..command_end));
     partition(sections, data.len(), INVALID)

@@ -1,4 +1,4 @@
-use super::{Region, partition, safe_name};
+use super::{Metadata, Region, notes, partition, safe_name};
 use object::{
     LittleEndian as Le, elf,
     read::elf::{FileHeader, SectionHeader},
@@ -8,7 +8,10 @@ use std::collections::BTreeSet;
 const INVALID: &str = "Invalid or incomplete ELF64 layout. Raw comparison only.";
 const LIMIT: &str = "ELF exceeds 512 sections, 4096 program headers or 256 bytes per section name. Raw comparison only.";
 
-pub(super) fn regions(data: &crate::input::Source<'_>) -> Result<Vec<Region>, &'static str> {
+pub(super) fn regions(
+    data: &crate::input::Source<'_>,
+    linker: &mut Metadata,
+) -> Result<Vec<Region>, &'static str> {
     let file = elf::FileHeader64::<Le>::parse(data).map_err(|_| INVALID)?;
     if !file.is_little_endian() {
         return Err("Only little-endian ELF64 layouts are supported. Raw comparison only.");
@@ -16,6 +19,7 @@ pub(super) fn regions(data: &crate::input::Source<'_>) -> Result<Vec<Region>, &'
     if file.e_ehsize(Le) != 64 || file.e_version(Le) != 1 {
         return Err(INVALID);
     }
+    linker.linked = matches!(file.e_type(Le), elf::ET_EXEC | elf::ET_DYN);
     let mut regions = vec![Region::other("ELF header", 0..64)];
     let ph = file.program_headers(Le, data).map_err(|_| INVALID)?;
     let sh = file.section_headers(Le, data).map_err(|_| INVALID)?;
@@ -31,6 +35,16 @@ pub(super) fn regions(data: &crate::input::Source<'_>) -> Result<Vec<Region>, &'
             "program headers",
             start..start + size_of_val(ph),
         ));
+    }
+    if sh.is_empty()
+        && linker.linked
+        && !ph.is_empty()
+        && file.e_shoff(Le) == 0
+        && file.e_shnum(Le) == 0
+        && file.e_shstrndx(Le) == elf::SHN_UNDEF
+    {
+        linker.identifier = notes::identifier(data, sh, ph, &regions);
+        return partition(regions, data.len(), INVALID);
     }
     if sh.is_empty() {
         return Err("ELF section headers unavailable. Raw comparison only.");
@@ -83,5 +97,6 @@ pub(super) fn regions(data: &crate::input::Source<'_>) -> Result<Vec<Region>, &'
             relocations: (0, 0),
         });
     }
+    linker.identifier = notes::identifier(data, sh, ph, &regions);
     partition(regions, data.len(), INVALID)
 }

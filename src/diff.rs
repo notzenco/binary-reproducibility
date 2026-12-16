@@ -117,12 +117,15 @@ impl Raw {
         let mut dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
         let attribution =
             crate::attribution::analyze(a, b, &sections, raw.bytes, raw.outside, dwarf.as_mut())?;
+        let linker = crate::linker::analyze(a, b, &sections, raw.bytes)?;
         let finding = if identical {
             Finding::new(
                 "observation",
                 "Every byte matches in this pair. Other environments were not tested.",
             )
         } else if let Some(finding) = dwarf.as_ref().and_then(|d| d.hypothesis(a.layout.format)) {
+            finding
+        } else if let Some(finding) = linker.as_ref().and_then(|l| l.finding(raw.bytes)) {
             finding
         } else if let Some(edit) = &single_edit {
             Finding::new(
@@ -170,6 +173,7 @@ impl Raw {
             single_edit,
             alignment,
             attribution,
+            linker,
             finding,
             dwarf,
         })
