@@ -85,6 +85,14 @@ fn notes(out: &mut String, pair: &Comparison) {
         "after" => "After",
         _ => "Comparison",
     };
+    if let Some(view) = &pair.attribution {
+        writeln!(
+            out,
+            "\n- {label} · Layout at file offsets · {}",
+            super::layout_counts(&view.totals)
+        )
+        .unwrap();
+    }
     if let Some(name) = pair.finding.subject {
         writeln!(
             out,

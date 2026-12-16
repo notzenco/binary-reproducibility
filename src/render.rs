@@ -18,6 +18,7 @@ impl Report {
                 include_str!("report/investigation.js"),
                 1,
             )
+            .replacen("/*LAYOUT*/", include_str!("report/layout.js"), 1)
             .replacen("/*APP*/", include_str!("report/view.js"), 1)
             .replacen("<!--REPORT-->", &json, 1))
     }
@@ -67,6 +68,38 @@ impl Report {
             )
             .unwrap();
             evidence(&mut out, pair);
+            if let Some(view) = &pair.attribution {
+                writeln!(
+                    out,
+                    "  Layout at file offsets  {}",
+                    layout_counts(&view.totals)
+                )
+                .unwrap();
+                if let Some(row) = view
+                    .sections
+                    .iter()
+                    .filter(|s| s.shift != 0)
+                    .max_by_key(|s| s.counts.intact_move + s.counts.shifted_match)
+                    && let Some(sample) = row.samples.iter().find(|s| {
+                        matches!(
+                            s.kind,
+                            crate::attribution::Kind::IntactMove
+                                | crate::attribution::Kind::ShiftedMatch
+                        )
+                    })
+                {
+                    let p = sample.offset as i64;
+                    writeln!(
+                        out,
+                        "    {}  shift {:+} B  A[{p}] = B[{}]  B[{p}] = A[{}]",
+                        row.name,
+                        row.shift,
+                        p + row.shift,
+                        p - row.shift
+                    )
+                    .unwrap();
+                }
+            }
             if let Some(view) = &pair.alignment {
                 writeln!(
                     out,
@@ -163,7 +196,7 @@ impl Report {
             let counts = &e.mapping_attribution;
             writeln!(
                 out,
-                "Mapping effect at equal offsets   {} B in the replaced table   {} B in linked references   {} B unexplained",
+                "Before layout analysis   {} B in the replaced table   {} B in linked references   {} B remaining",
                 counts.string_table_bytes, counts.reference_bytes, counts.unexplained_bytes
             ).unwrap();
             writeln!(
@@ -346,4 +379,21 @@ fn verification(out: &mut String, check: &crate::verify::Verification) {
         }
     }
     out.push('\n');
+}
+
+fn layout_counts(c: &crate::attribution::Counts) -> String {
+    [
+        (c.string_table, "string table"),
+        (c.reference, "linked reference"),
+        (c.intact_move, "intact move"),
+        (c.shifted_match, "shifted match"),
+        (c.moved_reference, "moved reference"),
+        (c.content, "other content"),
+        (c.unresolved, "unresolved"),
+    ]
+    .into_iter()
+    .filter(|(count, _)| *count != 0)
+    .map(|(count, label)| format!("{count} {label}"))
+    .collect::<Vec<_>>()
+    .join(" · ")
 }

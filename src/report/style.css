@@ -247,3 +247,40 @@ h3{font-size:16px;font-weight:650;letter-spacing:-.02em;margin:0}
   .octets button{font-size:13px}
   .destinations button{padding:6px 8px}
 }
+
+/* Section movement and equal-offset evidence */
+#layoutBar{display:flex;gap:2px;overflow:hidden;height:12px;border-radius:4px;margin:17px 0 13px}
+#layoutBar span{min-width:2px}
+#layoutLegend{display:flex;flex-wrap:wrap;gap:6px}
+#layoutLegend button{display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:13px}
+#layoutLegend b{font:600 13px var(--mono)}
+#layoutLegend button[aria-pressed=true]{border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest);background:#edf4ef}
+#layoutLegend i{display:block;width:10px;height:10px;border-radius:2px}
+#layoutEffects .string_table{background:#426498}
+#layoutEffects .reference{background:#775998}
+#layoutEffects .intact_move{background:#106655}
+#layoutEffects .shifted_match{background:#66aa94}
+#layoutEffects .moved_reference{background:#be7017}
+#layoutEffects .content{background:#bc4715}
+#layoutEffects .unresolved{background:repeating-linear-gradient(120deg,#dce2df 0 3px,#788b86 3px 5px)}
+.layout-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px;margin-top:18px}
+.layout-tools .tools{margin:0;height:42px}
+#layoutProof{background:#f3f6f3;border:1px solid #e6ebe7;border-radius:9px;margin:14px 0 0;padding:14px 16px;font-size:14px}
+.placement,.checks,.other-counts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.placement{justify-content:space-between;letter-spacing:-.015em;margin-bottom:5px}
+.placement code{font-weight:600}
+#layoutProof p:not(.meta),.checks,.other-counts{margin-top:10px}
+.checks code{background:white;border:1px solid var(--line);padding:4px 8px;border-radius:5px}
+@media(max-width:720px){
+  .layout-tools{grid-template-columns:minmax(0,1fr);gap:8px}
+  .layout-tools .tools{height:auto;justify-content:space-between}
+  #layoutLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #layoutLegend button{padding:8px 6px;gap:5px;font-size:12px;line-height:1.2;text-align:left}
+  #layoutLegend i{flex-shrink:0}
+  #layoutLegend b{margin-left:auto;font-size:12px}
+  #layoutProof{padding:10px;font-size:13px}
+  #layoutProof code{font-size:12px}
+}
+@media(max-width:365px){
+  #layoutLegend{grid-template-columns:1fr}
+}

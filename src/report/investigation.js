@@ -4,11 +4,10 @@ let visibleRanges;
 function setupInvestigation() {
   el("findingLink").href = "#" + pair.id + "/finding";
   const coverage = el("attribution");
-  if (pair.id === "impact") {
-    const counts = report.experiment.mapping_attribution;
-    coverage.textContent = "By file offset · " + n(counts.string_table_bytes) +
-      " in the replaced table · " + n(counts.reference_bytes) + " in linked references · " +
-      n(counts.unexplained_bytes) + " unexplained";
+  if (pair.id === "impact" && pair.attribution) {
+    const c = pair.attribution.totals;
+    coverage.textContent = n(c.intact_move + c.shifted_match) + " explained by movement alone · " +
+      n(c.unresolved) + " unresolved positions";
   } else {
     const confirmed = pair.finding.status !== "confirmed" ? 0 :
       pair.id === "original" ? report.experiment.root_bytes : pair.different_bytes;
@@ -130,7 +129,7 @@ function showHex(active) {
 // Links carry a build ID and numeric offsets or indices. They never contain
 // file-derived strings. A stale link leaves the report usable.
 function openLocation() {
-  const match = /^#([a-z]+)\/(finding|range|aligned|field)(?:\/(\d{1,16}))?$/.exec(location.hash);
+  const match = /^#([a-z]+)\/(finding|range|aligned|field|layout)(?:\/(\d{1,16}))?$/.exec(location.hash);
   if (!match) return false;
   const [,id,view,value] = match;
   const index = builds.findIndex(b => b.id === id);
@@ -146,10 +145,11 @@ function openLocation() {
   } else if (view === "finding") {
     target = document.querySelector(".hero");
   } else {
-    const aligned = view === "aligned";
-    target = el(aligned ? "alignment" : "evidence");
-    const select = el(aligned ? "alignmentRange" : "field");
-    if (target.hidden || (!aligned && el("trace").hidden) || number >= select.options.length) return false;
+    const [panel,menu] = {aligned:["alignment","alignmentRange"],field:["evidence","field"],
+                          layout:["layoutEffects","layoutSelection"]}[view];
+    target = el(panel);
+    const select = el(menu);
+    if (target.hidden || (view === "field" && el("trace").hidden) || number >= select.options.length) return false;
     select.selectedIndex = number;
     select.onchange();
     select.focus();

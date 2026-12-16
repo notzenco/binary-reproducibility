@@ -218,3 +218,27 @@ fn outside_counts_include_omitted_runs_eof_and_section_edges() {
         );
     }
 }
+
+#[test]
+fn renderers_distinguish_movement_from_a_causal_claim() {
+    let a = object(&[("private-section", 0, b"hello world!")]);
+    let b = object(&[("private-section", 2, b"hello world!")]);
+    let report = bytewhy::Report::pair(compare_bytes(&a, &b, Options::default()));
+    let terminal = report.terminal();
+    assert!(terminal.contains("Layout at file offsets"));
+    assert!(terminal.contains("10 intact move"));
+    assert!(terminal.contains("shift +2 B"));
+    assert!(!terminal.contains("confirmed"));
+    let summary = report.markdown();
+    assert!(summary.contains("10 intact move"));
+    assert!(!summary.contains("private-section"));
+    let html = report.html().unwrap();
+    for label in [
+        "Layout effects",
+        "layoutSelection",
+        "layoutInspect",
+        "layoutLink",
+    ] {
+        assert!(html.contains(label), "{label}");
+    }
+}

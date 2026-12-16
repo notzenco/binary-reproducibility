@@ -52,6 +52,17 @@
   </section>
   <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
   <p class="warning" id="warnings" hidden></p>
+  <section class="panel" id="layoutEffects" aria-labelledby="layoutTitle" hidden>
+    <div class="head"><h2 id="layoutTitle">Layout effects</h2><span id="layoutTotal" class="eyebrow"></span></div>
+    <div id="layoutBar" aria-hidden="true"></div>
+    <div id="layoutLegend" role="group" aria-label="Choose a type of positional difference"></div>
+    <div class="layout-tools">
+      <label>Section and evidence<select id="layoutSelection"></select></label>
+      <div class="tools"><button id="layoutInspect">Inspect range</button><a id="layoutLink">Link to evidence</a></div>
+    </div>
+    <div id="layoutProof" aria-live="polite"></div>
+    <p class="hint">Each differing file position counts once. A matching shift describes the bytes. Only a controlled build can confirm the cause.</p>
+  </section>
   <section class="panel" id="evidence" aria-labelledby="evidenceTitle" hidden>
     <div class="head">
       <h2 id="evidenceTitle">Debug evidence</h2>
@@ -142,6 +153,7 @@
 <script>/*EVIDENCE*/
 /*ALIGNMENT*/
 /*INVESTIGATION*/
+/*LAYOUT*/
 /*APP*/</script>
 </body>
 </html>

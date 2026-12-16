@@ -69,6 +69,28 @@ def main():
           check(!get('range').disabled && get('mapZoom').value === 'range', 'follow field');
         """, "#impact/field/0", 1176)
 
+        for width in (320, 1176):
+            render(root, args.browser, html, """
+              check(!get('layoutEffects').hidden, 'layout view');
+              const kinds = get('layoutLegend');
+              const pick = key => kinds.querySelector('[value=' + key + ']').click();
+              pick('intact_move');
+              check(get('layoutProof').textContent.includes(' = '), 'both peer matches');
+              check(get('layoutLink').hash.startsWith('#impact/layout/'), 'layout link');
+              pick('moved_reference');
+              check(get('layoutProof').textContent.includes('→'), 'encoded offset evidence');
+              pick('unresolved');
+              check(get('layoutProof').textContent.includes('End of file'), 'unresolved split');
+              pick('string_table');
+              get('layoutInspect').click();
+              check(get('mapZoom').value === 'range', 'zoom to evidence');
+              document.querySelectorAll('#steps button')[1].click();
+              check(get('layoutEffects').hidden, 'no stale evidence after selection');
+            """, "#impact/layout/0", width)
+        render(root, args.browser, html, """
+          check(get('layoutSelection').selectedIndex === 1, 'restore layout selection');
+          check(get('layoutLink').hash === '#impact/layout/1', 'restore proof link');
+        """, "#impact/layout/1")
         (root / "a").write_bytes(b"start" + bytes(range(20)))
         (root / "b").write_bytes(b"start" + b"Z" * 21)
         pair = subprocess.run([tool, "--html", "--bytes", root / "a", root / "b"],
