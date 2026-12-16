@@ -1,5 +1,5 @@
 //! Raw differences are always positional. Section matches are a separate view.
-use super::{Comparison, Difference, Edit, FileInfo, Finding, Options, SectionDiff, Span};
+use super::{Comparison, Difference, FileInfo, Finding, Options, SectionDiff, Span};
 use crate::input::{self, BLOCK, Input};
 use std::{collections::BTreeMap, io, ops::Range};
 
@@ -88,6 +88,7 @@ impl Raw {
         [left_hash, right_hash]: [String; 2],
         options: Options,
     ) -> io::Result<Comparison> {
+        let last_end = self.pending.as_ref().map_or(0, |(r, _)| r.end);
         if let Some((last, _)) = self.pending.take() {
             self.push(last);
         }
@@ -104,7 +105,11 @@ impl Raw {
             })
             .collect::<io::Result<Vec<_>>>()?;
         let identical = raw.bytes == 0;
-        let single_edit = single_edit(a, b, raw.kept.first().map_or(0, |r| r.start))?;
+        let (single_edit, alignment) = if let Some(first) = raw.kept.first() {
+            crate::alignment::analyze(&a.data, &b.data, first.start, last_end)?
+        } else {
+            (None, None)
+        };
         let dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
         let finding = if identical {
             Finding::new(
@@ -157,6 +162,7 @@ impl Raw {
             ranges,
             sections,
             single_edit,
+            alignment,
             finding,
             dwarf,
         })
@@ -201,30 +207,6 @@ fn span(input: &Input, run: &Range<usize>, preview: bool) -> io::Result<Option<S
         end: run.end,
         region: region.name.clone(),
         preview,
-    }))
-}
-
-fn single_edit(a: &Input, b: &Input, offset: usize) -> io::Result<Option<Edit>> {
-    if a.data.len() == b.data.len() {
-        return Ok(None);
-    }
-    let (small, big, kind) = if a.data.len() < b.data.len() {
-        (&a.data, &b.data, "insertion")
-    } else {
-        (&b.data, &a.data, "deletion")
-    };
-    let length = big.len() - small.len();
-    let (mut x, mut y) = (Vec::new(), Vec::new());
-    for start in (offset..small.len()).step_by(BLOCK) {
-        let end = small.len().min(start + BLOCK);
-        if small.read(start..end, &mut x)? != big.read(start + length..end + length, &mut y)? {
-            return Ok(None);
-        }
-    }
-    Ok(Some(Edit {
-        kind,
-        offset,
-        length,
     }))
 }
 

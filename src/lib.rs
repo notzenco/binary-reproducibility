@@ -1,5 +1,6 @@
 //! Read-only file comparison. No build tools are invoked by this library.
 //! All intervals are zero-based, half-open file offsets unless marked relative.
+pub mod alignment;
 mod diff;
 pub mod dwarf;
 mod input;
@@ -63,6 +64,8 @@ pub struct Comparison {
     pub ranges: Vec<Difference>,
     pub sections: Vec<SectionDiff>,
     pub single_edit: Option<Edit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub alignment: Option<alignment::Alignment>,
     pub finding: Finding,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dwarf: Option<dwarf::Analysis>,
