@@ -27,6 +27,39 @@ pub struct Verification {
     pub range_limit: usize,
     pub left_code: CodeCheck,
     pub right_code: CodeCheck,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code_gate: Option<CodeGate>,
+}
+
+#[derive(Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum CodeGate {
+    Passed,
+    Changed,
+    Unavailable,
+}
+
+impl CodeGate {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Passed => "passed",
+            Self::Changed => "changed",
+            Self::Unavailable => "unavailable",
+        }
+    }
+}
+
+impl Verification {
+    /// Require positive evidence on both sides, independently of pair identity.
+    pub fn require_unchanged_code(&mut self) -> CodeGate {
+        let gate = match (self.left_code.status, self.right_code.status) {
+            ("unchanged", "unchanged") => CodeGate::Passed,
+            ("changed", _) | (_, "changed") => CodeGate::Changed,
+            _ => CodeGate::Unavailable,
+        };
+        self.code_gate = Some(gate);
+        gate
+    }
 }
 
 #[derive(Default, Serialize)]
@@ -115,6 +148,7 @@ fn verify([a, b]: [Input; 2], [c, d]: [Input; 2], options: Options) -> io::Resul
         range_limit: LIMIT,
         left_code,
         right_code,
+        code_gate: None,
     };
     Ok(Report {
         tool_version: env!("CARGO_PKG_VERSION"),

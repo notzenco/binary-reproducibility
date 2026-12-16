@@ -201,6 +201,14 @@ showBuild(report.verification ? 1 : 0);
 
 function showVerification(v) {
   el("verification").hidden = false;
+  if (v.code_gate) {
+    const passed = v.code_gate === "passed";
+    el("codeGate").hidden = false;
+    el("codeGate").className = passed ? "ok hint" : "warning";
+    el("codeGate").textContent = "Code gate · " + v.code_gate +
+      (passed ? " — Executable sections matched on both sides." :
+        " — Verification requires unchanged executable sections on both sides.");
+  }
   document.querySelector(".hero").before(el("steps"));
   el("outcome").textContent = {
     identical:"Both pairs match internally", resolved:"Rebuilt files match",

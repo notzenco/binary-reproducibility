@@ -16,8 +16,9 @@ const HELP: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     "  •  Compare two local files without running them
 
-  bytewhy [compare] [--stream] [--json | --html] [--paths] [--bytes] [--] A B
-  bytewhy verify [--stream] [--json | --html] [--paths] [--bytes] --before A B --after A2 B2
+  bytewhy [compare] [--stream] [--json | --html | --markdown] [--paths] [--bytes] [--] A B
+  bytewhy verify [--stream] [--json | --html | --markdown] [--paths] [--bytes]
+                 [--require-unchanged-code] --before A B --after A2 B2
   bytewhy demo [--target TRIPLE] [--paths] [--bytes] NEW_DIRECTORY
 
 All files use bounded reads. --stream raises the 256 MiB guard to 1 TiB.
@@ -25,7 +26,9 @@ Default output hides paths and byte previews. --bytes includes up to 16 bytes
 per side of each retained interval. Offsets are zero-based, end exclusive.
 Use -- before names that look like options or subcommands.
 Compare exits 0 identical, 1 different, 2 error. Verify uses the after pair
-for the same exit codes. It never runs a build. Demo exits 0 on completion,
+for the same exit codes. --require-unchanged-code also exits 1 if either
+code check changes or is unavailable. --markdown writes a CI summary and
+rejects --paths and --bytes. Only demo builds. Demo exits 0 on completion,
 even if mapped bytes still differ. Demo uses a pinned compiler and an installed
 Apple Silicon macOS or x86-64/AArch64 Linux target."
 );
@@ -45,6 +48,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let mut paths = Vec::<PathBuf>::new();
     let mut format = None;
     let mut stream = false;
+    let mut require_code = false;
     let mut command = "compare";
     let mut target = None;
     let mut before = None;
@@ -85,13 +89,18 @@ fn run() -> Result<u8, Box<dyn Error>> {
                 *pair = Some([take()?, take()?]);
             }
             Some("--stream") if command != "demo" => stream = true,
+            Some("--require-unchanged-code") if command == "verify" => require_code = true,
             Some("--paths") => opts.paths = true,
             Some("--bytes") => opts.bytes = true,
             Some("--json") if format.is_none() => format = Some("json"),
             Some("--html") if format.is_none() => format = Some("html"),
+            Some("--markdown") if format.is_none() => format = Some("markdown"),
             Some(s) if s.starts_with('-') => return Err(HELP.into()),
             _ => paths.push(arg.into()),
         }
+    }
+    if format == Some("markdown") && (opts.paths || opts.bytes) {
+        return Err("--markdown cannot include --paths or --bytes".into());
     }
     let (report, code) = match (command, paths.as_slice()) {
         ("demo", [dir]) if format.is_none() => (experiment::run(dir, target.as_deref(), opts)?, 0),
@@ -113,12 +122,19 @@ fn run() -> Result<u8, Box<dyn Error>> {
             } else {
                 verify_files
             };
-            let report = verify(
+            let mut report = verify(
                 old.each_ref().map(PathBuf::as_path),
                 new.each_ref().map(PathBuf::as_path),
                 opts,
             )?;
-            let code = u8::from(!report.comparisons[1].identical);
+            let failed_gate = require_code
+                && report
+                    .verification
+                    .as_mut()
+                    .expect("verification result")
+                    .require_unchanged_code()
+                    != bytewhy::verify::CodeGate::Passed;
+            let code = u8::from(failed_gate || !report.comparisons[1].identical);
             (report, code)
         }
         _ => return Err(HELP.into()),
@@ -126,6 +142,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let text = match format {
         Some("json") => report.json()?,
         Some("html") => report.html()?,
+        Some("markdown") => report.markdown(),
         _ => report.terminal(),
     };
     let mut out = io::stdout().lock();

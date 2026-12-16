@@ -416,3 +416,92 @@ fn late_largest_run_spanning_blocks_is_retained_exactly_once() {
     assert_eq!(report["ranges"][255]["left"]["start"], block - 1);
     assert_eq!(report["ranges"][255]["left"]["end"], 2 * block);
 }
+
+#[test]
+fn markdown_is_bounded_redacted_and_keeps_the_comparison_exit_status() {
+    let a = macho(b"<img>@someone|", 192);
+    let mut b = a.clone();
+    b[193] = 0;
+    let pair = Pair::new("markdown", &a, &b);
+    let summary = String::from_utf8(pair.run(&["--markdown"], 1).stdout).unwrap();
+    assert!(summary.starts_with("## bytewhy"));
+    assert!(summary.contains("Different"));
+    assert!(summary.contains("[193, 194)"));
+    for private in [
+        "private-alpha",
+        "<img>",
+        "@someone",
+        "61 62",
+        "private-bravo",
+    ] {
+        assert!(!summary.contains(private));
+    }
+    for other in [
+        "--json",
+        "--html",
+        "--paths",
+        "--bytes",
+        "--require-unchanged-code",
+    ] {
+        assert!(pair.run(&["--markdown", other], 2).stdout.is_empty());
+    }
+    fs::write(pair.0.join("private-bravo"), &a).unwrap();
+    assert!(
+        String::from_utf8(pair.run(&["--markdown"], 0).stdout)
+            .unwrap()
+            .contains("Identical")
+    );
+    let big = Pair::new("markdown-many", &[0; 4096], &[0, 1].repeat(2048));
+    let text = String::from_utf8(big.run(&["--markdown"], 1).stdout).unwrap();
+    assert!(text.contains("1792 omitted"));
+    assert!(text.contains("Partial"));
+    assert!(text.len() < 2048);
+}
+
+#[test]
+fn strict_verification_checks_code_independently_of_rebuilt_identity() {
+    let a = macho(b"__text", 192);
+    let b = macho(b"__text", 200);
+    let pair = Pair::new("code-gate", &a, &b);
+    let run = |format: &str, right: &str, exit| {
+        let out = Command::new(env!("CARGO_BIN_EXE_bytewhy"))
+            .current_dir(&pair.0)
+            .args([
+                "verify",
+                "--require-unchanged-code",
+                format,
+                "--before",
+                "private-alpha",
+                "private-bravo",
+                "--after",
+                "fixed",
+                right,
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(
+            out.status.code(),
+            Some(exit),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8(out.stdout).unwrap()
+    };
+    fs::write(pair.0.join("fixed"), &a).unwrap();
+    let text = run("--markdown", "fixed", 0);
+    assert!(text.contains("Code gate **passed**"));
+    assert!(text.contains("Cleared"));
+    assert!(text.contains("unchanged"));
+    assert!(!text.contains("private-"));
+    let r: Value = serde_json::from_str(&run("--json", "private-bravo", 1)).unwrap();
+    assert_eq!(r["verification"]["code_gate"], "passed");
+    assert_eq!(r["comparisons"][1]["identical"], false);
+    let mut edited = a;
+    edited[192] ^= 1;
+    fs::write(pair.0.join("fixed"), edited).unwrap();
+    let r: Value = serde_json::from_str(&run("--json", "fixed", 1)).unwrap();
+    assert_eq!(r["verification"]["code_gate"], "changed");
+    assert_eq!(r["comparisons"][1]["identical"], true);
+    assert!(run("--markdown", "fixed", 1).contains("Code gate **changed**"));
+    assert!(run("--html", "fixed", 1).contains("codeGate"));
+}

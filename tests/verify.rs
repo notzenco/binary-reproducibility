@@ -219,3 +219,18 @@ fn streaming_verification_preserves_history_through_chunk_boundaries() {
         .unwrap()
     );
 }
+
+#[test]
+fn missing_code_evidence_fails_only_the_optional_gate() {
+    let builds = Builds::new("no-code", [b"a", b"b", b"c", b"c"]);
+    assert!(builds.json(0)["verification"].get("code_gate").is_none());
+    let strict = builds.run(&["--require-unchanged-code", "--json"], 1);
+    let parsed: Value = serde_json::from_slice(&strict.stdout).unwrap();
+    assert_eq!(parsed["verification"]["code_gate"], "unavailable");
+    let text = String::from_utf8(builds.run(&["--require-unchanged-code"], 1).stdout).unwrap();
+    assert!(text.contains("Code gate: unavailable"));
+    let markdown = String::from_utf8(builds.run(&["--markdown"], 0).stdout).unwrap();
+    assert!(markdown.contains("unavailable"));
+    assert!(markdown.contains("Cause unverified"));
+    assert!(!markdown.contains("Code gate"));
+}

@@ -1,5 +1,6 @@
 use crate::{Comparison, Report, Span};
 use std::fmt::Write;
+mod markdown;
 
 impl Report {
     /// All file-derived text enters the page through JSON, never HTML markup.
@@ -281,6 +282,9 @@ fn verification(out: &mut String, check: &crate::verify::Verification) {
         Outcome::Regressed => "REGRESSED  Only the original pair matches.",
     };
     writeln!(out, "{title} Cause unverified.").unwrap();
+    if let Some(gate) = check.code_gate {
+        writeln!(out, "  Code gate: {}", gate.label()).unwrap();
+    }
     for (label, group) in [
         ("cleared", &check.cleared),
         ("persisted", &check.persisted),
