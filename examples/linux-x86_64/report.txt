@@ -1,0 +1,61 @@
+original  DIFFERENT  5 differing bytes in 1 range
+  Largest  .debug_str  [2233..2238)
+  confirmed  The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical.
+  Unit 1  DW_AT_comp_dir   A [1076..1080) via RELA addend [3904..3912) → [2164..2238)   B [1076..1080) via RELA addend [3904..3912) → [2164..2238)
+  .debug_str  +0 B   0 linked references   0 sections moved intact
+  A  7408 B  ELF 64  SHA-256 b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f
+  B  7408 B  ELF 64  SHA-256 812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d
+  .debug_str  changed  A [2064..2938)  B [2064..2938)  5 differing section bytes
+  A [2233..2238) .debug_str  |  B [2233..2238) .debug_str
+
+mapped  IDENTICAL  0 differing bytes in 0 ranges
+  observation  Every byte matches in this pair. Other environments were not tested.
+  A  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
+  B  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
+
+control  DIFFERENT  3 differing bytes in 3 ranges
+  Largest  .text._RNvCsgTtaGAnfQm2_5meter9line_cost  [117..118)
+  confirmed  In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object.
+  A  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
+  B  7344 B  ELF 64  SHA-256 d2825cd94deae50510fa1b187dcef7299a785a987ac8668e8a51d316e9f78270
+  .text._RNvCsgTtaGAnfQm2_5meter9line_cost  changed  A [64..186)  B [64..186)  3 differing section bytes
+  A [117..118) .text._RNvCsgTtaGAnfQm2_5meter9line_cost  |  B [117..118) .text._RNvCsgTtaGAnfQm2_5meter9line_cost
+  A [144..145) .text._RNvCsgTtaGAnfQm2_5meter9line_cost  |  B [144..145) .text._RNvCsgTtaGAnfQm2_5meter9line_cost
+  A [172..173) .text._RNvCsgTtaGAnfQm2_5meter9line_cost  |  B [172..173) .text._RNvCsgTtaGAnfQm2_5meter9line_cost
+
+impact  DIFFERENT  2462 differing bytes in 663 ranges
+  Largest  .debug_str  [2665..2825)
+  observation  Only the path mapping changed. Replacing DW_AT_comp_dir reproduces the entire debug string table (-68 B). 65 references shifted with it. Other file differences require separate evidence.
+  Unit 1  DW_AT_comp_dir   A [1076..1080) via RELA addend [3904..3912) → [2164..2238)   B [1076..1080) via RELA addend [3840..3848) → [2164..2170)
+  .debug_str  -68 B   65 linked references   8 sections moved intact
+  .debug_info   65 shifted, 65 linked, 83 changed offset bytes
+    DW_AT_name   A [1093..1097) via RELA addend [3952..3960) → [2239..2243)   B [1093..1097) via RELA addend [3888..3896) → [2171..2175)
+  A  7408 B  ELF 64  SHA-256 b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f
+  B  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
+  .debug_str  changed  A [2064..2938)  B [2064..2870)  751 differing section bytes
+  .rela.debug_info  moved_and_changed  A [3792..5856)  B [3728..5792)  83 differing section bytes
+  .comment  moved  A [2938..2984)  B [2870..2916)  0 differing section bytes
+  .debug_line  moved  A [3032..3546)  B [2968..3482)  0 differing section bytes
+  .eh_frame  moved  A [2984..3032)  B [2920..2968)  0 differing section bytes
+  .rela.debug_aranges  moved  A [5856..5904)  B [5792..5840)  0 differing section bytes
+  .rela.debug_line  moved  A [5928..5952)  B [5864..5888)  0 differing section bytes
+  .rela.eh_frame  moved  A [5904..5928)  B [5840..5864)  0 differing section bytes
+  .strtab  moved  A [5952..6189)  B [5888..6125)  0 differing section bytes
+  .symtab  moved  A [3552..3792)  B [3488..3728)  0 differing section bytes
+  A [40..42) ELF header  |  B [40..42) ELF header
+  A [2165..2181) .debug_str  |  B [2165..2181) .debug_str
+  A [2182..2193) .debug_str  |  B [2182..2193) .debug_str
+  A [2194..2215) .debug_str  |  B [2194..2215) .debug_str
+  A [2216..2261) .debug_str  |  B [2216..2261) .debug_str
+  A [2262..2305) .debug_str  |  B [2262..2305) .debug_str
+  A [2306..2350) .debug_str  |  B [2306..2350) .debug_str
+  A [2351..2401) .debug_str  |  B [2351..2401) .debug_str
+  Showing 8 of 663. JSON and HTML retain 256 ranges (407 omitted).
+
+Root strings   [2164..2238) → mapped [2164..2170)
+Differences inside root strings   5 B     Unexplained   0 B
+rustc 1.100.0 (0ef1bc386 2026-11-09)  x86_64-unknown-linux-musl
+rustc --crate-name meter --crate-type lib --edition 2024 --emit obj --target x86_64-unknown-linux-musl -Cdebuginfo=2 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -o meter.o fixture.rs
+Rebuild adds --remap-path-prefix=<root>=/build. In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.
+Source SHA-256 dbe07fbbd2720ba3c1e2dcc5ab1556814b10e8c2baa3b2f79896d824b8850cc6
+Edited SHA-256 57845f193c4ddd0356a547c01221443bfcb58d054deadb72ee59d2ea4b52cf8d

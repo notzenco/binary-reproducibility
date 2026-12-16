@@ -19,7 +19,9 @@ assert!(html.starts_with("<!doctype html>"));
 
 [Layout parsing](../src/layout.rs) uses the low-level Mach-O reader in `object`. It consumes the declared load commands, validates file-backed section bounds and rejects overlaps or ambiguous names. Header and load commands, inter-section gaps and trailing data complete the partition. A gap may contain non-padding data. Trailing bytes can include symbols or relocations. The parser does not validate those structures. Empty and zero-fill sections contribute no file bytes.
 
-Section matching uses the exact segment and section names. Names must be printable ASCII without spaces or commas. The limits are 4,096 commands and 256 declared sections per file. On failure the affected input becomes one raw region. If either layout is unavailable, the paired section table is empty. File-level ranges still label each available side.
+Mach-O section matching uses the exact segment and section names. Names must be printable ASCII without spaces or commas. The limits are 4,096 commands and 256 declared sections per file. On failure the affected input becomes one raw region. If either layout is unavailable or the two formats differ, the paired section table is empty. File-level ranges still label each available side.
+
+[The ELF reader](../src/layout/elf.rs) uses `object` to read little-endian ELF64 file, program and section headers. Headers occupy their own regions. Nonempty file-backed sections match by exact name. Null sections and `SHT_NOBITS` have no file bytes. The reader rejects overlaps, missing section tables and ambiguous names. Limits are 512 section headers, 4,096 program headers and 256 bytes per name. Names must be printable ASCII without spaces, commas or path separators. An ELF segment can overlap many sections and is never added to the file partition a second time.
 
 ## Two coordinate systems
 
@@ -29,19 +31,43 @@ A second comparison starts at each matched section's own offset. Identical conte
 
 The positional scan takes linear time. The file API keeps the two buffers and bounded report state. The slice API borrows its inputs. The first 256 runs are retained unless a later run is strictly larger than every previous run, in which case it replaces the last retained run. Ties prefer the earliest largest run.
 
+## Verifying a rebuild
+
+[The verifier](../src/verify.rs) exposes `verify_files` and `verify_bytes`. Each argument is read once. Its bytes supply both the within-pair comparison and the same-side code check. Captures are sequential. Concurrent writes can invalidate the comparison.
+
+```rust
+use bytewhy::{Options, verify_bytes};
+let report = verify_bytes([b"abc", b"axc"], [b"abc", b"abc"], Options::default());
+assert_eq!(report.verification.as_ref().unwrap().cleared.bytes, 1);
+assert!(report.comparisons[1].identical);
+```
+
+A separate pass compares the ordered pair of bytes at each position before and after rebuilding. EOF is a distinct value. Matching positions in both pairs are ignored. The pass uses all input bytes, including mismatches omitted from the retained lists. Two identities hold even when both lengths change.
+
+```text
+before.different_bytes = cleared.bytes + persisted.bytes + changed.bytes
+after.different_bytes  = introduced.bytes + persisted.bytes + changed.bytes
+```
+
+`persisted` requires the entire ordered pair to match its previous values. `changed` means a mismatch continued at the same offset with different values. These are positional observations. They cannot identify corresponding instructions after a section moves.
+
+The code check compares executable sections by name and content between successive builds of each side. It uses `SHF_EXECINSTR` for ELF, and `__TEXT,__text` or either instruction attribute for Mach-O. An intact move is harmless to this check. A section added to or removed from the executable set counts as a change. No comparable layouts or an empty union gives `unavailable`. Matching section bytes cannot prove equivalent program behaviour.
+
 ## Following a reference
 
-[The DWARF reader](../src/dwarf.rs) uses `gimli` to walk compilation units and their abbreviation tables in little-endian Mach-O inputs. It records the file interval consumed by each string field. Direct `DW_FORM_strp` and `DW_FORM_line_strp` offsets resolve into the corresponding string section. Inline `DW_FORM_string` values live in the field itself. Resolved strings are compared as bytes and never copied into the report.
+[The DWARF reader](../src/dwarf.rs) uses `gimli` to walk compilation units and their abbreviation tables in little-endian Mach-O and ELF64 inputs. It records the file interval consumed by each string field. Direct `DW_FORM_strp` and `DW_FORM_line_strp` offsets resolve into the corresponding string section. Inline `DW_FORM_string` values live in the field itself. Resolved strings are compared as bytes and never copied into the report.
 
 The reader pairs compilation units in file order and requires equal unit counts. It pairs root attributes by name within each unit. These include the directory (`DW_AT_comp_dir`), compilation unit name (`DW_AT_name`) and compiler description (`DW_AT_producer`). This is a positional pairing heuristic. Reordered units can give misleading matches. For direct references, both fields must also share their offset within `__debug_info`, tag, attribute name, width and target section.
 
+[The ELF relocation reader](../src/dwarf/elf.rs) handles direct offsets and selected explicit addends in relocatable objects. For `.debug_info`, it checks section links, symbol indices, field bounds and overlapping records. Supported relocations are x86-64 `R_X86_64_32` and `R_X86_64_64`, and AArch64 `R_AARCH64_ABS32` and `R_AARCH64_ABS64`. For a string or abbreviation reference it requires a matching field width and a zero-valued section symbol targeting the expected table. The addend then supplies the section offset. This preserves the original zero placeholder and the separate file offset of the addend. The reader leaves the input untouched. Compressed DWARF and implicit REL records are outside this reader's scope.
+
 [The Apple lookup table reader](../src/dwarf/apple.rs) follows HASH v1 key chains in `__apple_names`, `__apple_namespac`, `__apple_types` and `__apple_objc`. It accepts ordered contiguous chains and fixed-width data atoms of 1, 2, 4 or 8 bytes. It resolves only the keys as string offsets, skipping the associated records. Key counts and section-relative field positions must match across the pair.
 
-A shifted reference has a different target offset and the same string bytes. To link it to a directory change, bytewhy first checks whether replacing just one compilation directory reproduces the **entire** second `__debug_str` table. The prefix and suffix, including the terminator, must match. A linked reference must point past that directory in both tables and move by exactly the table size change. This test says nothing about bytes outside those fields or the two strings being compared.
+A shifted reference has a different target offset and the same string bytes. To link it to a directory change, bytewhy first checks whether replacing just one compilation directory reproduces the **entire** second `__debug_str` or `.debug_str` table. The prefix and suffix, including the terminator, must match. A linked reference must point past that directory in both tables and move by exactly the table size change. This test says nothing about bytes outside those fields or the two strings being compared.
 
 ### Bounds and partial results
 
-- Per input, the reader accepts up to 16 MiB of `__debug_info`, 1 MiB of `__debug_abbrev`, 1,024 units, 64 distinct abbreviation table offsets and a combined budget of one million entries and attributes. It allows 65,536 string fields, 65,536 debug info relocations and 16 KiB per resolved string.
+- Per input, the reader accepts up to 16 MiB of debug info, 1 MiB of abbreviations, 1,024 units, 64 distinct abbreviation table offsets and a combined budget of one million entries and attributes. It allows 65,536 string fields, 65,536 debug info relocations and 16 KiB per resolved string.
 - Each Apple table allows 65,536 buckets, hashes and keys apiece, and up to 32 atom descriptors. The report retains up to 48 paired unit attributes and four shifted references per section.
 - Indexed, indirect and supplementary string forms, conflicting relocations, unsupported layouts and exhausted budgets can prevent field analysis. Check `dwarf.warnings` for partial results. Independent tables and the original byte scan remain available when a reader fails.
 
@@ -49,7 +75,7 @@ A shifted reference has a different target offset and the same string bytes. To 
 
 For an ordinary pair, a changed compilation directory, producer or unit name can support a hypothesis. The finding describes possible inputs and a verification step. A matching code section alone cannot establish reproducibility.
 
-[The demo](../src/experiment.rs) is the only build entry point. It uses a compiled-in fixture, checks the installed rustc release, commit and host, and runs five sequential compiler invocations. Each object is captured once. The same snapshots supply the three build comparisons and the additional comparison of Alpha before and after mapping.
+[The demo](../src/experiment.rs) is the only build entry point. It uses a compiled-in fixture, checks the installed rustc release and commit, records the host and selects a target from a fixed list, and runs five sequential compiler invocations. Each object is captured once. The same snapshots supply the three build comparisons and the additional comparison of Alpha before and after mapping.
 
 Path evidence requires `DW_AT_comp_dir` to resolve to both complete build roots at matching file intervals. The original ranges must be complete and overlap the roots. Both rebuilt objects must resolve the field to `/build` and match byte for byte. Only the overlap is attributed. If the evidence is incomplete, the original differences stay unexplained.
 
@@ -57,12 +83,12 @@ Path evidence requires `DW_AT_comp_dir` to resolve to both complete build roots 
 
 ## JSON v1
 
-Use [the sample](../examples/macos-arm64/report.json) as a complete example. Consumers should check `schema_version`, tolerate additional fields and use structured data instead of parsing the explanation text.
+See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../examples/linux-x86_64/report.json) and [verification](../examples/linux-x86_64/verify.json). Consumers should check `schema_version`, tolerate additional fields and use structured data instead of parsing the explanation text.
 
 | Field | Meaning |
 | --- | --- |
 | `tool_version` | Version of bytewhy that produced the report. Added in 0.2.0. |
-| `comparisons[].id` | `pair` for a local comparison, or `original`, `mapped`, `control` in demo order |
+| `comparisons[].id` | `pair` for a local comparison, `before` and `after` for verification, or `original`, `mapped`, `control` in demo order |
 | `left`, `right` | Size in bytes, lowercase SHA-256, format and nullable warning. Path is opt-in. |
 | `identical`, `different_bytes` | Whole-file verdict and exact positional count |
 | `range_count`, `range_limit`, `omitted_ranges` | Total boundary-split runs, retention limit and excluded runs |
@@ -70,11 +96,14 @@ Use [the sample](../examples/macos-arm64/report.json) as a complete example. Con
 | `sections[]` | Section name, nullable left and right bounds, status, relative mismatch count and nullable relative `first_change`. Status is `unchanged`, `moved`, `changed`, `moved_and_changed`, `added` or `removed`. |
 | `single_edit` | Null or an insertion or deletion with offset and length, transforming left to right |
 | `finding` | Status of `observation`, `hypothesis`, `confirmed` or `unexplained`, and a human-readable explanation. A DWARF hypothesis can include `subject`, `alternative` and `verification`. |
-| `dwarf` | Optional per comparison. Unit count, paired attributes, reference groups, nullable `text_identical`, count of intact moves and warnings. |
-| `dwarf.attributes[]` | One-based unit, field name, whether its string changed and a location per side. Each location includes the encoded `field`, resolved `string` excluding NUL, target `section` and section-relative string `offset`. |
-| `dwarf.references[]` | Per section, `compared` pairs, `changed_targets`, `shifted` references, `shifted_bytes` within those fields, `linked` shifts and bounded `samples`. |
+| `dwarf` | Optional per comparison. Unit count, paired attributes, reference groups, nullable `text_identical`, count of intact moves and warnings. `text_identical` covers `__TEXT,__text` on Mach-O and executable section bytes on ELF. |
+| `dwarf.attributes[]` | One-based unit, field name, whether its string changed and a location per side. Each location includes the encoded `field`, resolved `string` excluding NUL, target `section` and section-relative string `offset` and optional `relocation` interval for an explicit ELF addend. |
+| `dwarf.references[]` | Per section, `compared` pairs, `changed_targets`, `shifted` references, `shifted_bytes` within the encoded offsets (including ELF addends), `linked` shifts and bounded `samples`. |
 | `dwarf.table_delta`, `dwarf.table_unit` | Signed right minus left table length and the unit whose directory accounts for the table change. Both are null without a match. Zero means the replacement preserves length. |
 | `dwarf.linked_references` | Sum of `linked` across all groups. Counts fields, including multiple references to one string. |
+| `verification.outcome` | `identical` when both pairs match internally, `resolved` when only the after pair matches, `regressed` when only the before pair matches, or `still_different` when both differ. |
+| `verification.cleared`, `persisted`, `changed`, `introduced` | Each has exact `bytes` and `range_count`, the first `verification.range_limit` contiguous `ranges` (64) and `omitted_ranges`. |
+| `verification.left_code`, `right_code` | `status`, `sections_checked` and `changes` for each side of the rebuild. Each change uses the section diff format with `left` for before and `right` for after. |
 | `experiment` | Demo only. Compiler, target, shared flags, mapping, source hashes, change, full-string match intervals, observed root overlap and unexplained original byte count. |
 | `experiment.mapping_effect` | Additional comparison with ID `impact`. Keeps the three existing `comparisons` in their original order. |
 

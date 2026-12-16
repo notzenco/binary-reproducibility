@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>bytewhy · Binary comparison</title>
+<style>:root {
+  --ink:#172d2b; --quiet:#536965; --paper:#f6f8f5; --line:#d7e0da;
+  --green:#116753; --forest:#123c35; --rust:#ae400f; --amber:#ed6a2b;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+*{box-sizing:border-box}
+body,h1,h2,p,dl,dd{margin:0}
+button,select,summary{cursor:pointer;color:inherit;font:inherit}
+button,select{border:1px solid #bfcdc6;border-radius:8px;background:white}
+button:hover,select:hover{border-color:var(--forest)}
+:focus-visible{outline:3px solid #146fce;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1080px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:white}
+.bar,.brand,.head,.legend,.legend span,.arrows,.step,.file,.side-title{display:flex;align-items:center}
+.bar{height:70px;gap:18px;color:var(--quiet);font-size:14px}
+.brand{gap:10px;letter-spacing:-1px;font-size:23px;font-weight:750;color:var(--ink)}
+#kind{padding-left:18px;border-left:1px solid var(--line)}
+.version{margin-left:auto;font:12px var(--mono)}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;margin:38px 0 30px}
+.eyebrow,#confidence,label,dt{font-size:11px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase;color:var(--quiet)}
+h1{font-size:clamp(36px,4vw,54px);letter-spacing:-.05em;line-height:1.1;margin:8px 0 12px}
+#verdict:before{content:"≠";color:var(--rust);margin-right:.23em;font-weight:500}
+#verdict.same:before{content:"=";color:var(--green)}
+#lead{color:var(--quiet);font-size:16px;overflow-wrap:anywhere}
+#lead code{color:var(--ink)}
+.finding{border-left:3px solid #92a29a;padding:0 0 0 20px;max-width:500px}
+.finding:has(.confirmed){border-color:var(--green)}
+#confidence.confirmed{color:var(--green)}
+.finding p{margin-top:5px;line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);padding:5px;border:1px solid var(--line);background:#e8eee9;border-radius:14px;gap:4px;margin-bottom:20px}
+.step{text-align:left;justify-content:space-between;gap:6px;padding:13px 16px;background:none;border-color:transparent;border-radius:10px}
+.step[aria-pressed=true]{background:var(--forest);color:white}
+.step span{display:block;font-size:13px;margin-top:1px}
+.step b{letter-spacing:-.015em}
+.step .symbol{font-size:24px;font-weight:400;line-height:1}
+.warning{padding:15px;background:#fff2d8;border-left:3px solid var(--rust);color:#6e310d;margin:18px 0}
+.panel{background:white;border:1px solid var(--line);box-shadow:0 2px 3px #0e322506;border-radius:14px;margin:16px 0;padding:22px 26px;overflow-wrap:anywhere}
+.head{justify-content:space-between;gap:12px}
+h2,summary{font-size:19px;letter-spacing:-.035em;font-weight:680}
+.legend{gap:16px;font-size:12px;color:var(--quiet)}
+.legend span{gap:6px}
+.legend i{display:inline-block;border-radius:2px;width:14px;height:11px}
+.match{background:#b8cec4}
+.chosen{background:var(--green)}
+.delta{background:var(--amber)}
+.legend .delta{height:14px;width:4px}
+#map{margin:23px 0}
+.lane{display:grid;grid-template-columns:20px 1fr 84px;align-items:center;gap:8px;margin:7px 0;font:600 13px var(--mono)}
+.size{text-align:right;color:var(--quiet);font-weight:400}
+.track{height:27px;position:relative;border-radius:4px;background:#fafbf9}
+.track>*{position:absolute;top:0;height:100%}
+.track .base{background:repeating-linear-gradient(125deg,#f1f4f2 0 3px,#dfe7e1 3px 5px);border-radius:3px}
+.track .match,.track .chosen{box-shadow:inset 1px 0 white;cursor:pointer}
+.track .match:hover{background:#80aa9d}
+.track .delta{height:100%;min-width:2px;box-shadow:0 0 0 1px white;cursor:pointer}
+.track .active{top:-3px;height:calc(100% + 6px);min-width:4px;z-index:1;border-radius:1px}
+.filters{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:14px;align-items:end}
+label{display:block;min-width:0}
+select{display:block;width:100%;height:42px;margin-top:6px;letter-spacing:0;text-transform:none;color:var(--ink);font:13px var(--mono);padding:0 10px;text-overflow:ellipsis}
+.arrows{gap:6px}
+.arrows button{height:42px;width:42px;font-size:19px}
+:disabled{opacity:.6;cursor:default}
+#status{margin:17px 0 10px;color:var(--quiet);font-size:14px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.side{background:#f3f6f3;border:1px solid #e6ebe7;border-radius:9px;padding:13px 16px;min-width:0}
+.side-title{gap:9px;color:var(--quiet);font:13px var(--mono)}
+.tag{display:inline-grid;place-items:center;min-width:23px;height:23px;font:600 13px var(--mono);border:1px solid #c7d4cc;border-radius:5px;color:var(--forest);background:white}
+.address{font:600 20px/1.35 var(--mono);margin:9px 0 4px;letter-spacing:-.04em}
+.meta,.hint,footer{color:var(--quiet);font-size:13px}
+.hint{margin-top:14px}
+code,dd{font:13px/1.6 var(--mono)}
+.hex{color:var(--rust);display:block;margin-top:7px;font-size:15px}
+.file{gap:14px;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.file div{min-width:160px;color:var(--quiet);font-size:13px}
+.file b{display:block;color:var(--ink);font-size:14px}
+.file code{min-width:0;word-break:break-all}
+summary{font-size:17px}
+dl{display:grid;grid-template-columns:160px minmax(0,1fr);gap:14px;margin-top:20px}
+dd{white-space:pre-wrap}
+footer{padding:8px 0 32px}
+@media(max-width:800px){
+  .hero{grid-template-columns:1fr;gap:20px;margin:25px 0}
+  .finding{max-width:none;padding-left:14px}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .step{padding:11px 10px;font-size:14px}
+  .step .symbol{display:none}
+  .panel{padding:18px}
+  .file{flex-wrap:wrap;gap:9px}
+  .file code{flex-basis:100%}
+  .file div{min-width:0}
+  .filters{grid-template-columns:minmax(0,1fr) auto}
+  .filters label:first-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .bar{height:58px}
+  #kind{display:none}
+  .brand{font-size:21px}
+  .hero{gap:15px;margin:21px 0}
+  h1{font-size:36px}
+  #lead,.finding p{font-size:14px}
+  .steps{padding:3px;gap:0}
+  .step{padding:10px 3px;justify-content:center;text-align:center;font-size:13px}
+  .step span{font-size:12px}
+  .panel{padding:15px;margin:12px 0}
+  .head{flex-wrap:wrap;gap:6px}
+  .legend{gap:10px;flex-wrap:wrap;font-size:11px}
+  .legend span{gap:4px}
+  #map{margin:16px 0}
+  .lane{grid-template-columns:12px 1fr 64px;font-size:11px;gap:6px}
+  .track{height:20px}
+  .filters,.sides{gap:9px}
+  .sides,dl{grid-template-columns:1fr}
+  .side{padding:10px 12px}
+  .address{font-size:18px}
+  select{font-size:12px;padding:0 6px}
+  .arrows{gap:4px}
+  .arrows button{width:38px}
+  dt{margin-top:6px}
+}
+@media print {
+  .wrap{width:100%}
+  .panel{break-inside:avoid}
+  .arrows{display:none}
+  body{print-color-adjust:exact}
+}
+#codeStatus{font:600 13px var(--mono)}
+.ok{color:var(--green)}
+.change{color:var(--rust)}
+#facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+#facts div{display:flex;gap:10px;align-items:baseline;background:#f3f6f3;padding:12px 14px;border-radius:8px}
+#facts strong{letter-spacing:-.025em;font-size:19px;line-height:1.2}
+#facts span,.refrow,#advice{font-size:13px;color:var(--quiet)}
+#advice p{margin:5px 0}
+#advice b{color:var(--ink);margin-right:5px}
+#trace{display:grid;align-items:center;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;margin-top:15px}
+#links{min-width:0}
+.tracerow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:5px 0}
+.arrow{color:var(--green);font-weight:600}
+#referenceDetails{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#referenceDetails summary{font-size:15px;letter-spacing:0}
+.refrow{display:grid;grid-template-columns:1fr 1.5fr 1.6fr;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
+.refrow code{color:var(--ink)}
+@media(min-width:1041px){
+  #trace:has(.relocation){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
+@media(max-width:1040px){
+  #trace{grid-template-columns:1fr;gap:6px}
+  #facts div{flex-direction:column;gap:4px}
+  .refrow{grid-template-columns:1fr;gap:2px}
+}
+@media(max-width:620px){
+  #facts{gap:6px}
+  #facts div{padding:9px 7px}
+  #facts strong{font-size:16px}
+  #facts span{font-size:12px}
+  .tracerow{display:grid;grid-template-columns:24px 1fr;gap:2px 9px;margin:9px 0}
+  .tracerow .tag{grid-row:1/3}
+  .tracerow code{grid-column:2}
+  .tracerow .arrow{display:none}
+  .tracerow code{font-size:12px}
+  .tracerow code:last-child:before{content:"→ ";color:var(--green)}
+}
+#verification{margin-top:30px}
+#verification h1{margin-bottom:8px}
+#verifySummary,#history span,#codeChecks span,#locate span{color:var(--quiet)}
+#history,#codeChecks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+#history>div{background:#f3f6f3;padding:12px 15px;border-radius:8px}
+#history strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+#history span,#codeChecks span{display:block;font-size:13px}
+#codeChecks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#codeChecks p{font:13px/1.6 var(--mono)}
+#codeChecks summary,#positions summary{font-size:15px}
+#positions{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#positions label{margin-top:12px;max-width:440px}
+#locate{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font-size:14px}
+#locate button{padding:8px 12px}
+#verification:not([hidden]) + .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+#verification:not([hidden]) ~ .hero{margin:24px 0}
+#verification:not([hidden]) ~ .hero h1{font-size:32px}
+@media(max-width:700px){
+  #history{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #history>div{padding:9px}
+  #history strong{font-size:21px}
+  #codeChecks{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg width="32" height="32" aria-hidden="true" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="8" fill="#123c35"/>
+      <path fill="#ebfff6" d="M6 8h12v4H6zM6 14h6v4H6zM15 14h11v4H15zM6 20h12v4H6z"/>
+      <path fill="#ffad6e" d="M21 8h5v4h-5zM21 20h5v4h-5z"/></svg>bytewhy</div>
+    <span id="kind"></span>
+    <span class="version" id="version"></span>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable local JavaScript to inspect this self-contained report.</noscript>
+  <section id="verification" hidden aria-labelledby="outcome">
+    <p class="eyebrow">Rebuild verification</p>
+    <h1 id="outcome"></h1>
+    <p id="verifySummary"></p>
+    <div class="panel">
+      <div class="head"><h2>Mismatch history</h2><span class="eyebrow">File positions</span></div>
+      <div id="history"></div>
+      <div id="codeChecks"></div>
+      <details id="positions">
+        <summary>Inspect mismatch positions</summary>
+        <p class="hint">Positions use the same file offset across all four files. Deleting bytes or moving sections can change the counts. Select a range to locate its first position in a pair.</p>
+        <label>History range<select id="historyRange"></select></label>
+        <div id="locate"></div>
+        <p class="hint" id="historyNote" aria-live="polite"></p>
+      </details>
+    </div>
+  </section>
+  <section class="hero" aria-live="polite" aria-atomic="true">
+    <div>
+      <p class="eyebrow" id="stage"></p>
+      <h1 id="verdict"></h1>
+      <p id="lead"></p>
+    </div>
+    <div class="finding"><strong id="confidence"></strong><p id="explanation"></p></div>
+  </section>
+  <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
+  <p class="warning" id="warnings" hidden></p>
+  <section class="panel" id="evidence" aria-labelledby="evidenceTitle" hidden>
+    <div class="head">
+      <h2 id="evidenceTitle">Debug evidence</h2>
+      <span id="codeStatus"></span>
+    </div>
+    <div id="facts"></div>
+    <div id="advice"></div>
+    <div id="trace">
+      <label>Inspect a field<select id="field"></select></label>
+      <div id="links" aria-live="polite"></div>
+    </div>
+    <details id="referenceDetails">
+      <summary>String references</summary>
+      <div id="refs"></div>
+      <p class="hint">A shifted field points to identical text at a new offset. A link also requires the exact shift predicted by the directory replacement. Samples show up to four shifts per section.</p>
+    </details>
+  </section>
+  <section class="panel" aria-labelledby="mapTitle">
+    <div class="head">
+      <h2 id="mapTitle">Byte map</h2>
+      <div class="legend"><span><i class="match"></i>Section</span><span><i class="chosen"></i>Selected</span><span><i class="delta"></i>Different</span></div>
+    </div>
+    <div id="map" aria-hidden="true"></div>
+    <div class="filters">
+      <label>Section<select id="section"></select></label>
+      <label>File range<select id="range"></select></label>
+      <div class="arrows">
+        <button id="prev" aria-label="Previous range">←</button>
+        <button id="next" aria-label="Next range">→</button>
+      </div>
+    </div>
+    <div id="inspection" aria-live="polite" aria-atomic="true">
+      <p id="status"></p>
+      <div class="sides" id="sides"></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+  <section class="panel" aria-labelledby="filesTitle">
+    <div class="head"><h2 id="filesTitle">File fingerprints</h2><span class="eyebrow">SHA-256</span></div>
+    <div id="files"></div>
+  </section>
+  <details class="panel" id="experiment">
+    <summary>Build inputs &amp; evidence</summary>
+    <dl id="inputs"></dl>
+  </details>
+  <footer>Byte offsets start at zero. The end of each interval is excluded. Equality applies only to the two files shown.</footer>
+</main>
+<script type="application/json" id="report">{"tool_version":"0.3.0","schema_version":1,"comparisons":[{"id":"original","identical":false,"left":{"size":7408,"sha256":"b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f","format":"ELF 64","warning":null},"right":{"size":7408,"sha256":"812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d","format":"ELF 64","warning":null},"different_bytes":5,"range_count":1,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[{"left":{"start":2233,"end":2238,"region":".debug_str"},"right":{"start":2233,"end":2238,"region":".debug_str"}}],"sections":[{"name":".debug_str","left":{"start":2064,"end":2938},"right":{"start":2064,"end":2938},"status":"changed","different_bytes":5,"first_change":169},{"name":".comment","left":{"start":2938,"end":2984},"right":{"start":2938,"end":2984},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":3032,"end":3546},"right":{"start":3032,"end":3546},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2984,"end":3032},"right":{"start":2984,"end":3032},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5856,"end":5904},"right":{"start":5856,"end":5904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3792,"end":5856},"right":{"start":3792,"end":5856},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5928,"end":5952},"right":{"start":5928,"end":5952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5904,"end":5928},"right":{"start":5904,"end":5928},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5952,"end":6189},"right":{"start":5952,"end":6189},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3552,"end":3792},"right":{"start":3552,"end":3792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"confirmed","explanation":"The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}}},{"unit":1,"name":"DW_AT_comp_dir","changed":true,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":1,"samples":[]}],"table_delta":0,"table_unit":1,"linked_references":0,"warnings":[]}},{"id":"mapped","identical":true,"left":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"different_bytes":0,"range_count":0,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[],"sections":[{"name":".comment","left":{"start":2870,"end":2916},"right":{"start":2870,"end":2916},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":2968,"end":3482},"right":{"start":2968,"end":3482},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_str","left":{"start":2064,"end":2870},"right":{"start":2064,"end":2870},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2920,"end":2968},"right":{"start":2920,"end":2968},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5792,"end":5840},"right":{"start":5792,"end":5840},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3728,"end":5792},"right":{"start":3728,"end":5792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5864,"end":5888},"right":{"start":5864,"end":5888},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5840,"end":5864},"right":{"start":5840,"end":5864},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5888,"end":6125},"right":{"start":5888,"end":6125},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3488,"end":3728},"right":{"start":3488,"end":3728},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"observation","explanation":"Every byte matches in this pair. Other environments were not tested."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":false,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":0,"samples":[]}],"table_delta":null,"table_unit":null,"linked_references":0,"warnings":[]}},{"id":"control","identical":false,"left":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"d2825cd94deae50510fa1b187dcef7299a785a987ac8668e8a51d316e9f78270","format":"ELF 64","warning":null},"different_bytes":3,"range_count":3,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[{"left":{"start":117,"end":118,"region":".text._RNvCsgTtaGAnfQm2_5meter9line_cost"},"right":{"start":117,"end":118,"region":".text._RNvCsgTtaGAnfQm2_5meter9line_cost"}},{"left":{"start":144,"end":145,"region":".text._RNvCsgTtaGAnfQm2_5meter9line_cost"},"right":{"start":144,"end":145,"region":".text._RNvCsgTtaGAnfQm2_5meter9line_cost"}},{"left":{"start":172,"end":173,"region":".text._RNvCsgTtaGAnfQm2_5meter9line_cost"},"right":{"start":172,"end":173,"region":".text._RNvCsgTtaGAnfQm2_5meter9line_cost"}}],"sections":[{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"changed","different_bytes":3,"first_change":53},{"name":".comment","left":{"start":2870,"end":2916},"right":{"start":2870,"end":2916},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":2968,"end":3482},"right":{"start":2968,"end":3482},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_str","left":{"start":2064,"end":2870},"right":{"start":2064,"end":2870},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2920,"end":2968},"right":{"start":2920,"end":2968},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5792,"end":5840},"right":{"start":5792,"end":5840},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3728,"end":5792},"right":{"start":3728,"end":5792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5864,"end":5888},"right":{"start":5864,"end":5888},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5840,"end":5864},"right":{"start":5840,"end":5864},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5888,"end":6125},"right":{"start":5888,"end":6125},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3488,"end":3728},"right":{"start":3488,"end":3728},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"confirmed","explanation":"In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object."},"dwarf":{"units":1,"text_identical":false,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":false,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":0,"samples":[]}],"table_delta":null,"table_unit":null,"linked_references":0,"warnings":[]}}],"experiment":{"mapping_effect":{"id":"impact","identical":false,"left":{"size":7408,"sha256":"b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"different_bytes":2462,"range_count":663,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":407,"ranges":[{"left":{"start":40,"end":42,"region":"ELF header"},"right":{"start":40,"end":42,"region":"ELF header"}},{"left":{"start":2165,"end":2181,"region":".debug_str"},"right":{"start":2165,"end":2181,"region":".debug_str"}},{"left":{"start":2182,"end":2193,"region":".debug_str"},"right":{"start":2182,"end":2193,"region":".debug_str"}},{"left":{"start":2194,"end":2215,"region":".debug_str"},"right":{"start":2194,"end":2215,"region":".debug_str"}},{"left":{"start":2216,"end":2261,"region":".debug_str"},"right":{"start":2216,"end":2261,"region":".debug_str"}},{"left":{"start":2262,"end":2305,"region":".debug_str"},"right":{"start":2262,"end":2305,"region":".debug_str"}},{"left":{"start":2306,"end":2350,"region":".debug_str"},"right":{"start":2306,"end":2350,"region":".debug_str"}},{"left":{"start":2351,"end":2401,"region":".debug_str"},"right":{"start":2351,"end":2401,"region":".debug_str"}},{"left":{"start":2402,"end":2447,"region":".debug_str"},"right":{"start":2402,"end":2447,"region":".debug_str"}},{"left":{"start":2448,"end":2452,"region":".debug_str"},"right":{"start":2448,"end":2452,"region":".debug_str"}},{"left":{"start":2453,"end":2517,"region":".debug_str"},"right":{"start":2453,"end":2517,"region":".debug_str"}},{"left":{"start":2518,"end":2537,"region":".debug_str"},"right":{"start":2518,"end":2537,"region":".debug_str"}},{"left":{"start":2540,"end":2558,"region":".debug_str"},"right":{"start":2540,"end":2558,"region":".debug_str"}},{"left":{"start":2559,"end":2584,"region":".debug_str"},"right":{"start":2559,"end":2584,"region":".debug_str"}},{"left":{"start":2585,"end":2603,"region":".debug_str"},"right":{"start":2585,"end":2603,"region":".debug_str"}},{"left":{"start":2604,"end":2622,"region":".debug_str"},"right":{"start":2604,"end":2622,"region":".debug_str"}},{"left":{"start":2623,"end":2633,"region":".debug_str"},"right":{"start":2623,"end":2633,"region":".debug_str"}},{"left":{"start":2634,"end":2642,"region":".debug_str"},"right":{"start":2634,"end":2642,"region":".debug_str"}},{"left":{"start":2643,"end":2664,"region":".debug_str"},"right":{"start":2643,"end":2664,"region":".debug_str"}},{"left":{"start":2665,"end":2825,"region":".debug_str"},"right":{"start":2665,"end":2825,"region":".debug_str"}},{"left":{"start":2827,"end":2870,"region":".debug_str"},"right":{"start":2827,"end":2870,"region":".debug_str"}},{"left":{"start":2870,"end":2895,"region":".debug_str"},"right":{"start":2870,"end":2895,"region":".comment"}},{"left":{"start":2896,"end":2916,"region":".debug_str"},"right":{"start":2896,"end":2916,"region":".comment"}},{"left":{"start":2916,"end":2918,"region":".debug_str"},"right":{"start":2916,"end":2918,"region":"gap / padding"}},{"left":{"start":2919,"end":2920,"region":".debug_str"},"right":{"start":2919,"end":2920,"region":"gap / padding"}},{"left":{"start":2920,"end":2926,"region":".debug_str"},"right":{"start":2920,"end":2926,"region":".eh_frame"}},{"left":{"start":2927,"end":2938,"region":".debug_str"},"right":{"start":2927,"end":2938,"region":".eh_frame"}},{"left":{"start":2938,"end":2968,"region":".comment"},"right":{"start":2938,"end":2968,"region":".eh_frame"}},{"left":{"start":2968,"end":2984,"region":".comment"},"right":{"start":2968,"end":2984,"region":".debug_line"}},{"left":{"start":2984,"end":2989,"region":".eh_frame"},"right":{"start":2984,"end":2989,"region":".debug_line"}},{"left":{"start":2993,"end":3032,"region":".eh_frame"},"right":{"start":2993,"end":3032,"region":".debug_line"}},{"left":{"start":3032,"end":3062,"region":".debug_line"},"right":{"start":3032,"end":3062,"region":".debug_line"}},{"left":{"start":3063,"end":3071,"region":".debug_line"},"right":{"start":3063,"end":3071,"region":".debug_line"}},{"left":{"start":3072,"end":3107,"region":".debug_line"},"right":{"start":3072,"end":3107,"region":".debug_line"}},{"left":{"start":3108,"end":3145,"region":".debug_line"},"right":{"start":3108,"end":3145,"region":".debug_line"}},{"left":{"start":3146,"end":3157,"region":".debug_line"},"right":{"start":3146,"end":3157,"region":".debug_line"}},{"left":{"start":3158,"end":3164,"region":".debug_line"},"right":{"start":3158,"end":3164,"region":".debug_line"}},{"left":{"start":3165,"end":3173,"region":".debug_line"},"right":{"start":3165,"end":3173,"region":".debug_line"}},{"left":{"start":3174,"end":3209,"region":".debug_line"},"right":{"start":3174,"end":3209,"region":".debug_line"}},{"left":{"start":3210,"end":3247,"region":".debug_line"},"right":{"start":3210,"end":3247,"region":".debug_line"}},{"left":{"start":3248,"end":3259,"region":".debug_line"},"right":{"start":3248,"end":3259,"region":".debug_line"}},{"left":{"start":3260,"end":3266,"region":".debug_line"},"right":{"start":3260,"end":3266,"region":".debug_line"}},{"left":{"start":3267,"end":3275,"region":".debug_line"},"right":{"start":3267,"end":3275,"region":".debug_line"}},{"left":{"start":3276,"end":3329,"region":".debug_line"},"right":{"start":3276,"end":3329,"region":".debug_line"}},{"left":{"start":3330,"end":3362,"region":".debug_line"},"right":{"start":3330,"end":3362,"region":".debug_line"}},{"left":{"start":3363,"end":3398,"region":".debug_line"},"right":{"start":3363,"end":3398,"region":".debug_line"}},{"left":{"start":3399,"end":3447,"region":".debug_line"},"right":{"start":3399,"end":3447,"region":".debug_line"}},{"left":{"start":3448,"end":3449,"region":".debug_line"},"right":{"start":3448,"end":3449,"region":".debug_line"}},{"left":{"start":3450,"end":3464,"region":".debug_line"},"right":{"start":3450,"end":3464,"region":".debug_line"}},{"left":{"start":3465,"end":3482,"region":".debug_line"},"right":{"start":3465,"end":3482,"region":".debug_line"}},{"left":{"start":3482,"end":3488,"region":".debug_line"},"right":{"start":3482,"end":3488,"region":"gap / padding"}},{"left":{"start":3488,"end":3543,"region":".debug_line"},"right":{"start":3488,"end":3543,"region":".symtab"}},{"left":{"start":3544,"end":3546,"region":".debug_line"},"right":{"start":3544,"end":3546,"region":".symtab"}},{"left":{"start":3564,"end":3565,"region":".symtab"},"right":{"start":3564,"end":3565,"region":".symtab"}},{"left":{"start":3566,"end":3567,"region":".symtab"},"right":{"start":3566,"end":3567,"region":".symtab"}},{"left":{"start":3576,"end":3577,"region":".symtab"},"right":{"start":3576,"end":3577,"region":".symtab"}},{"left":{"start":3580,"end":3581,"region":".symtab"},"right":{"start":3580,"end":3581,"region":".symtab"}},{"left":{"start":3582,"end":3584,"region":".symtab"},"right":{"start":3582,"end":3584,"region":".symtab"}},{"left":{"start":3588,"end":3589,"region":".symtab"},"right":{"start":3588,"end":3589,"region":".symtab"}},{"left":{"start":3590,"end":3591,"region":".symtab"},"right":{"start":3590,"end":3591,"region":".symtab"}},{"left":{"start":3604,"end":3605,"region":".symtab"},"right":{"start":3604,"end":3605,"region":".symtab"}},{"left":{"start":3606,"end":3607,"region":".symtab"},"right":{"start":3606,"end":3607,"region":".symtab"}},{"left":{"start":3612,"end":3613,"region":".symtab"},"right":{"start":3612,"end":3613,"region":".symtab"}},{"left":{"start":3614,"end":3615,"region":".symtab"},"right":{"start":3614,"end":3615,"region":".symtab"}},{"left":{"start":3628,"end":3629,"region":".symtab"},"right":{"start":3628,"end":3629,"region":".symtab"}},{"left":{"start":3630,"end":3631,"region":".symtab"},"right":{"start":3630,"end":3631,"region":".symtab"}},{"left":{"start":3636,"end":3637,"region":".symtab"},"right":{"start":3636,"end":3637,"region":".symtab"}},{"left":{"start":3638,"end":3639,"region":".symtab"},"right":{"start":3638,"end":3639,"region":".symtab"}},{"left":{"start":3652,"end":3653,"region":".symtab"},"right":{"start":3652,"end":3653,"region":".symtab"}},{"left":{"start":3654,"end":3655,"region":".symtab"},"right":{"start":3654,"end":3655,"region":".symtab"}},{"left":{"start":3660,"end":3661,"region":".symtab"},"right":{"start":3660,"end":3661,"region":".symtab"}},{"left":{"start":3662,"end":3663,"region":".symtab"},"right":{"start":3662,"end":3663,"region":".symtab"}},{"left":{"start":3676,"end":3677,"region":".symtab"},"right":{"start":3676,"end":3677,"region":".symtab"}},{"left":{"start":3678,"end":3679,"region":".symtab"},"right":{"start":3678,"end":3679,"region":".symtab"}},{"left":{"start":3684,"end":3685,"region":".symtab"},"right":{"start":3684,"end":3685,"region":".symtab"}},{"left":{"start":3686,"end":3687,"region":".symtab"},"right":{"start":3686,"end":3687,"region":".symtab"}},{"left":{"start":3700,"end":3701,"region":".symtab"},"right":{"start":3700,"end":3701,"region":".symtab"}},{"left":{"start":3702,"end":3703,"region":".symtab"},"right":{"start":3702,"end":3703,"region":".symtab"}},{"left":{"start":3704,"end":3705,"region":".symtab"},"right":{"start":3704,"end":3705,"region":".symtab"}},{"left":{"start":3708,"end":3709,"region":".symtab"},"right":{"start":3708,"end":3709,"region":".symtab"}},{"left":{"start":3710,"end":3711,"region":".symtab"},"right":{"start":3710,"end":3711,"region":".symtab"}},{"left":{"start":3720,"end":3721,"region":".symtab"},"right":{"start":3720,"end":3721,"region":".symtab"}},{"left":{"start":3724,"end":3725,"region":".symtab"},"right":{"start":3724,"end":3725,"region":".symtab"}},{"left":{"start":3726,"end":3727,"region":".symtab"},"right":{"start":3726,"end":3727,"region":".symtab"}},{"left":{"start":3728,"end":3729,"region":".symtab"},"right":{"start":3728,"end":3729,"region":".rela.debug_info"}},{"left":{"start":3736,"end":3737,"region":".symtab"},"right":{"start":3736,"end":3737,"region":".rela.debug_info"}},{"left":{"start":3740,"end":3741,"region":".symtab"},"right":{"start":3740,"end":3741,"region":".rela.debug_info"}},{"left":{"start":3748,"end":3749,"region":".symtab"},"right":{"start":3748,"end":3749,"region":".rela.debug_info"}},{"left":{"start":3750,"end":3751,"region":".symtab"},"right":{"start":3750,"end":3751,"region":".rela.debug_info"}},{"left":{"start":3752,"end":3753,"region":".symtab"},"right":{"start":3752,"end":3753,"region":".rela.debug_info"}},{"left":{"start":3760,"end":3761,"region":".symtab"},"right":{"start":3760,"end":3761,"region":".rela.debug_info"}},{"left":{"start":3764,"end":3765,"region":".symtab"},"right":{"start":3764,"end":3765,"region":".rela.debug_info"}},{"left":{"start":3768,"end":3769,"region":".symtab"},"right":{"start":3768,"end":3769,"region":".rela.debug_info"}},{"left":{"start":3772,"end":3773,"region":".symtab"},"right":{"start":3772,"end":3773,"region":".rela.debug_info"}},{"left":{"start":3774,"end":3775,"region":".symtab"},"right":{"start":3774,"end":3775,"region":".rela.debug_info"}},{"left":{"start":3776,"end":3777,"region":".symtab"},"right":{"start":3776,"end":3777,"region":".rela.debug_info"}},{"left":{"start":3784,"end":3785,"region":".symtab"},"right":{"start":3784,"end":3785,"region":".rela.debug_info"}},{"left":{"start":3788,"end":3789,"region":".symtab"},"right":{"start":3788,"end":3789,"region":".rela.debug_info"}},{"left":{"start":3792,"end":3793,"region":".rela.debug_info"},"right":{"start":3792,"end":3793,"region":".rela.debug_info"}},{"left":{"start":3800,"end":3801,"region":".rela.debug_info"},"right":{"start":3800,"end":3801,"region":".rela.debug_info"}},{"left":{"start":3804,"end":3805,"region":".rela.debug_info"},"right":{"start":3804,"end":3805,"region":".rela.debug_info"}},{"left":{"start":3808,"end":3809,"region":".rela.debug_info"},"right":{"start":3808,"end":3809,"region":".rela.debug_info"}},{"left":{"start":3812,"end":3813,"region":".rela.debug_info"},"right":{"start":3812,"end":3813,"region":".rela.debug_info"}},{"left":{"start":3816,"end":3817,"region":".rela.debug_info"},"right":{"start":3816,"end":3817,"region":".rela.debug_info"}},{"left":{"start":3824,"end":3825,"region":".rela.debug_info"},"right":{"start":3824,"end":3825,"region":".rela.debug_info"}},{"left":{"start":3828,"end":3829,"region":".rela.debug_info"},"right":{"start":3828,"end":3829,"region":".rela.debug_info"}},{"left":{"start":3832,"end":3833,"region":".rela.debug_info"},"right":{"start":3832,"end":3833,"region":".rela.debug_info"}},{"left":{"start":3836,"end":3837,"region":".rela.debug_info"},"right":{"start":3836,"end":3837,"region":".rela.debug_info"}},{"left":{"start":3840,"end":3841,"region":".rela.debug_info"},"right":{"start":3840,"end":3841,"region":".rela.debug_info"}},{"left":{"start":3848,"end":3849,"region":".rela.debug_info"},"right":{"start":3848,"end":3849,"region":".rela.debug_info"}},{"left":{"start":3852,"end":3853,"region":".rela.debug_info"},"right":{"start":3852,"end":3853,"region":".rela.debug_info"}},{"left":{"start":3856,"end":3857,"region":".rela.debug_info"},"right":{"start":3856,"end":3857,"region":".rela.debug_info"}},{"left":{"start":3860,"end":3861,"region":".rela.debug_info"},"right":{"start":3860,"end":3861,"region":".rela.debug_info"}},{"left":{"start":3864,"end":3865,"region":".rela.debug_info"},"right":{"start":3864,"end":3865,"region":".rela.debug_info"}},{"left":{"start":3872,"end":3873,"region":".rela.debug_info"},"right":{"start":3872,"end":3873,"region":".rela.debug_info"}},{"left":{"start":3876,"end":3877,"region":".rela.debug_info"},"right":{"start":3876,"end":3877,"region":".rela.debug_info"}},{"left":{"start":3880,"end":3881,"region":".rela.debug_info"},"right":{"start":3880,"end":3881,"region":".rela.debug_info"}},{"left":{"start":3884,"end":3885,"region":".rela.debug_info"},"right":{"start":3884,"end":3885,"region":".rela.debug_info"}},{"left":{"start":3888,"end":3889,"region":".rela.debug_info"},"right":{"start":3888,"end":3889,"region":".rela.debug_info"}},{"left":{"start":3896,"end":3897,"region":".rela.debug_info"},"right":{"start":3896,"end":3897,"region":".rela.debug_info"}},{"left":{"start":3900,"end":3901,"region":".rela.debug_info"},"right":{"start":3900,"end":3901,"region":".rela.debug_info"}},{"left":{"start":3904,"end":3905,"region":".rela.debug_info"},"right":{"start":3904,"end":3905,"region":".rela.debug_info"}},{"left":{"start":3908,"end":3909,"region":".rela.debug_info"},"right":{"start":3908,"end":3909,"region":".rela.debug_info"}},{"left":{"start":3912,"end":3913,"region":".rela.debug_info"},"right":{"start":3912,"end":3913,"region":".rela.debug_info"}},{"left":{"start":3920,"end":3921,"region":".rela.debug_info"},"right":{"start":3920,"end":3921,"region":".rela.debug_info"}},{"left":{"start":3924,"end":3925,"region":".rela.debug_info"},"right":{"start":3924,"end":3925,"region":".rela.debug_info"}},{"left":{"start":3928,"end":3929,"region":".rela.debug_info"},"right":{"start":3928,"end":3929,"region":".rela.debug_info"}},{"left":{"start":3932,"end":3933,"region":".rela.debug_info"},"right":{"start":3932,"end":3933,"region":".rela.debug_info"}},{"left":{"start":3936,"end":3937,"region":".rela.debug_info"},"right":{"start":3936,"end":3937,"region":".rela.debug_info"}},{"left":{"start":3944,"end":3945,"region":".rela.debug_info"},"right":{"start":3944,"end":3945,"region":".rela.debug_info"}},{"left":{"start":3948,"end":3949,"region":".rela.debug_info"},"right":{"start":3948,"end":3949,"region":".rela.debug_info"}},{"left":{"start":3952,"end":3953,"region":".rela.debug_info"},"right":{"start":3952,"end":3953,"region":".rela.debug_info"}},{"left":{"start":3956,"end":3957,"region":".rela.debug_info"},"right":{"start":3956,"end":3957,"region":".rela.debug_info"}},{"left":{"start":3960,"end":3961,"region":".rela.debug_info"},"right":{"start":3960,"end":3961,"region":".rela.debug_info"}},{"left":{"start":3968,"end":3969,"region":".rela.debug_info"},"right":{"start":3968,"end":3969,"region":".rela.debug_info"}},{"left":{"start":3972,"end":3973,"region":".rela.debug_info"},"right":{"start":3972,"end":3973,"region":".rela.debug_info"}},{"left":{"start":3976,"end":3977,"region":".rela.debug_info"},"right":{"start":3976,"end":3977,"region":".rela.debug_info"}},{"left":{"start":3980,"end":3981,"region":".rela.debug_info"},"right":{"start":3980,"end":3981,"region":".rela.debug_info"}},{"left":{"start":3984,"end":3985,"region":".rela.debug_info"},"right":{"start":3984,"end":3985,"region":".rela.debug_info"}},{"left":{"start":3992,"end":3993,"region":".rela.debug_info"},"right":{"start":3992,"end":3993,"region":".rela.debug_info"}},{"left":{"start":3996,"end":3997,"region":".rela.debug_info"},"right":{"start":3996,"end":3997,"region":".rela.debug_info"}},{"left":{"start":4000,"end":4001,"region":".rela.debug_info"},"right":{"start":4000,"end":4001,"region":".rela.debug_info"}},{"left":{"start":4004,"end":4005,"region":".rela.debug_info"},"right":{"start":4004,"end":4005,"region":".rela.debug_info"}},{"left":{"start":4008,"end":4009,"region":".rela.debug_info"},"right":{"start":4008,"end":4009,"region":".rela.debug_info"}},{"left":{"start":4016,"end":4017,"region":".rela.debug_info"},"right":{"start":4016,"end":4017,"region":".rela.debug_info"}},{"left":{"start":4020,"end":4021,"region":".rela.debug_info"},"right":{"start":4020,"end":4021,"region":".rela.debug_info"}},{"left":{"start":4024,"end":4025,"region":".rela.debug_info"},"right":{"start":4024,"end":4025,"region":".rela.debug_info"}},{"left":{"start":4028,"end":4029,"region":".rela.debug_info"},"right":{"start":4028,"end":4029,"region":".rela.debug_info"}},{"left":{"start":4032,"end":4033,"region":".rela.debug_info"},"right":{"start":4032,"end":4033,"region":".rela.debug_info"}},{"left":{"start":4040,"end":4041,"region":".rela.debug_info"},"right":{"start":4040,"end":4041,"region":".rela.debug_info"}},{"left":{"start":4044,"end":4045,"region":".rela.debug_info"},"right":{"start":4044,"end":4045,"region":".rela.debug_info"}},{"left":{"start":4048,"end":4049,"region":".rela.debug_info"},"right":{"start":4048,"end":4049,"region":".rela.debug_info"}},{"left":{"start":4052,"end":4053,"region":".rela.debug_info"},"right":{"start":4052,"end":4053,"region":".rela.debug_info"}},{"left":{"start":4056,"end":4058,"region":".rela.debug_info"},"right":{"start":4056,"end":4058,"region":".rela.debug_info"}},{"left":{"start":4064,"end":4065,"region":".rela.debug_info"},"right":{"start":4064,"end":4065,"region":".rela.debug_info"}},{"left":{"start":4068,"end":4069,"region":".rela.debug_info"},"right":{"start":4068,"end":4069,"region":".rela.debug_info"}},{"left":{"start":4072,"end":4074,"region":".rela.debug_info"},"right":{"start":4072,"end":4074,"region":".rela.debug_info"}},{"left":{"start":4076,"end":4077,"region":".rela.debug_info"},"right":{"start":4076,"end":4077,"region":".rela.debug_info"}},{"left":{"start":4080,"end":4082,"region":".rela.debug_info"},"right":{"start":4080,"end":4082,"region":".rela.debug_info"}},{"left":{"start":4088,"end":4089,"region":".rela.debug_info"},"right":{"start":4088,"end":4089,"region":".rela.debug_info"}},{"left":{"start":4092,"end":4093,"region":".rela.debug_info"},"right":{"start":4092,"end":4093,"region":".rela.debug_info"}},{"left":{"start":4096,"end":4097,"region":".rela.debug_info"},"right":{"start":4096,"end":4097,"region":".rela.debug_info"}},{"left":{"start":4100,"end":4101,"region":".rela.debug_info"},"right":{"start":4100,"end":4101,"region":".rela.debug_info"}},{"left":{"start":4104,"end":4106,"region":".rela.debug_info"},"right":{"start":4104,"end":4106,"region":".rela.debug_info"}},{"left":{"start":4112,"end":4113,"region":".rela.debug_info"},"right":{"start":4112,"end":4113,"region":".rela.debug_info"}},{"left":{"start":4116,"end":4117,"region":".rela.debug_info"},"right":{"start":4116,"end":4117,"region":".rela.debug_info"}},{"left":{"start":4120,"end":4122,"region":".rela.debug_info"},"right":{"start":4120,"end":4122,"region":".rela.debug_info"}},{"left":{"start":4124,"end":4125,"region":".rela.debug_info"},"right":{"start":4124,"end":4125,"region":".rela.debug_info"}},{"left":{"start":4128,"end":4129,"region":".rela.debug_info"},"right":{"start":4128,"end":4129,"region":".rela.debug_info"}},{"left":{"start":4136,"end":4137,"region":".rela.debug_info"},"right":{"start":4136,"end":4137,"region":".rela.debug_info"}},{"left":{"start":4140,"end":4141,"region":".rela.debug_info"},"right":{"start":4140,"end":4141,"region":".rela.debug_info"}},{"left":{"start":4144,"end":4146,"region":".rela.debug_info"},"right":{"start":4144,"end":4146,"region":".rela.debug_info"}},{"left":{"start":4148,"end":4149,"region":".rela.debug_info"},"right":{"start":4148,"end":4149,"region":".rela.debug_info"}},{"left":{"start":4152,"end":4154,"region":".rela.debug_info"},"right":{"start":4152,"end":4154,"region":".rela.debug_info"}},{"left":{"start":4160,"end":4161,"region":".rela.debug_info"},"right":{"start":4160,"end":4161,"region":".rela.debug_info"}},{"left":{"start":4164,"end":4165,"region":".rela.debug_info"},"right":{"start":4164,"end":4165,"region":".rela.debug_info"}},{"left":{"start":4168,"end":4170,"region":".rela.debug_info"},"right":{"start":4168,"end":4170,"region":".rela.debug_info"}},{"left":{"start":4172,"end":4173,"region":".rela.debug_info"},"right":{"start":4172,"end":4173,"region":".rela.debug_info"}},{"left":{"start":4176,"end":4178,"region":".rela.debug_info"},"right":{"start":4176,"end":4178,"region":".rela.debug_info"}},{"left":{"start":4184,"end":4185,"region":".rela.debug_info"},"right":{"start":4184,"end":4185,"region":".rela.debug_info"}},{"left":{"start":4188,"end":4189,"region":".rela.debug_info"},"right":{"start":4188,"end":4189,"region":".rela.debug_info"}},{"left":{"start":4192,"end":4193,"region":".rela.debug_info"},"right":{"start":4192,"end":4193,"region":".rela.debug_info"}},{"left":{"start":4196,"end":4197,"region":".rela.debug_info"},"right":{"start":4196,"end":4197,"region":".rela.debug_info"}},{"left":{"start":4200,"end":4202,"region":".rela.debug_info"},"right":{"start":4200,"end":4202,"region":".rela.debug_info"}},{"left":{"start":4208,"end":4209,"region":".rela.debug_info"},"right":{"start":4208,"end":4209,"region":".rela.debug_info"}},{"left":{"start":4212,"end":4213,"region":".rela.debug_info"},"right":{"start":4212,"end":4213,"region":".rela.debug_info"}},{"left":{"start":4216,"end":4218,"region":".rela.debug_info"},"right":{"start":4216,"end":4218,"region":".rela.debug_info"}},{"left":{"start":4220,"end":4221,"region":".rela.debug_info"},"right":{"start":4220,"end":4221,"region":".rela.debug_info"}},{"left":{"start":4224,"end":4226,"region":".rela.debug_info"},"right":{"start":4224,"end":4226,"region":".rela.debug_info"}},{"left":{"start":4232,"end":4233,"region":".rela.debug_info"},"right":{"start":4232,"end":4233,"region":".rela.debug_info"}},{"left":{"start":4236,"end":4237,"region":".rela.debug_info"},"right":{"start":4236,"end":4237,"region":".rela.debug_info"}},{"left":{"start":4240,"end":4242,"region":".rela.debug_info"},"right":{"start":4240,"end":4242,"region":".rela.debug_info"}},{"left":{"start":4244,"end":4245,"region":".rela.debug_info"},"right":{"start":4244,"end":4245,"region":".rela.debug_info"}},{"left":{"start":4248,"end":4250,"region":".rela.debug_info"},"right":{"start":4248,"end":4250,"region":".rela.debug_info"}},{"left":{"start":4256,"end":4257,"region":".rela.debug_info"},"right":{"start":4256,"end":4257,"region":".rela.debug_info"}},{"left":{"start":4260,"end":4261,"region":".rela.debug_info"},"right":{"start":4260,"end":4261,"region":".rela.debug_info"}},{"left":{"start":4264,"end":4266,"region":".rela.debug_info"},"right":{"start":4264,"end":4266,"region":".rela.debug_info"}},{"left":{"start":4268,"end":4269,"region":".rela.debug_info"},"right":{"start":4268,"end":4269,"region":".rela.debug_info"}},{"left":{"start":4272,"end":4274,"region":".rela.debug_info"},"right":{"start":4272,"end":4274,"region":".rela.debug_info"}},{"left":{"start":4280,"end":4281,"region":".rela.debug_info"},"right":{"start":4280,"end":4281,"region":".rela.debug_info"}},{"left":{"start":4284,"end":4285,"region":".rela.debug_info"},"right":{"start":4284,"end":4285,"region":".rela.debug_info"}},{"left":{"start":4288,"end":4290,"region":".rela.debug_info"},"right":{"start":4288,"end":4290,"region":".rela.debug_info"}},{"left":{"start":4292,"end":4293,"region":".rela.debug_info"},"right":{"start":4292,"end":4293,"region":".rela.debug_info"}},{"left":{"start":4296,"end":4297,"region":".rela.debug_info"},"right":{"start":4296,"end":4297,"region":".rela.debug_info"}},{"left":{"start":4304,"end":4305,"region":".rela.debug_info"},"right":{"start":4304,"end":4305,"region":".rela.debug_info"}},{"left":{"start":4308,"end":4309,"region":".rela.debug_info"},"right":{"start":4308,"end":4309,"region":".rela.debug_info"}},{"left":{"start":4312,"end":4314,"region":".rela.debug_info"},"right":{"start":4312,"end":4314,"region":".rela.debug_info"}},{"left":{"start":4316,"end":4317,"region":".rela.debug_info"},"right":{"start":4316,"end":4317,"region":".rela.debug_info"}},{"left":{"start":4320,"end":4322,"region":".rela.debug_info"},"right":{"start":4320,"end":4322,"region":".rela.debug_info"}},{"left":{"start":4328,"end":4329,"region":".rela.debug_info"},"right":{"start":4328,"end":4329,"region":".rela.debug_info"}},{"left":{"start":4332,"end":4333,"region":".rela.debug_info"},"right":{"start":4332,"end":4333,"region":".rela.debug_info"}},{"left":{"start":4336,"end":4338,"region":".rela.debug_info"},"right":{"start":4336,"end":4338,"region":".rela.debug_info"}},{"left":{"start":4340,"end":4341,"region":".rela.debug_info"},"right":{"start":4340,"end":4341,"region":".rela.debug_info"}},{"left":{"start":4344,"end":4345,"region":".rela.debug_info"},"right":{"start":4344,"end":4345,"region":".rela.debug_info"}},{"left":{"start":4352,"end":4353,"region":".rela.debug_info"},"right":{"start":4352,"end":4353,"region":".rela.debug_info"}},{"left":{"start":4356,"end":4357,"region":".rela.debug_info"},"right":{"start":4356,"end":4357,"region":".rela.debug_info"}},{"left":{"start":4360,"end":4361,"region":".rela.debug_info"},"right":{"start":4360,"end":4361,"region":".rela.debug_info"}},{"left":{"start":4364,"end":4365,"region":".rela.debug_info"},"right":{"start":4364,"end":4365,"region":".rela.debug_info"}},{"left":{"start":4368,"end":4370,"region":".rela.debug_info"},"right":{"start":4368,"end":4370,"region":".rela.debug_info"}},{"left":{"start":4376,"end":4377,"region":".rela.debug_info"},"right":{"start":4376,"end":4377,"region":".rela.debug_info"}},{"left":{"start":4380,"end":4381,"region":".rela.debug_info"},"right":{"start":4380,"end":4381,"region":".rela.debug_info"}},{"left":{"start":4384,"end":4386,"region":".rela.debug_info"},"right":{"start":4384,"end":4386,"region":".rela.debug_info"}},{"left":{"start":4388,"end":4389,"region":".rela.debug_info"},"right":{"start":4388,"end":4389,"region":".rela.debug_info"}},{"left":{"start":4392,"end":4394,"region":".rela.debug_info"},"right":{"start":4392,"end":4394,"region":".rela.debug_info"}},{"left":{"start":4400,"end":4401,"region":".rela.debug_info"},"right":{"start":4400,"end":4401,"region":".rela.debug_info"}},{"left":{"start":4404,"end":4405,"region":".rela.debug_info"},"right":{"start":4404,"end":4405,"region":".rela.debug_info"}},{"left":{"start":4408,"end":4409,"region":".rela.debug_info"},"right":{"start":4408,"end":4409,"region":".rela.debug_info"}},{"left":{"start":4412,"end":4413,"region":".rela.debug_info"},"right":{"start":4412,"end":4413,"region":".rela.debug_info"}},{"left":{"start":4416,"end":4418,"region":".rela.debug_info"},"right":{"start":4416,"end":4418,"region":".rela.debug_info"}},{"left":{"start":4424,"end":4425,"region":".rela.debug_info"},"right":{"start":4424,"end":4425,"region":".rela.debug_info"}},{"left":{"start":4428,"end":4429,"region":".rela.debug_info"},"right":{"start":4428,"end":4429,"region":".rela.debug_info"}},{"left":{"start":4432,"end":4434,"region":".rela.debug_info"},"right":{"start":4432,"end":4434,"region":".rela.debug_info"}},{"left":{"start":4436,"end":4437,"region":".rela.debug_info"},"right":{"start":4436,"end":4437,"region":".rela.debug_info"}},{"left":{"start":4440,"end":4441,"region":".rela.debug_info"},"right":{"start":4440,"end":4441,"region":".rela.debug_info"}},{"left":{"start":4448,"end":4450,"region":".rela.debug_info"},"right":{"start":4448,"end":4450,"region":".rela.debug_info"}},{"left":{"start":4452,"end":4453,"region":".rela.debug_info"},"right":{"start":4452,"end":4453,"region":".rela.debug_info"}},{"left":{"start":4456,"end":4458,"region":".rela.debug_info"},"right":{"start":4456,"end":4458,"region":".rela.debug_info"}},{"left":{"start":4460,"end":4461,"region":".rela.debug_info"},"right":{"start":4460,"end":4461,"region":".rela.debug_info"}},{"left":{"start":4464,"end":4465,"region":".rela.debug_info"},"right":{"start":4464,"end":4465,"region":".rela.debug_info"}},{"left":{"start":4472,"end":4474,"region":".rela.debug_info"},"right":{"start":4472,"end":4474,"region":".rela.debug_info"}},{"left":{"start":4476,"end":4477,"region":".rela.debug_info"},"right":{"start":4476,"end":4477,"region":".rela.debug_info"}},{"left":{"start":4480,"end":4482,"region":".rela.debug_info"},"right":{"start":4480,"end":4482,"region":".rela.debug_info"}},{"left":{"start":4484,"end":4485,"region":".rela.debug_info"},"right":{"start":4484,"end":4485,"region":".rela.debug_info"}},{"left":{"start":4488,"end":4490,"region":".rela.debug_info"},"right":{"start":4488,"end":4490,"region":".rela.debug_info"}},{"left":{"start":4496,"end":4498,"region":".rela.debug_info"},"right":{"start":4496,"end":4498,"region":".rela.debug_info"}},{"left":{"start":4500,"end":4501,"region":".rela.debug_info"},"right":{"start":4500,"end":4501,"region":".rela.debug_info"}},{"left":{"start":4504,"end":4505,"region":".rela.debug_info"},"right":{"start":4504,"end":4505,"region":".rela.debug_info"}},{"left":{"start":4508,"end":4509,"region":".rela.debug_info"},"right":{"start":4508,"end":4509,"region":".rela.debug_info"}},{"left":{"start":4512,"end":4514,"region":".rela.debug_info"},"right":{"start":4512,"end":4514,"region":".rela.debug_info"}},{"left":{"start":4520,"end":4522,"region":".rela.debug_info"},"right":{"start":4520,"end":4522,"region":".rela.debug_info"}},{"left":{"start":4524,"end":4525,"region":".rela.debug_info"},"right":{"start":4524,"end":4525,"region":".rela.debug_info"}},{"left":{"start":4528,"end":4529,"region":".rela.debug_info"},"right":{"start":4528,"end":4529,"region":".rela.debug_info"}},{"left":{"start":4532,"end":4533,"region":".rela.debug_info"},"right":{"start":4532,"end":4533,"region":".rela.debug_info"}},{"left":{"start":4536,"end":4537,"region":".rela.debug_info"},"right":{"start":4536,"end":4537,"region":".rela.debug_info"}},{"left":{"start":4544,"end":4546,"region":".rela.debug_info"},"right":{"start":4544,"end":4546,"region":".rela.debug_info"}},{"left":{"start":4548,"end":4549,"region":".rela.debug_info"},"right":{"start":4548,"end":4549,"region":".rela.debug_info"}}],"sections":[{"name":".debug_str","left":{"start":2064,"end":2938},"right":{"start":2064,"end":2870},"status":"changed","different_bytes":751,"first_change":101},{"name":".rela.debug_info","left":{"start":3792,"end":5856},"right":{"start":3728,"end":5792},"status":"moved_and_changed","different_bytes":83,"first_change":160},{"name":".comment","left":{"start":2938,"end":2984},"right":{"start":2870,"end":2916},"status":"moved","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":3032,"end":3546},"right":{"start":2968,"end":3482},"status":"moved","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2984,"end":3032},"right":{"start":2920,"end":2968},"status":"moved","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5856,"end":5904},"right":{"start":5792,"end":5840},"status":"moved","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5928,"end":5952},"right":{"start":5864,"end":5888},"status":"moved","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5904,"end":5928},"right":{"start":5840,"end":5864},"status":"moved","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5952,"end":6189},"right":{"start":5888,"end":6125},"status":"moved","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3552,"end":3792},"right":{"start":3488,"end":3728},"status":"moved","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"observation","explanation":"Only the path mapping changed. Replacing DW_AT_comp_dir reproduces the entire debug string table (-68 B). 65 references shifted with it. Other file differences require separate evidence."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":8,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":true,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":65,"shifted_bytes":83,"linked":65,"changed_targets":1,"samples":[{"name":"DW_AT_name","left":{"field":{"start":1093,"end":1097},"string":{"start":2239,"end":2243},"section":".debug_str","offset":175,"relocation":{"start":3952,"end":3960}},"right":{"field":{"start":1093,"end":1097},"string":{"start":2171,"end":2175},"section":".debug_str","offset":107,"relocation":{"start":3888,"end":3896}}},{"name":"DW_AT_name","left":{"field":{"start":1098,"end":1102},"string":{"start":2244,"end":2247},"section":".debug_str","offset":180,"relocation":{"start":3976,"end":3984}},"right":{"field":{"start":1098,"end":1102},"string":{"start":2176,"end":2179},"section":".debug_str","offset":112,"relocation":{"start":3912,"end":3920}}},{"name":"DW_AT_name","left":{"field":{"start":1103,"end":1107},"string":{"start":2248,"end":2256},"section":".debug_str","offset":184,"relocation":{"start":4000,"end":4008}},"right":{"field":{"start":1103,"end":1107},"string":{"start":2180,"end":2188},"section":".debug_str","offset":116,"relocation":{"start":3936,"end":3944}}},{"name":"DW_AT_name","left":{"field":{"start":1108,"end":1112},"string":{"start":2257,"end":2266},"section":".debug_str","offset":193,"relocation":{"start":4024,"end":4032}},"right":{"field":{"start":1108,"end":1112},"string":{"start":2189,"end":2198},"section":".debug_str","offset":125,"relocation":{"start":3960,"end":3968}}}]}],"table_delta":-68,"table_unit":1,"linked_references":65,"warnings":[]}},"compiler":"rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5","target":"x86_64-unknown-linux-musl","flags":["--crate-name","meter","--crate-type","lib","--edition","2024","--emit","obj","--target","x86_64-unknown-linux-musl","-Cdebuginfo=2","-Copt-level=1","-Ccodegen-units=1","-Cpanic=abort"],"mapping":"--remap-path-prefix=\u003croot\u003e=/build","source_sha256":"dbe07fbbd2720ba3c1e2dcc5ab1556814b10e8c2baa3b2f79896d824b8850cc6","changed_source_sha256":"57845f193c4ddd0356a547c01221443bfcb58d054deadb72ee59d2ea4b52cf8d","change":"In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.","root_matches":[{"start":2164,"end":2238}],"mapped_matches":[{"start":2164,"end":2170}],"root_bytes":5,"unexplained_bytes":0}}</script>
+<script>function showEvidence(d) {
+  const panel = el("evidence");
+  panel.hidden = !d || (!d.units && !d.references.length);
+  if (panel.hidden) return;
+  const elf = pair.left.format === "ELF 64";
+  const label = name => name.split(",").pop();
+  const codeName = elf ? "Executable code" : "__text";
+  const code = el("codeStatus");
+  code.textContent = d.text_identical === null ? "" : d.text_identical ? "✓  "+codeName+" matches" : "≠  "+codeName+" differs";
+  code.className = d.text_identical ? "ok" : "change";
+  const facts = el("facts");
+  facts.replaceChildren();
+  function fact(title, value) {
+    const div = add(facts,"div");
+    add(div,"strong",value);
+    add(div,"span",title);
+  }
+  if (d.table_delta !== null) {
+    const delta = d.table_delta;
+    fact("String table size",delta === 0 ? "Unchanged" : (delta>0?"+":"") + n(delta) + " B");
+    fact("Linked references",n(d.linked_references));
+    fact("Sections moved intact",n(d.moved_unchanged));
+  } else {
+    fact("Units compared",n(d.units));
+    fact("Changed attributes",n(d.attributes.filter(a=>a.changed).length));
+    fact("Shifted references",n(d.references.reduce((sum,r)=>sum+r.shifted,0)));
+  }
+  const advice = el("advice");
+  advice.replaceChildren();
+  for (const [label, text] of [["Alternatives",pair.finding.alternative],["Verify",pair.finding.verification]]) {
+    if (text) {
+      const line = add(advice,"p");
+      add(line,"b",label + "  ");
+      line.append(text);
+    }
+  }
+  const choices = [];
+  for (const a of d.attributes.slice().sort((a,b)=>Number(b.changed)-Number(a.changed))) {
+    choices.push({source:elf ? ".debug_info" : "__DWARF,__debug_info", item:a,
+      label:"Unit "+a.unit+" · "+a.name+" · "+(a.changed?"changed":"same")});
+  }
+  const refs = el("refs");
+  refs.replaceChildren();
+  el("referenceDetails").hidden = !d.references.length;
+  el("referenceDetails").open = false;
+  for (const g of d.references) {
+    const row = add(refs,"div",undefined,"refrow");
+    add(row,"code",label(g.section));
+    add(row,"span",n(g.compared)+" paired · "+n(g.shifted)+" shifted · "+n(g.linked)+" linked");
+    add(row,"span",n(g.changed_targets)+" changed targets · "+n(g.shifted_bytes)+" changed offset bytes");
+    g.samples.forEach((sample,i) => choices.push({source:g.section,item:sample,
+       label:label(g.section)+" · "+sample.name+" · shift "+(i+1)}));
+  }
+  el("trace").hidden = !choices.length;
+  if (!choices.length) return;
+  const select = el("field");
+  select.replaceChildren();
+  choices.forEach((c,i)=>select.add(new Option(c.label,String(i))));
+  select.onchange = () => {
+    const {source,item} = choices[select.selectedIndex];
+    const links = el("links");
+    links.replaceChildren();
+    for (const [letter,key] of sides) {
+      const loc = item[key];
+      const row = add(links,"div",undefined,"tracerow");
+      add(row,"b",letter,"tag");
+      add(row,"code",label(source)+" "+span(loc.field));
+      if (loc.relocation) {
+        add(row,"span","via","arrow");
+        add(row,"code","RELA addend "+span(loc.relocation),"relocation");
+      }
+      if (source !== loc.section) {
+        add(row,"span","→","arrow");
+        add(row,"code",label(loc.section)+" "+span(loc.string));
+      } else {
+        add(row,"span","inline string","meta");
+      }
+    }
+  };
+  select.onchange();
+}
+
+"use strict";
+const el = id => document.getElementById(id);
+const report = JSON.parse(el("report").textContent);
+const builds = report.comparisons.slice();
+if (report.experiment?.mapping_effect) builds.push(report.experiment.mapping_effect);
+const counts = new Intl.NumberFormat("en-US");
+const n = value => counts.format(value);
+const bytes = x => n(x) + (x === 1 ? " byte" : " bytes");
+const differs = x => bytes(x) + (x === 1 ? " differs" : " differ");
+const span = r => r ? "[" + r.start + ", " + r.end + ")" : "absent";
+const width = r => (r.left || r.right).end - (r.left || r.right).start;
+const bySize = (a, b) => width(b) - width(a);
+const names = {before:"Before",after:"After",original:"Original", mapped:"Mapped", control:"Control", impact:"Mapping effect", pair:"File comparison"};
+const descriptions = {before:"Before rebuild",after:"After rebuild",original:"Different roots", mapped:"Same path mapping", control:"Source change", impact:"Same root · Original vs mapped", pair:"Original bytes"};
+const fileLabels = {before:["A · original","B · original"],after:["A · rebuilt","B · rebuilt"],original:["Alpha","Bravo"], mapped:["Alpha · mapped","Bravo · mapped"],
+                    impact:["Alpha · original","Alpha · mapped"], control:["Bravo · mapped","Bravo · edited"], pair:["Left input","Right input"]};
+const sides = [["A","left"],["B","right"]];
+const status = s => s.status.replaceAll("_"," ");
+let pair, ranges, section;
+
+function add(parent, tag, text, cls) {
+  const item = document.createElement(tag);
+  if (text !== undefined) item.textContent = text;
+  if (cls) item.className = cls;
+  parent.append(item);
+  return item;
+}
+
+function showBuild(index) {
+  pair = builds[index];
+  Array.from(el("steps").children).forEach((btn, i) => btn.setAttribute("aria-pressed", i === index));
+  el("stage").textContent = descriptions[pair.id] + "   /   " + pair.left.format +
+      (pair.left.format !== pair.right.format ? " + " + pair.right.format : "");
+  el("verdict").textContent = pair.identical ? "Byte-identical" : differs(pair.different_bytes);
+  el("verdict").classList.toggle("same",pair.identical);
+  const largest = pair.ranges.slice().sort(bySize)[0];
+  const lead = el("lead");
+  lead.replaceChildren();
+  if (largest) {
+    const regions = [...new Set([largest.left?.region, largest.right?.region].filter(Boolean))];
+    lead.append(pair.range_count === 1 ? "One range in " : "Largest of " + n(pair.range_count) + " ranges · " + bytes(width(largest)) + " in ");
+    add(lead,"code",regions.join(" ↔ "));
+  } else {
+    lead.textContent = bytes(pair.left.size) + " compared · 0 differing ranges";
+  }
+  el("confidence").textContent = pair.finding.status;
+  el("confidence").className = pair.finding.status;
+  el("explanation").textContent = pair.finding.explanation;
+  const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
+  for (const note of pair.dwarf?.warnings || []) warnings.push("Partial analysis · " + note);
+  showEvidence(pair.dwarf);
+  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
+  el("warnings").hidden = !warnings.length;
+  el("warnings").textContent = warnings.join(" ");
+  const files = el("files");
+  files.replaceChildren();
+  sides.forEach(([letter,side],i) => {
+    const file = pair[side];
+    const row = add(files,"div",undefined,"file");
+    add(row,"span",letter,"tag");
+    const info = add(row,"div");
+    add(info,"b",fileLabels[pair.id][i]);
+    info.append(bytes(file.size) + " · " + file.format);
+    if (file.path) add(info,"div", file.path);
+    add(row,"code",file.sha256);
+  });
+
+  const select = el("section");
+  select.replaceChildren(new Option("All file offsets",""));
+  pair.sections.forEach(s => select.add(new Option(s.name + " · " + status(s),s.name)));
+  select.disabled = !pair.sections.length;
+  const initial = pair.sections.find(s => s.name === largest?.left?.region || s.name === largest?.right?.region);
+  select.value = initial?.name || "";
+  chooseSection(largest);
+}
+
+function chooseSection(preferred) {
+  section = pair.sections.find(s => s.name === el("section").value);
+  ranges = pair.ranges.filter(r => !section || r.left?.region === section.name || r.right?.region === section.name);
+  const select = el("range");
+  select.replaceChildren();
+  const best = preferred || ranges.slice().sort(bySize)[0];
+  ranges.forEach((r, i) => select.add(new Option((i+1) + "/" + ranges.length + "  " + span(r.left || r.right), String(i))));
+  if (!ranges.length) select.add(new Option(pair.omitted_ranges ? "No retained range" : "No differences","0"));
+  select.disabled = !ranges.length;
+  select.selectedIndex = Math.max(0,ranges.indexOf(best));
+  inspect();
+}
+
+function inspect() {
+  const index = el("range").selectedIndex;
+  const active = ranges[index];
+  el("prev").disabled = index <= 0;
+  el("next").disabled = index + 1 >= ranges.length;
+  el("status").textContent = section
+    ? "Section " + status(section) + " · " + differs(section.different_bytes) + " by section offset" +
+      (section.first_change === null ? "" : " · First difference at +" + section.first_change)
+    : active ? "Selected range · " + bytes(width(active)) +
+      (!active.left ? " beyond the end of A" : !active.right ? " beyond the end of B" : " at matching file offsets") :
+      pair.identical ? "All original bytes match." : "No retained differences here.";
+  const container = el("sides");
+  container.replaceChildren();
+  sides.forEach(([letter,side],i) => {
+    const card = add(container,"div",undefined,"side");
+    const title = add(card,"div",undefined,"side-title");
+    add(title,"span",letter,"tag");
+    const hit = active?.[side];
+    title.append(hit?.region || (active ? "End of file" : section?.name || fileLabels[pair.id][i]));
+    const bounds = section ? section[side] : {start:0,end:pair[side].size};
+    add(card,"p",active ? span(hit) : span(bounds),"address");
+    let note = (section ? "Section " : "File ") + span(bounds);
+    if (section && bounds && section.first_change !== null) {
+      const at = bounds.start + section.first_change;
+      note += at < bounds.end ? " · First change at " + at : " · End of section";
+    }
+    if (!active && bounds) note = bytes(bounds.end-bounds.start) + (section ? " in section" : " in file");
+    add(card,"p",note,"meta");
+    if (hit?.preview) add(card,"code",hit.preview + (width(active)>pair.hex_byte_limit?" …":""),"hex");
+  });
+  el("hint").textContent = (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
+    (active && !(active.left?.preview || active.right?.preview) ? "Byte previews withheld. Use --bytes to include them." :
+    "The tracks share a common file offset scale.");
+  drawMap(active);
+}
+
+function drawMap(active) {
+  const map = el("map");
+  map.replaceChildren();
+  const scale = 100 / Math.max(1,pair.left.size,pair.right.size);
+  sides.forEach(([letter,side]) => {
+    const lane = add(map,"div",undefined,"lane");
+    add(lane,"span",letter);
+    const track = add(lane,"div",undefined,"track");
+    function mark(bounds,cls,title,action) {
+      if (!bounds || bounds.start === bounds.end) return;
+      const item = add(track,"div",undefined,cls);
+      item.style.left = "min(" + bounds.start*scale + "%, calc(100% - 4px))";
+      item.style.width = (bounds.end-bounds.start)*scale + "%";
+      item.title = title + " " + span(bounds);
+      if (action) item.onclick = action;
+    }
+    mark({start:0,end:pair[side].size},"base","File");
+    for (const s of pair.sections) {
+      mark(s[side],s===section?"chosen":"match",s.name,() => {
+        el("section").value = s.name;
+        chooseSection();
+      });
+    }
+    for (const r of pair.ranges) {
+      mark(r[side],r===active?"delta active":"delta","Different",() => {
+        el("section").value = pair.sections.find(s=>s.name===r[side].region)?.name || "";
+        chooseSection(r);
+      });
+    }
+    add(lane,"span",n(pair[side].size)+" B","size");
+  });
+}
+
+el("kind").textContent = report.verification ? "Rebuild verification" : report.experiment ? "Rebuild experiment" : "Binary comparison";
+el("version").textContent = "v" + report.tool_version + " · Offline report";
+el("section").onchange = () => chooseSection();
+el("range").onchange = inspect;
+for (const [id,delta] of [["prev",-1],["next",1]]) {
+  el(id).onclick = () => {
+    el("range").selectedIndex += delta;
+    inspect();
+    if (el(id).disabled) el("range").focus();
+  };
+}
+el("steps").hidden = builds.length === 1;
+builds.forEach((c,index) => {
+  const button = add(el("steps"),"button",undefined,"step");
+  const title = add(button,"div");
+  add(title,"b",names[c.id]);
+  add(title,"span",c.identical ? "Identical" : bytes(c.different_bytes) + " changed");
+  add(button,"div",c.identical ? "=" : "≠","symbol").setAttribute("aria-hidden","true");
+  button.onclick = () => showBuild(index);
+});
+
+const e = report.experiment;
+el("experiment").hidden = !e;
+if (e) {
+  const show = (key,value) => {
+    add(el("inputs"),"dt",key);
+    add(el("inputs"),"dd",value);
+  };
+  show("Original roots","alpha and bravo · full root strings in both objects at " + (e.root_matches.map(span).join(", ") || "no shared offset"));
+  show("Mapped roots","/build in both objects at " + (e.mapped_matches.map(span).join(", ") || "no shared offset"));
+  show("Attribution",bytes(e.root_bytes)+" overlap the roots. "+bytes(e.unexplained_bytes)+" unexplained in the original pair.");
+  show("Compiler",e.compiler);
+  show("Command","rustc "+e.flags.join(" ")+" -o meter.o fixture.rs");
+  show("Rebuild flag",e.mapping);
+  show("Control",e.change);
+  show("Source SHA-256",e.source_sha256);
+  show("Edited SHA-256",e.changed_source_sha256);
+}
+if (report.verification) showVerification(report.verification);
+showBuild(report.verification ? 1 : 0);
+
+function showVerification(v) {
+  el("verification").hidden = false;
+  document.querySelector(".hero").before(el("steps"));
+  el("outcome").textContent = {
+    identical:"Both pairs match internally", resolved:"Rebuilt files match",
+    still_different:"Rebuilt files still differ", regressed:"New differences after rebuild"
+  }[v.outcome];
+  const summary = builds.map(c => n(c.different_bytes));
+  el("verifySummary").textContent = summary[0] + " differing positions before · " + summary[1] +
+    " after. The four files alone cannot establish the cause.";
+  const list = [];
+  let omitted = 0;
+  for (const [key,title,hint] of [
+      ["cleared","Cleared","No longer differ"],
+      ["persisted","Persisted","Same unequal bytes"],
+      ["changed","Changed","Still unequal, new values"],
+      ["introduced","Introduced","Only differ after rebuild"]]) {
+    const g = v[key];
+    const card = add(el("history"),"div");
+    add(card,"b",title);
+    add(card,"strong",n(g.bytes));
+    add(card,"span",hint);
+    omitted += g.omitted_ranges;
+    for (const range of g.ranges) {
+      el("historyRange").add(new Option(title + " · " + span(range),String(list.length)));
+      list.push(range);
+    }
+  }
+  for (const [side,check] of [["A",v.left_code],["B",v.right_code]]) {
+    const column = add(el("codeChecks"),"div");
+    add(column,"b","Code " + side + " · " + check.status,check.status === "changed" ? "change" : "");
+    add(column,"span",n(check.sections_checked)+(check.sections_checked === 1 ? " executable section checked" : " executable sections checked"));
+    if (check.changes.length) {
+      const details = add(column,"details");
+      add(details,"summary","Changed sections ("+n(check.changes.length)+")");
+      for (const s of check.changes) {
+        add(details,"p",s.name+" · "+status(s)+" · "+span(s.left)+" → "+span(s.right));
+      }
+    }
+  }
+  el("positions").hidden = !list.length;
+  if (!list.length) return;
+  function locate() {
+    const target = list[el("historyRange").selectedIndex];
+    el("locate").replaceChildren();
+    for (const [index,c] of builds.entries()) {
+      const hit = c.ranges.find(r => {
+        const extent = r.left || r.right;
+        return extent.start <= target.start && target.start < extent.end;
+      });
+      const label = names[c.id];
+      if (!hit) {
+        const match = index === 0 ? v.introduced : v.cleared;
+        add(el("locate"),"span",label + (match.ranges.includes(target) ? " · No mismatch" : " · Range omitted"));
+        continue;
+      }
+      const button = add(el("locate"),"button","Inspect " + label + " at " + n(target.start));
+      button.onclick = () => {
+        showBuild(index);
+        el("section").value = "";
+        chooseSection(hit);
+        el("range").focus();
+      };
+    }
+    el("historyNote").textContent = omitted ? n(omitted)+" history ranges omitted across categories." : "";
+  }
+  el("historyRange").onchange = locate;
+  locate();
+}
+</script>
+</body>
+</html>

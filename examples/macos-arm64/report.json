@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.2.0",
+  "tool_version": "0.3.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "d4916308d3d5147e505815723f78100d90b4315b6a361634a72e5fc7577b9084",
+        "sha256": "15eb03a229ae790109ec1979918c39f08da484a0d0684d3c0771b93d5081609c",
         "format": "Mach-O 64",
         "warning": null
       },
       "right": {
         "size": 5584,
-        "sha256": "81d3b0f22937b59d84329c59b6bfecc3575bb5773c0af20feedf910d8174b4bf",
+        "sha256": "cd9a33cd600d68726466898f3db7bc98fb4c9ad8889c1490bdf4087488cba62e",
         "format": "Mach-O 64",
         "warning": null
       },
@@ -1034,7 +1034,7 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "d4916308d3d5147e505815723f78100d90b4315b6a361634a72e5fc7577b9084",
+        "sha256": "15eb03a229ae790109ec1979918c39f08da484a0d0684d3c0771b93d5081609c",
         "format": "Mach-O 64",
         "warning": null
       },

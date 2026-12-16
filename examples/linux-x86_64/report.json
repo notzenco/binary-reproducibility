@@ -1,0 +1,4852 @@
+{
+  "tool_version": "0.3.0",
+  "schema_version": 1,
+  "comparisons": [
+    {
+      "id": "original",
+      "identical": false,
+      "left": {
+        "size": 7408,
+        "sha256": "b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 7408,
+        "sha256": "812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 5,
+      "range_count": 1,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 2233,
+            "end": 2238,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2233,
+            "end": 2238,
+            "region": ".debug_str"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": ".debug_str",
+          "left": {
+            "start": 2064,
+            "end": 2938
+          },
+          "right": {
+            "start": 2064,
+            "end": 2938
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 169
+        },
+        {
+          "name": ".comment",
+          "left": {
+            "start": 2938,
+            "end": 2984
+          },
+          "right": {
+            "start": 2938,
+            "end": 2984
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_abbrev",
+          "left": {
+            "start": 663,
+            "end": 1050
+          },
+          "right": {
+            "start": 663,
+            "end": 1050
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_aranges",
+          "left": {
+            "start": 1904,
+            "end": 1952
+          },
+          "right": {
+            "start": 1904,
+            "end": 1952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_info",
+          "left": {
+            "start": 1050,
+            "end": 1904
+          },
+          "right": {
+            "start": 1050,
+            "end": 1904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_line",
+          "left": {
+            "start": 3032,
+            "end": 3546
+          },
+          "right": {
+            "start": 3032,
+            "end": 3546
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_loc",
+          "left": {
+            "start": 186,
+            "end": 663
+          },
+          "right": {
+            "start": 186,
+            "end": 663
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_ranges",
+          "left": {
+            "start": 1952,
+            "end": 2064
+          },
+          "right": {
+            "start": 1952,
+            "end": 2064
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".eh_frame",
+          "left": {
+            "start": 2984,
+            "end": 3032
+          },
+          "right": {
+            "start": 2984,
+            "end": 3032
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_aranges",
+          "left": {
+            "start": 5856,
+            "end": 5904
+          },
+          "right": {
+            "start": 5856,
+            "end": 5904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_info",
+          "left": {
+            "start": 3792,
+            "end": 5856
+          },
+          "right": {
+            "start": 3792,
+            "end": 5856
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_line",
+          "left": {
+            "start": 5928,
+            "end": 5952
+          },
+          "right": {
+            "start": 5928,
+            "end": 5952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.eh_frame",
+          "left": {
+            "start": 5904,
+            "end": 5928
+          },
+          "right": {
+            "start": 5904,
+            "end": 5928
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".strtab",
+          "left": {
+            "start": 5952,
+            "end": 6189
+          },
+          "right": {
+            "start": 5952,
+            "end": 6189
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".symtab",
+          "left": {
+            "start": 3552,
+            "end": 3792
+          },
+          "right": {
+            "start": 3552,
+            "end": 3792
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+          "left": {
+            "start": 64,
+            "end": 186
+          },
+          "right": {
+            "start": 64,
+            "end": 186
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "confirmed",
+        "explanation": "The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3832,
+                "end": 3840
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3832,
+                "end": 3840
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3856,
+                "end": 3864
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3856,
+                "end": 3864
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": true,
+            "left": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2238
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3904,
+                "end": 3912
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2238
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3904,
+                "end": 3912
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": ".debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 1,
+            "samples": []
+          }
+        ],
+        "table_delta": 0,
+        "table_unit": 1,
+        "linked_references": 0,
+        "warnings": []
+      }
+    },
+    {
+      "id": "mapped",
+      "identical": true,
+      "left": {
+        "size": 7344,
+        "sha256": "ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 7344,
+        "sha256": "ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 0,
+      "range_count": 0,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [],
+      "sections": [
+        {
+          "name": ".comment",
+          "left": {
+            "start": 2870,
+            "end": 2916
+          },
+          "right": {
+            "start": 2870,
+            "end": 2916
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_abbrev",
+          "left": {
+            "start": 663,
+            "end": 1050
+          },
+          "right": {
+            "start": 663,
+            "end": 1050
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_aranges",
+          "left": {
+            "start": 1904,
+            "end": 1952
+          },
+          "right": {
+            "start": 1904,
+            "end": 1952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_info",
+          "left": {
+            "start": 1050,
+            "end": 1904
+          },
+          "right": {
+            "start": 1050,
+            "end": 1904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_line",
+          "left": {
+            "start": 2968,
+            "end": 3482
+          },
+          "right": {
+            "start": 2968,
+            "end": 3482
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_loc",
+          "left": {
+            "start": 186,
+            "end": 663
+          },
+          "right": {
+            "start": 186,
+            "end": 663
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_ranges",
+          "left": {
+            "start": 1952,
+            "end": 2064
+          },
+          "right": {
+            "start": 1952,
+            "end": 2064
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_str",
+          "left": {
+            "start": 2064,
+            "end": 2870
+          },
+          "right": {
+            "start": 2064,
+            "end": 2870
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".eh_frame",
+          "left": {
+            "start": 2920,
+            "end": 2968
+          },
+          "right": {
+            "start": 2920,
+            "end": 2968
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_aranges",
+          "left": {
+            "start": 5792,
+            "end": 5840
+          },
+          "right": {
+            "start": 5792,
+            "end": 5840
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_info",
+          "left": {
+            "start": 3728,
+            "end": 5792
+          },
+          "right": {
+            "start": 3728,
+            "end": 5792
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_line",
+          "left": {
+            "start": 5864,
+            "end": 5888
+          },
+          "right": {
+            "start": 5864,
+            "end": 5888
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.eh_frame",
+          "left": {
+            "start": 5840,
+            "end": 5864
+          },
+          "right": {
+            "start": 5840,
+            "end": 5864
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".strtab",
+          "left": {
+            "start": 5888,
+            "end": 6125
+          },
+          "right": {
+            "start": 5888,
+            "end": 6125
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".symtab",
+          "left": {
+            "start": 3488,
+            "end": 3728
+          },
+          "right": {
+            "start": 3488,
+            "end": 3728
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+          "left": {
+            "start": 64,
+            "end": 186
+          },
+          "right": {
+            "start": 64,
+            "end": 186
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "observation",
+        "explanation": "Every byte matches in this pair. Other environments were not tested."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": ".debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          }
+        ],
+        "table_delta": null,
+        "table_unit": null,
+        "linked_references": 0,
+        "warnings": []
+      }
+    },
+    {
+      "id": "control",
+      "identical": false,
+      "left": {
+        "size": 7344,
+        "sha256": "ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 7344,
+        "sha256": "d2825cd94deae50510fa1b187dcef7299a785a987ac8668e8a51d316e9f78270",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 3,
+      "range_count": 3,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 117,
+            "end": 118,
+            "region": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost"
+          },
+          "right": {
+            "start": 117,
+            "end": 118,
+            "region": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost"
+          }
+        },
+        {
+          "left": {
+            "start": 144,
+            "end": 145,
+            "region": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost"
+          },
+          "right": {
+            "start": 144,
+            "end": 145,
+            "region": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost"
+          }
+        },
+        {
+          "left": {
+            "start": 172,
+            "end": 173,
+            "region": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost"
+          },
+          "right": {
+            "start": 172,
+            "end": 173,
+            "region": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+          "left": {
+            "start": 64,
+            "end": 186
+          },
+          "right": {
+            "start": 64,
+            "end": 186
+          },
+          "status": "changed",
+          "different_bytes": 3,
+          "first_change": 53
+        },
+        {
+          "name": ".comment",
+          "left": {
+            "start": 2870,
+            "end": 2916
+          },
+          "right": {
+            "start": 2870,
+            "end": 2916
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_abbrev",
+          "left": {
+            "start": 663,
+            "end": 1050
+          },
+          "right": {
+            "start": 663,
+            "end": 1050
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_aranges",
+          "left": {
+            "start": 1904,
+            "end": 1952
+          },
+          "right": {
+            "start": 1904,
+            "end": 1952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_info",
+          "left": {
+            "start": 1050,
+            "end": 1904
+          },
+          "right": {
+            "start": 1050,
+            "end": 1904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_line",
+          "left": {
+            "start": 2968,
+            "end": 3482
+          },
+          "right": {
+            "start": 2968,
+            "end": 3482
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_loc",
+          "left": {
+            "start": 186,
+            "end": 663
+          },
+          "right": {
+            "start": 186,
+            "end": 663
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_ranges",
+          "left": {
+            "start": 1952,
+            "end": 2064
+          },
+          "right": {
+            "start": 1952,
+            "end": 2064
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_str",
+          "left": {
+            "start": 2064,
+            "end": 2870
+          },
+          "right": {
+            "start": 2064,
+            "end": 2870
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".eh_frame",
+          "left": {
+            "start": 2920,
+            "end": 2968
+          },
+          "right": {
+            "start": 2920,
+            "end": 2968
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_aranges",
+          "left": {
+            "start": 5792,
+            "end": 5840
+          },
+          "right": {
+            "start": 5792,
+            "end": 5840
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_info",
+          "left": {
+            "start": 3728,
+            "end": 5792
+          },
+          "right": {
+            "start": 3728,
+            "end": 5792
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_line",
+          "left": {
+            "start": 5864,
+            "end": 5888
+          },
+          "right": {
+            "start": 5864,
+            "end": 5888
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.eh_frame",
+          "left": {
+            "start": 5840,
+            "end": 5864
+          },
+          "right": {
+            "start": 5840,
+            "end": 5864
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".strtab",
+          "left": {
+            "start": 5888,
+            "end": 6125
+          },
+          "right": {
+            "start": 5888,
+            "end": 6125
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".symtab",
+          "left": {
+            "start": 3488,
+            "end": 3728
+          },
+          "right": {
+            "start": 3488,
+            "end": 3728
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "confirmed",
+        "explanation": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": false,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": ".debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          }
+        ],
+        "table_delta": null,
+        "table_unit": null,
+        "linked_references": 0,
+        "warnings": []
+      }
+    }
+  ],
+  "experiment": {
+    "mapping_effect": {
+      "id": "impact",
+      "identical": false,
+      "left": {
+        "size": 7408,
+        "sha256": "b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 7344,
+        "sha256": "ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 2462,
+      "range_count": 663,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 407,
+      "ranges": [
+        {
+          "left": {
+            "start": 40,
+            "end": 42,
+            "region": "ELF header"
+          },
+          "right": {
+            "start": 40,
+            "end": 42,
+            "region": "ELF header"
+          }
+        },
+        {
+          "left": {
+            "start": 2165,
+            "end": 2181,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2165,
+            "end": 2181,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2182,
+            "end": 2193,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2182,
+            "end": 2193,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2194,
+            "end": 2215,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2194,
+            "end": 2215,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2216,
+            "end": 2261,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2216,
+            "end": 2261,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2262,
+            "end": 2305,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2262,
+            "end": 2305,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2306,
+            "end": 2350,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2306,
+            "end": 2350,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2351,
+            "end": 2401,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2351,
+            "end": 2401,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2402,
+            "end": 2447,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2402,
+            "end": 2447,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2448,
+            "end": 2452,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2448,
+            "end": 2452,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2453,
+            "end": 2517,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2453,
+            "end": 2517,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2518,
+            "end": 2537,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2518,
+            "end": 2537,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2540,
+            "end": 2558,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2540,
+            "end": 2558,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2559,
+            "end": 2584,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2559,
+            "end": 2584,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2585,
+            "end": 2603,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2585,
+            "end": 2603,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2604,
+            "end": 2622,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2604,
+            "end": 2622,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2623,
+            "end": 2633,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2623,
+            "end": 2633,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2634,
+            "end": 2642,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2634,
+            "end": 2642,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2643,
+            "end": 2664,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2643,
+            "end": 2664,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2665,
+            "end": 2825,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2665,
+            "end": 2825,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2827,
+            "end": 2870,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2827,
+            "end": 2870,
+            "region": ".debug_str"
+          }
+        },
+        {
+          "left": {
+            "start": 2870,
+            "end": 2895,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2870,
+            "end": 2895,
+            "region": ".comment"
+          }
+        },
+        {
+          "left": {
+            "start": 2896,
+            "end": 2916,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2896,
+            "end": 2916,
+            "region": ".comment"
+          }
+        },
+        {
+          "left": {
+            "start": 2916,
+            "end": 2918,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2916,
+            "end": 2918,
+            "region": "gap / padding"
+          }
+        },
+        {
+          "left": {
+            "start": 2919,
+            "end": 2920,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2919,
+            "end": 2920,
+            "region": "gap / padding"
+          }
+        },
+        {
+          "left": {
+            "start": 2920,
+            "end": 2926,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2920,
+            "end": 2926,
+            "region": ".eh_frame"
+          }
+        },
+        {
+          "left": {
+            "start": 2927,
+            "end": 2938,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2927,
+            "end": 2938,
+            "region": ".eh_frame"
+          }
+        },
+        {
+          "left": {
+            "start": 2938,
+            "end": 2968,
+            "region": ".comment"
+          },
+          "right": {
+            "start": 2938,
+            "end": 2968,
+            "region": ".eh_frame"
+          }
+        },
+        {
+          "left": {
+            "start": 2968,
+            "end": 2984,
+            "region": ".comment"
+          },
+          "right": {
+            "start": 2968,
+            "end": 2984,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 2984,
+            "end": 2989,
+            "region": ".eh_frame"
+          },
+          "right": {
+            "start": 2984,
+            "end": 2989,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 2993,
+            "end": 3032,
+            "region": ".eh_frame"
+          },
+          "right": {
+            "start": 2993,
+            "end": 3032,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3032,
+            "end": 3062,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3032,
+            "end": 3062,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3063,
+            "end": 3071,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3063,
+            "end": 3071,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3072,
+            "end": 3107,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3072,
+            "end": 3107,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3108,
+            "end": 3145,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3108,
+            "end": 3145,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3146,
+            "end": 3157,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3146,
+            "end": 3157,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3158,
+            "end": 3164,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3158,
+            "end": 3164,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3165,
+            "end": 3173,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3165,
+            "end": 3173,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3174,
+            "end": 3209,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3174,
+            "end": 3209,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3210,
+            "end": 3247,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3210,
+            "end": 3247,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3248,
+            "end": 3259,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3248,
+            "end": 3259,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3260,
+            "end": 3266,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3260,
+            "end": 3266,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3267,
+            "end": 3275,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3267,
+            "end": 3275,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3276,
+            "end": 3329,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3276,
+            "end": 3329,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3330,
+            "end": 3362,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3330,
+            "end": 3362,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3363,
+            "end": 3398,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3363,
+            "end": 3398,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3399,
+            "end": 3447,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3399,
+            "end": 3447,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3448,
+            "end": 3449,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3448,
+            "end": 3449,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3450,
+            "end": 3464,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3450,
+            "end": 3464,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3465,
+            "end": 3482,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3465,
+            "end": 3482,
+            "region": ".debug_line"
+          }
+        },
+        {
+          "left": {
+            "start": 3482,
+            "end": 3488,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3482,
+            "end": 3488,
+            "region": "gap / padding"
+          }
+        },
+        {
+          "left": {
+            "start": 3488,
+            "end": 3543,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3488,
+            "end": 3543,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3544,
+            "end": 3546,
+            "region": ".debug_line"
+          },
+          "right": {
+            "start": 3544,
+            "end": 3546,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3564,
+            "end": 3565,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3564,
+            "end": 3565,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3566,
+            "end": 3567,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3566,
+            "end": 3567,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3576,
+            "end": 3577,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3576,
+            "end": 3577,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3580,
+            "end": 3581,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3580,
+            "end": 3581,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3582,
+            "end": 3584,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3582,
+            "end": 3584,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3588,
+            "end": 3589,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3588,
+            "end": 3589,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3590,
+            "end": 3591,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3590,
+            "end": 3591,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3604,
+            "end": 3605,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3604,
+            "end": 3605,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3606,
+            "end": 3607,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3606,
+            "end": 3607,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3612,
+            "end": 3613,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3612,
+            "end": 3613,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3614,
+            "end": 3615,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3614,
+            "end": 3615,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3628,
+            "end": 3629,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3628,
+            "end": 3629,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3630,
+            "end": 3631,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3630,
+            "end": 3631,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3636,
+            "end": 3637,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3636,
+            "end": 3637,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3638,
+            "end": 3639,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3638,
+            "end": 3639,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3652,
+            "end": 3653,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3652,
+            "end": 3653,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3654,
+            "end": 3655,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3654,
+            "end": 3655,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3660,
+            "end": 3661,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3660,
+            "end": 3661,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3662,
+            "end": 3663,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3662,
+            "end": 3663,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3676,
+            "end": 3677,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3676,
+            "end": 3677,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3678,
+            "end": 3679,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3678,
+            "end": 3679,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3684,
+            "end": 3685,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3684,
+            "end": 3685,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3686,
+            "end": 3687,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3686,
+            "end": 3687,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3700,
+            "end": 3701,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3700,
+            "end": 3701,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3702,
+            "end": 3703,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3702,
+            "end": 3703,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3704,
+            "end": 3705,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3704,
+            "end": 3705,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3708,
+            "end": 3709,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3708,
+            "end": 3709,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3710,
+            "end": 3711,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3710,
+            "end": 3711,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3720,
+            "end": 3721,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3720,
+            "end": 3721,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3724,
+            "end": 3725,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3724,
+            "end": 3725,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3726,
+            "end": 3727,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3726,
+            "end": 3727,
+            "region": ".symtab"
+          }
+        },
+        {
+          "left": {
+            "start": 3728,
+            "end": 3729,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3728,
+            "end": 3729,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3736,
+            "end": 3737,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3736,
+            "end": 3737,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3740,
+            "end": 3741,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3740,
+            "end": 3741,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3748,
+            "end": 3749,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3748,
+            "end": 3749,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3750,
+            "end": 3751,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3750,
+            "end": 3751,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3752,
+            "end": 3753,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3752,
+            "end": 3753,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3760,
+            "end": 3761,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3760,
+            "end": 3761,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3764,
+            "end": 3765,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3764,
+            "end": 3765,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3768,
+            "end": 3769,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3768,
+            "end": 3769,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3772,
+            "end": 3773,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3772,
+            "end": 3773,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3774,
+            "end": 3775,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3774,
+            "end": 3775,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3776,
+            "end": 3777,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3776,
+            "end": 3777,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3784,
+            "end": 3785,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3784,
+            "end": 3785,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3788,
+            "end": 3789,
+            "region": ".symtab"
+          },
+          "right": {
+            "start": 3788,
+            "end": 3789,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3792,
+            "end": 3793,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3792,
+            "end": 3793,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3800,
+            "end": 3801,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3800,
+            "end": 3801,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3804,
+            "end": 3805,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3804,
+            "end": 3805,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3808,
+            "end": 3809,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3808,
+            "end": 3809,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3812,
+            "end": 3813,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3812,
+            "end": 3813,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3816,
+            "end": 3817,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3816,
+            "end": 3817,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3824,
+            "end": 3825,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3824,
+            "end": 3825,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3828,
+            "end": 3829,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3828,
+            "end": 3829,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3832,
+            "end": 3833,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3832,
+            "end": 3833,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3836,
+            "end": 3837,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3836,
+            "end": 3837,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3840,
+            "end": 3841,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3840,
+            "end": 3841,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3848,
+            "end": 3849,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3848,
+            "end": 3849,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3852,
+            "end": 3853,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3852,
+            "end": 3853,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3856,
+            "end": 3857,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3856,
+            "end": 3857,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3860,
+            "end": 3861,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3860,
+            "end": 3861,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3864,
+            "end": 3865,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3864,
+            "end": 3865,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3872,
+            "end": 3873,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3872,
+            "end": 3873,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3876,
+            "end": 3877,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3876,
+            "end": 3877,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3880,
+            "end": 3881,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3880,
+            "end": 3881,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3884,
+            "end": 3885,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3884,
+            "end": 3885,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3888,
+            "end": 3889,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3888,
+            "end": 3889,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3896,
+            "end": 3897,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3896,
+            "end": 3897,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3900,
+            "end": 3901,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3900,
+            "end": 3901,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3904,
+            "end": 3905,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3904,
+            "end": 3905,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3908,
+            "end": 3909,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3908,
+            "end": 3909,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3912,
+            "end": 3913,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3912,
+            "end": 3913,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3920,
+            "end": 3921,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3920,
+            "end": 3921,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3924,
+            "end": 3925,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3924,
+            "end": 3925,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3928,
+            "end": 3929,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3928,
+            "end": 3929,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3932,
+            "end": 3933,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3932,
+            "end": 3933,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3936,
+            "end": 3937,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3936,
+            "end": 3937,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3944,
+            "end": 3945,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3944,
+            "end": 3945,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3948,
+            "end": 3949,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3948,
+            "end": 3949,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3952,
+            "end": 3953,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3952,
+            "end": 3953,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3956,
+            "end": 3957,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3956,
+            "end": 3957,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3960,
+            "end": 3961,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3960,
+            "end": 3961,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3968,
+            "end": 3969,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3968,
+            "end": 3969,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3972,
+            "end": 3973,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3972,
+            "end": 3973,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3976,
+            "end": 3977,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3976,
+            "end": 3977,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3980,
+            "end": 3981,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3980,
+            "end": 3981,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3984,
+            "end": 3985,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3984,
+            "end": 3985,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3992,
+            "end": 3993,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3992,
+            "end": 3993,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 3996,
+            "end": 3997,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 3996,
+            "end": 3997,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4000,
+            "end": 4001,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4000,
+            "end": 4001,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4004,
+            "end": 4005,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4004,
+            "end": 4005,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4008,
+            "end": 4009,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4008,
+            "end": 4009,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4016,
+            "end": 4017,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4016,
+            "end": 4017,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4020,
+            "end": 4021,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4020,
+            "end": 4021,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4024,
+            "end": 4025,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4024,
+            "end": 4025,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4028,
+            "end": 4029,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4028,
+            "end": 4029,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4032,
+            "end": 4033,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4032,
+            "end": 4033,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4040,
+            "end": 4041,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4040,
+            "end": 4041,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4044,
+            "end": 4045,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4044,
+            "end": 4045,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4048,
+            "end": 4049,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4048,
+            "end": 4049,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4052,
+            "end": 4053,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4052,
+            "end": 4053,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4056,
+            "end": 4058,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4056,
+            "end": 4058,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4064,
+            "end": 4065,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4064,
+            "end": 4065,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4068,
+            "end": 4069,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4068,
+            "end": 4069,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4072,
+            "end": 4074,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4072,
+            "end": 4074,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4076,
+            "end": 4077,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4076,
+            "end": 4077,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4080,
+            "end": 4082,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4080,
+            "end": 4082,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4088,
+            "end": 4089,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4088,
+            "end": 4089,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4092,
+            "end": 4093,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4092,
+            "end": 4093,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4096,
+            "end": 4097,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4096,
+            "end": 4097,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4100,
+            "end": 4101,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4100,
+            "end": 4101,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4104,
+            "end": 4106,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4104,
+            "end": 4106,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4112,
+            "end": 4113,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4112,
+            "end": 4113,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4116,
+            "end": 4117,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4116,
+            "end": 4117,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4120,
+            "end": 4122,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4120,
+            "end": 4122,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4124,
+            "end": 4125,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4124,
+            "end": 4125,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4128,
+            "end": 4129,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4128,
+            "end": 4129,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4136,
+            "end": 4137,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4136,
+            "end": 4137,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4140,
+            "end": 4141,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4140,
+            "end": 4141,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4144,
+            "end": 4146,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4144,
+            "end": 4146,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4148,
+            "end": 4149,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4148,
+            "end": 4149,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4152,
+            "end": 4154,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4152,
+            "end": 4154,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4160,
+            "end": 4161,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4160,
+            "end": 4161,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4164,
+            "end": 4165,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4164,
+            "end": 4165,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4168,
+            "end": 4170,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4168,
+            "end": 4170,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4172,
+            "end": 4173,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4172,
+            "end": 4173,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4176,
+            "end": 4178,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4176,
+            "end": 4178,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4184,
+            "end": 4185,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4184,
+            "end": 4185,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4188,
+            "end": 4189,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4188,
+            "end": 4189,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4192,
+            "end": 4193,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4192,
+            "end": 4193,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4196,
+            "end": 4197,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4196,
+            "end": 4197,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4200,
+            "end": 4202,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4200,
+            "end": 4202,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4208,
+            "end": 4209,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4208,
+            "end": 4209,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4212,
+            "end": 4213,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4212,
+            "end": 4213,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4216,
+            "end": 4218,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4216,
+            "end": 4218,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4220,
+            "end": 4221,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4220,
+            "end": 4221,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4224,
+            "end": 4226,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4224,
+            "end": 4226,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4232,
+            "end": 4233,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4232,
+            "end": 4233,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4236,
+            "end": 4237,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4236,
+            "end": 4237,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4240,
+            "end": 4242,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4240,
+            "end": 4242,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4244,
+            "end": 4245,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4244,
+            "end": 4245,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4248,
+            "end": 4250,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4248,
+            "end": 4250,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4256,
+            "end": 4257,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4256,
+            "end": 4257,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4260,
+            "end": 4261,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4260,
+            "end": 4261,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4264,
+            "end": 4266,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4264,
+            "end": 4266,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4268,
+            "end": 4269,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4268,
+            "end": 4269,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4272,
+            "end": 4274,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4272,
+            "end": 4274,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4280,
+            "end": 4281,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4280,
+            "end": 4281,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4284,
+            "end": 4285,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4284,
+            "end": 4285,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4288,
+            "end": 4290,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4288,
+            "end": 4290,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4292,
+            "end": 4293,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4292,
+            "end": 4293,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4296,
+            "end": 4297,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4296,
+            "end": 4297,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4304,
+            "end": 4305,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4304,
+            "end": 4305,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4308,
+            "end": 4309,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4308,
+            "end": 4309,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4312,
+            "end": 4314,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4312,
+            "end": 4314,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4316,
+            "end": 4317,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4316,
+            "end": 4317,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4320,
+            "end": 4322,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4320,
+            "end": 4322,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4328,
+            "end": 4329,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4328,
+            "end": 4329,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4332,
+            "end": 4333,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4332,
+            "end": 4333,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4336,
+            "end": 4338,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4336,
+            "end": 4338,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4340,
+            "end": 4341,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4340,
+            "end": 4341,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4344,
+            "end": 4345,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4344,
+            "end": 4345,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4352,
+            "end": 4353,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4352,
+            "end": 4353,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4356,
+            "end": 4357,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4356,
+            "end": 4357,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4360,
+            "end": 4361,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4360,
+            "end": 4361,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4364,
+            "end": 4365,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4364,
+            "end": 4365,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4368,
+            "end": 4370,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4368,
+            "end": 4370,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4376,
+            "end": 4377,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4376,
+            "end": 4377,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4380,
+            "end": 4381,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4380,
+            "end": 4381,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4384,
+            "end": 4386,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4384,
+            "end": 4386,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4388,
+            "end": 4389,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4388,
+            "end": 4389,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4392,
+            "end": 4394,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4392,
+            "end": 4394,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4400,
+            "end": 4401,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4400,
+            "end": 4401,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4404,
+            "end": 4405,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4404,
+            "end": 4405,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4408,
+            "end": 4409,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4408,
+            "end": 4409,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4412,
+            "end": 4413,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4412,
+            "end": 4413,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4416,
+            "end": 4418,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4416,
+            "end": 4418,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4424,
+            "end": 4425,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4424,
+            "end": 4425,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4428,
+            "end": 4429,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4428,
+            "end": 4429,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4432,
+            "end": 4434,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4432,
+            "end": 4434,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4436,
+            "end": 4437,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4436,
+            "end": 4437,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4440,
+            "end": 4441,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4440,
+            "end": 4441,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4448,
+            "end": 4450,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4448,
+            "end": 4450,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4452,
+            "end": 4453,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4452,
+            "end": 4453,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4456,
+            "end": 4458,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4456,
+            "end": 4458,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4460,
+            "end": 4461,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4460,
+            "end": 4461,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4464,
+            "end": 4465,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4464,
+            "end": 4465,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4472,
+            "end": 4474,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4472,
+            "end": 4474,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4476,
+            "end": 4477,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4476,
+            "end": 4477,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4480,
+            "end": 4482,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4480,
+            "end": 4482,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4484,
+            "end": 4485,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4484,
+            "end": 4485,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4488,
+            "end": 4490,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4488,
+            "end": 4490,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4496,
+            "end": 4498,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4496,
+            "end": 4498,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4500,
+            "end": 4501,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4500,
+            "end": 4501,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4504,
+            "end": 4505,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4504,
+            "end": 4505,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4508,
+            "end": 4509,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4508,
+            "end": 4509,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4512,
+            "end": 4514,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4512,
+            "end": 4514,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4520,
+            "end": 4522,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4520,
+            "end": 4522,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4524,
+            "end": 4525,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4524,
+            "end": 4525,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4528,
+            "end": 4529,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4528,
+            "end": 4529,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4532,
+            "end": 4533,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4532,
+            "end": 4533,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4536,
+            "end": 4537,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4536,
+            "end": 4537,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4544,
+            "end": 4546,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4544,
+            "end": 4546,
+            "region": ".rela.debug_info"
+          }
+        },
+        {
+          "left": {
+            "start": 4548,
+            "end": 4549,
+            "region": ".rela.debug_info"
+          },
+          "right": {
+            "start": 4548,
+            "end": 4549,
+            "region": ".rela.debug_info"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": ".debug_str",
+          "left": {
+            "start": 2064,
+            "end": 2938
+          },
+          "right": {
+            "start": 2064,
+            "end": 2870
+          },
+          "status": "changed",
+          "different_bytes": 751,
+          "first_change": 101
+        },
+        {
+          "name": ".rela.debug_info",
+          "left": {
+            "start": 3792,
+            "end": 5856
+          },
+          "right": {
+            "start": 3728,
+            "end": 5792
+          },
+          "status": "moved_and_changed",
+          "different_bytes": 83,
+          "first_change": 160
+        },
+        {
+          "name": ".comment",
+          "left": {
+            "start": 2938,
+            "end": 2984
+          },
+          "right": {
+            "start": 2870,
+            "end": 2916
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_line",
+          "left": {
+            "start": 3032,
+            "end": 3546
+          },
+          "right": {
+            "start": 2968,
+            "end": 3482
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".eh_frame",
+          "left": {
+            "start": 2984,
+            "end": 3032
+          },
+          "right": {
+            "start": 2920,
+            "end": 2968
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_aranges",
+          "left": {
+            "start": 5856,
+            "end": 5904
+          },
+          "right": {
+            "start": 5792,
+            "end": 5840
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_line",
+          "left": {
+            "start": 5928,
+            "end": 5952
+          },
+          "right": {
+            "start": 5864,
+            "end": 5888
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.eh_frame",
+          "left": {
+            "start": 5904,
+            "end": 5928
+          },
+          "right": {
+            "start": 5840,
+            "end": 5864
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".strtab",
+          "left": {
+            "start": 5952,
+            "end": 6189
+          },
+          "right": {
+            "start": 5888,
+            "end": 6125
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".symtab",
+          "left": {
+            "start": 3552,
+            "end": 3792
+          },
+          "right": {
+            "start": 3488,
+            "end": 3728
+          },
+          "status": "moved",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_abbrev",
+          "left": {
+            "start": 663,
+            "end": 1050
+          },
+          "right": {
+            "start": 663,
+            "end": 1050
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_aranges",
+          "left": {
+            "start": 1904,
+            "end": 1952
+          },
+          "right": {
+            "start": 1904,
+            "end": 1952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_info",
+          "left": {
+            "start": 1050,
+            "end": 1904
+          },
+          "right": {
+            "start": 1050,
+            "end": 1904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_loc",
+          "left": {
+            "start": 186,
+            "end": 663
+          },
+          "right": {
+            "start": 186,
+            "end": 663
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_ranges",
+          "left": {
+            "start": 1952,
+            "end": 2064
+          },
+          "right": {
+            "start": 1952,
+            "end": 2064
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+          "left": {
+            "start": 64,
+            "end": 186
+          },
+          "right": {
+            "start": 64,
+            "end": 186
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "observation",
+        "explanation": "Only the path mapping changed. Replacing DW_AT_comp_dir reproduces the entire debug string table (-68 B). 65 references shifted with it. Other file differences require separate evidence."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 8,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3832,
+                "end": 3840
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3856,
+                "end": 3864
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": true,
+            "left": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2238
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3904,
+                "end": 3912
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": ".debug_info",
+            "compared": 68,
+            "shifted": 65,
+            "shifted_bytes": 83,
+            "linked": 65,
+            "changed_targets": 1,
+            "samples": [
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1093,
+                    "end": 1097
+                  },
+                  "string": {
+                    "start": 2239,
+                    "end": 2243
+                  },
+                  "section": ".debug_str",
+                  "offset": 175,
+                  "relocation": {
+                    "start": 3952,
+                    "end": 3960
+                  }
+                },
+                "right": {
+                  "field": {
+                    "start": 1093,
+                    "end": 1097
+                  },
+                  "string": {
+                    "start": 2171,
+                    "end": 2175
+                  },
+                  "section": ".debug_str",
+                  "offset": 107,
+                  "relocation": {
+                    "start": 3888,
+                    "end": 3896
+                  }
+                }
+              },
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1098,
+                    "end": 1102
+                  },
+                  "string": {
+                    "start": 2244,
+                    "end": 2247
+                  },
+                  "section": ".debug_str",
+                  "offset": 180,
+                  "relocation": {
+                    "start": 3976,
+                    "end": 3984
+                  }
+                },
+                "right": {
+                  "field": {
+                    "start": 1098,
+                    "end": 1102
+                  },
+                  "string": {
+                    "start": 2176,
+                    "end": 2179
+                  },
+                  "section": ".debug_str",
+                  "offset": 112,
+                  "relocation": {
+                    "start": 3912,
+                    "end": 3920
+                  }
+                }
+              },
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1103,
+                    "end": 1107
+                  },
+                  "string": {
+                    "start": 2248,
+                    "end": 2256
+                  },
+                  "section": ".debug_str",
+                  "offset": 184,
+                  "relocation": {
+                    "start": 4000,
+                    "end": 4008
+                  }
+                },
+                "right": {
+                  "field": {
+                    "start": 1103,
+                    "end": 1107
+                  },
+                  "string": {
+                    "start": 2180,
+                    "end": 2188
+                  },
+                  "section": ".debug_str",
+                  "offset": 116,
+                  "relocation": {
+                    "start": 3936,
+                    "end": 3944
+                  }
+                }
+              },
+              {
+                "name": "DW_AT_name",
+                "left": {
+                  "field": {
+                    "start": 1108,
+                    "end": 1112
+                  },
+                  "string": {
+                    "start": 2257,
+                    "end": 2266
+                  },
+                  "section": ".debug_str",
+                  "offset": 193,
+                  "relocation": {
+                    "start": 4024,
+                    "end": 4032
+                  }
+                },
+                "right": {
+                  "field": {
+                    "start": 1108,
+                    "end": 1112
+                  },
+                  "string": {
+                    "start": 2189,
+                    "end": 2198
+                  },
+                  "section": ".debug_str",
+                  "offset": 125,
+                  "relocation": {
+                    "start": 3960,
+                    "end": 3968
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "table_delta": -68,
+        "table_unit": 1,
+        "linked_references": 65,
+        "warnings": []
+      }
+    },
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
+    "target": "x86_64-unknown-linux-musl",
+    "flags": [
+      "--crate-name",
+      "meter",
+      "--crate-type",
+      "lib",
+      "--edition",
+      "2024",
+      "--emit",
+      "obj",
+      "--target",
+      "x86_64-unknown-linux-musl",
+      "-Cdebuginfo=2",
+      "-Copt-level=1",
+      "-Ccodegen-units=1",
+      "-Cpanic=abort"
+    ],
+    "mapping": "--remap-path-prefix=<root>=/build",
+    "source_sha256": "dbe07fbbd2720ba3c1e2dcc5ab1556814b10e8c2baa3b2f79896d824b8850cc6",
+    "changed_source_sha256": "57845f193c4ddd0356a547c01221443bfcb58d054deadb72ee59d2ea4b52cf8d",
+    "change": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.",
+    "root_matches": [
+      {
+        "start": 2164,
+        "end": 2238
+      }
+    ],
+    "mapped_matches": [
+      {
+        "start": 2164,
+        "end": 2170
+      }
+    ],
+    "root_bytes": 5,
+    "unexplained_bytes": 0
+  }
+}

@@ -1,0 +1,25 @@
+RESOLVED  Rebuilt files match. Cause unverified.
+  5 cleared  [2233..2238)
+  0 persisted
+  0 changed but still different
+  0 introduced
+  Positions use equal file offsets. A shift can change these counts.
+  Code A: unchanged (1 section checked)
+  Code B: unchanged (1 section checked)
+
+before  DIFFERENT  5 differing bytes in 1 range
+  Largest  .debug_str  [2233..2238)
+  hypothesis  Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.
+  Alternatives  A different build root or a different path mapping can change this value.
+  Verify  Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes.
+  Unit 1  DW_AT_comp_dir   A [1076..1080) via RELA addend [3904..3912) → [2164..2238)   B [1076..1080) via RELA addend [3904..3912) → [2164..2238)
+  .debug_str  +0 B   0 linked references   0 sections moved intact
+  A  7408 B  ELF 64  SHA-256 b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f
+  B  7408 B  ELF 64  SHA-256 812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d
+  .debug_str  changed  A [2064..2938)  B [2064..2938)  5 differing section bytes
+  A [2233..2238) .debug_str  |  B [2233..2238) .debug_str
+
+after  IDENTICAL  0 differing bytes in 0 ranges
+  observation  Every byte matches in this pair. Other environments were not tested.
+  A  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
+  B  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a

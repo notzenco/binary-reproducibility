@@ -1,0 +1,837 @@
+{
+  "tool_version": "0.3.0",
+  "schema_version": 1,
+  "comparisons": [
+    {
+      "id": "before",
+      "identical": false,
+      "left": {
+        "size": 7408,
+        "sha256": "b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 7408,
+        "sha256": "812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 5,
+      "range_count": 1,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "left": {
+            "start": 2233,
+            "end": 2238,
+            "region": ".debug_str"
+          },
+          "right": {
+            "start": 2233,
+            "end": 2238,
+            "region": ".debug_str"
+          }
+        }
+      ],
+      "sections": [
+        {
+          "name": ".debug_str",
+          "left": {
+            "start": 2064,
+            "end": 2938
+          },
+          "right": {
+            "start": 2064,
+            "end": 2938
+          },
+          "status": "changed",
+          "different_bytes": 5,
+          "first_change": 169
+        },
+        {
+          "name": ".comment",
+          "left": {
+            "start": 2938,
+            "end": 2984
+          },
+          "right": {
+            "start": 2938,
+            "end": 2984
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_abbrev",
+          "left": {
+            "start": 663,
+            "end": 1050
+          },
+          "right": {
+            "start": 663,
+            "end": 1050
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_aranges",
+          "left": {
+            "start": 1904,
+            "end": 1952
+          },
+          "right": {
+            "start": 1904,
+            "end": 1952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_info",
+          "left": {
+            "start": 1050,
+            "end": 1904
+          },
+          "right": {
+            "start": 1050,
+            "end": 1904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_line",
+          "left": {
+            "start": 3032,
+            "end": 3546
+          },
+          "right": {
+            "start": 3032,
+            "end": 3546
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_loc",
+          "left": {
+            "start": 186,
+            "end": 663
+          },
+          "right": {
+            "start": 186,
+            "end": 663
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_ranges",
+          "left": {
+            "start": 1952,
+            "end": 2064
+          },
+          "right": {
+            "start": 1952,
+            "end": 2064
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".eh_frame",
+          "left": {
+            "start": 2984,
+            "end": 3032
+          },
+          "right": {
+            "start": 2984,
+            "end": 3032
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_aranges",
+          "left": {
+            "start": 5856,
+            "end": 5904
+          },
+          "right": {
+            "start": 5856,
+            "end": 5904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_info",
+          "left": {
+            "start": 3792,
+            "end": 5856
+          },
+          "right": {
+            "start": 3792,
+            "end": 5856
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_line",
+          "left": {
+            "start": 5928,
+            "end": 5952
+          },
+          "right": {
+            "start": 5928,
+            "end": 5952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.eh_frame",
+          "left": {
+            "start": 5904,
+            "end": 5928
+          },
+          "right": {
+            "start": 5904,
+            "end": 5928
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".strtab",
+          "left": {
+            "start": 5952,
+            "end": 6189
+          },
+          "right": {
+            "start": 5952,
+            "end": 6189
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".symtab",
+          "left": {
+            "start": 3552,
+            "end": 3792
+          },
+          "right": {
+            "start": 3552,
+            "end": 3792
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+          "left": {
+            "start": 64,
+            "end": 186
+          },
+          "right": {
+            "start": 64,
+            "end": 186
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "hypothesis",
+        "explanation": "Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.",
+        "subject": "DW_AT_comp_dir",
+        "alternative": "A different build root or a different path mapping can change this value.",
+        "verification": "Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3832,
+                "end": 3840
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3832,
+                "end": 3840
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3856,
+                "end": 3864
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3856,
+                "end": 3864
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": true,
+            "left": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2238
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3904,
+                "end": 3912
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2238
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3904,
+                "end": 3912
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": ".debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 1,
+            "samples": []
+          }
+        ],
+        "table_delta": 0,
+        "table_unit": 1,
+        "linked_references": 0,
+        "warnings": []
+      }
+    },
+    {
+      "id": "after",
+      "identical": true,
+      "left": {
+        "size": 7344,
+        "sha256": "ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "right": {
+        "size": 7344,
+        "sha256": "ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a",
+        "format": "ELF 64",
+        "warning": null
+      },
+      "different_bytes": 0,
+      "range_count": 0,
+      "range_limit": 256,
+      "hex_byte_limit": 16,
+      "omitted_ranges": 0,
+      "ranges": [],
+      "sections": [
+        {
+          "name": ".comment",
+          "left": {
+            "start": 2870,
+            "end": 2916
+          },
+          "right": {
+            "start": 2870,
+            "end": 2916
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_abbrev",
+          "left": {
+            "start": 663,
+            "end": 1050
+          },
+          "right": {
+            "start": 663,
+            "end": 1050
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_aranges",
+          "left": {
+            "start": 1904,
+            "end": 1952
+          },
+          "right": {
+            "start": 1904,
+            "end": 1952
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_info",
+          "left": {
+            "start": 1050,
+            "end": 1904
+          },
+          "right": {
+            "start": 1050,
+            "end": 1904
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_line",
+          "left": {
+            "start": 2968,
+            "end": 3482
+          },
+          "right": {
+            "start": 2968,
+            "end": 3482
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_loc",
+          "left": {
+            "start": 186,
+            "end": 663
+          },
+          "right": {
+            "start": 186,
+            "end": 663
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_ranges",
+          "left": {
+            "start": 1952,
+            "end": 2064
+          },
+          "right": {
+            "start": 1952,
+            "end": 2064
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".debug_str",
+          "left": {
+            "start": 2064,
+            "end": 2870
+          },
+          "right": {
+            "start": 2064,
+            "end": 2870
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".eh_frame",
+          "left": {
+            "start": 2920,
+            "end": 2968
+          },
+          "right": {
+            "start": 2920,
+            "end": 2968
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_aranges",
+          "left": {
+            "start": 5792,
+            "end": 5840
+          },
+          "right": {
+            "start": 5792,
+            "end": 5840
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_info",
+          "left": {
+            "start": 3728,
+            "end": 5792
+          },
+          "right": {
+            "start": 3728,
+            "end": 5792
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.debug_line",
+          "left": {
+            "start": 5864,
+            "end": 5888
+          },
+          "right": {
+            "start": 5864,
+            "end": 5888
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".rela.eh_frame",
+          "left": {
+            "start": 5840,
+            "end": 5864
+          },
+          "right": {
+            "start": 5840,
+            "end": 5864
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".strtab",
+          "left": {
+            "start": 5888,
+            "end": 6125
+          },
+          "right": {
+            "start": 5888,
+            "end": 6125
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".symtab",
+          "left": {
+            "start": 3488,
+            "end": 3728
+          },
+          "right": {
+            "start": 3488,
+            "end": 3728
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        },
+        {
+          "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+          "left": {
+            "start": 64,
+            "end": 186
+          },
+          "right": {
+            "start": 64,
+            "end": 186
+          },
+          "status": "unchanged",
+          "different_bytes": 0,
+          "first_change": null
+        }
+      ],
+      "single_edit": null,
+      "finding": {
+        "status": "observation",
+        "explanation": "Every byte matches in this pair. Other environments were not tested."
+      },
+      "dwarf": {
+        "units": 1,
+        "text_identical": true,
+        "moved_unchanged": 0,
+        "attributes": [
+          {
+            "unit": 1,
+            "name": "DW_AT_producer",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1062,
+                "end": 1066
+              },
+              "string": {
+                "start": 2064,
+                "end": 2121
+              },
+              "section": ".debug_str",
+              "offset": 0,
+              "relocation": {
+                "start": 3768,
+                "end": 3776
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_name",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1068,
+                "end": 1072
+              },
+              "string": {
+                "start": 2122,
+                "end": 2163
+              },
+              "section": ".debug_str",
+              "offset": 58,
+              "relocation": {
+                "start": 3792,
+                "end": 3800
+              }
+            }
+          },
+          {
+            "unit": 1,
+            "name": "DW_AT_comp_dir",
+            "changed": false,
+            "left": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            },
+            "right": {
+              "field": {
+                "start": 1076,
+                "end": 1080
+              },
+              "string": {
+                "start": 2164,
+                "end": 2170
+              },
+              "section": ".debug_str",
+              "offset": 100,
+              "relocation": {
+                "start": 3840,
+                "end": 3848
+              }
+            }
+          }
+        ],
+        "references": [
+          {
+            "section": ".debug_info",
+            "compared": 68,
+            "shifted": 0,
+            "shifted_bytes": 0,
+            "linked": 0,
+            "changed_targets": 0,
+            "samples": []
+          }
+        ],
+        "table_delta": null,
+        "table_unit": null,
+        "linked_references": 0,
+        "warnings": []
+      }
+    }
+  ],
+  "verification": {
+    "outcome": "resolved",
+    "cleared": {
+      "bytes": 5,
+      "range_count": 1,
+      "omitted_ranges": 0,
+      "ranges": [
+        {
+          "start": 2233,
+          "end": 2238
+        }
+      ]
+    },
+    "persisted": {
+      "bytes": 0,
+      "range_count": 0,
+      "omitted_ranges": 0,
+      "ranges": []
+    },
+    "changed": {
+      "bytes": 0,
+      "range_count": 0,
+      "omitted_ranges": 0,
+      "ranges": []
+    },
+    "introduced": {
+      "bytes": 0,
+      "range_count": 0,
+      "omitted_ranges": 0,
+      "ranges": []
+    },
+    "range_limit": 64,
+    "left_code": {
+      "status": "unchanged",
+      "sections_checked": 1,
+      "changes": []
+    },
+    "right_code": {
+      "status": "unchanged",
+      "sections_checked": 1,
+      "changes": []
+    }
+  }
+}

@@ -1,30 +1,64 @@
 # bytewhy
 
-**Two builds of the same Rust source differed by five bytes.** All five were in the directory name stored in debug information. Rebuilding with a common path produced identical objects. Changing one constant still changed the machine code.
+**Why did two builds of the same revision produce different bytes?** bytewhy is a local Rust library and CLI. It traces differences to file offsets, sections and debug fields. Supply a second pair of artifacts to check whether your fix worked and whether executable code changed along the way.
 
-bytewhy is a local Rust library and CLI for tracing byte differences back to build inputs. It reads the original bytes and never executes either input.
+Runs offline. Reads regular files. Never executes an input or runs a build command from a report.
 
-**New in v0.2** · Follow a Mach-O debug field to the string it references. In the sample below, shortening one path shifted 101 references and moved three sections intact. All 48 bytes of machine code stayed the same.
+[Verification report](examples/linux-x86_64/verify.html) · [Linux ELF](examples/linux-x86_64/report.html) · [macOS Mach-O](examples/macos-arm64/report.html) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
 
-[Standalone HTML](examples/macos-arm64/report.html) · [JSON v1](examples/macos-arm64/report.json) · [Terminal output](examples/macos-arm64/report.txt) · [Architecture](docs/architecture.md)
+![The Linux verification report shows five cleared differences, no new differences and unchanged executable sections. The Before view follows the compilation directory through an ELF relocation.](examples/linux-x86_64/verify.png)
 
-![Mapping effect in the offline report. The debug string table shrank by 64 bytes. The byte map shows 2,194 differing file positions and matching machine code.](examples/macos-arm64/report.png)
+## Quick start
 
-## Reproduce the result
+With Rust 1.100.0 and the locked crates cached, run these commands from the checkout. On a new machine, install the [pinned toolchain](rust-toolchain.toml) with rustup and run `cargo fetch --locked` first.
 
-The complete experiment was tested on Apple Silicon macOS with rustup and Rust 1.100.0. The toolchain is pinned in [rust-toolchain.toml](rust-toolchain.toml). With the toolchain and locked crates already cached, run this from the project root.
+```sh
+cargo build --locked --offline --release -j 2
+target/release/bytewhy compare build-a/app build-b/app
+target/release/bytewhy verify --html \
+  --before build-a/app build-b/app \
+  --after fixed-a/app fixed-b/app > verification.html
+```
+
+Keep A and B in the same order. The compare command exits 1 when the files differ. `verify` exits **0 if the rebuilt pair matches**, **1 if it differs** and **2 on error**. A code change on either side is reported separately, even when the rebuilt pair matches. Use `--json` for structured output or omit the format for a terminal summary. Choose a fresh output file because shell redirection truncates its destination.
+
+### Try it with the included fixture
 
 ```sh
 cargo run --locked --offline --release -j 2 -- demo demo
+target/release/bytewhy verify \
+  --before demo/alpha/original.o demo/bravo/original.o \
+  --after demo/alpha/mapped.o demo/bravo/mapped.o
 ```
 
-For a new development machine, install the pinned toolchain and populate Cargo's cache with `cargo fetch --locked` before working offline. The demo needs a new output directory each time. Use `demo-2` for a second run. It leaves the five objects, source snapshots and three reports there. Open `demo/report.html` locally in a browser with JavaScript enabled. The HTML file contains everything it needs.
+The demo creates a **new** directory containing the five objects, source snapshots and three reports. Open `demo/report.html` locally with JavaScript enabled. The report is self-contained. For the [Linux example](examples/linux-x86_64/report.json), use the installed x86-64 musl target. This works from macOS without a Linux linker because the demo stops at object files.
 
-Start with **Original**, then check **Mapped** and **Control**. Select **Mapping effect** to see what changed within one build root. Choose a section and a range to compare both files on the same scale. Tab moves between controls, Enter activates buttons and the native menus support arrow keys. Expand **Build inputs & evidence** for the compiler revision, flags, source digests and path offsets.
+```sh
+cargo run --locked --offline --release -j 2 -- demo --target x86_64-unknown-linux-musl demo-elf
+```
+
+By default the demo uses the pinned compiler's host target. The accepted targets are Apple Silicon macOS and x86-64 or AArch64 Linux with GNU or musl. The compiler and requested Rust target must be installed locally. See [tested configurations](#scope-and-limits) for what has been exercised.
+
+### Read a verification report
+
+In the [sample](examples/linux-x86_64/verify.json), five differing positions became zero. Select **Before** to inspect the original mismatch, then **After** to compare the rebuilt files. **Inspect mismatch positions** links to the first offset of each retained range. Tab navigates controls, Enter activates buttons and arrow keys operate the menus.
+
+| Mismatch history | What happened at the same file offset |
+| --- | --- |
+| Cleared | The original bytes differed. The new bytes match or both files now end before this position. |
+| Persisted | Both pairs differ and the two byte values stayed the same in A and B. |
+| Changed | Both pairs differ and at least one value changed. |
+| Introduced | Only the rebuilt pair differs here. |
+
+A shift can move the same data to a different file offset. Code checks therefore compare executable sections at their own starting points, from A to rebuilt A and B to rebuilt B. A missing layout or no recognised code on either side gives **unavailable**. The four files establish the outcome. Confirming why it happened requires independent evidence about what changed during the build.
 
 ## What the experiment establishes
 
-The [fixture](fixture/fixture.rs) counts columns with a fixed cost for each tab. The demo invokes the same compiler directly with a cleared environment, the same target, the same relative source and output names, one codegen unit, optimisation level 1 and full debug information. Emitting a Mach-O object keeps debug data in the file under test and leaves linking and signing out of the experiment.
+The [fixture](fixture/fixture.rs) counts columns with a fixed cost for each tab. The demo invokes the same compiler directly with a cleared environment, the same target, the same relative source and output names, one codegen unit, optimisation level 1 and full debug information. Emitting an object file keeps debug data in the file under test and leaves linking and signing out of the experiment.
+
+### Apple Silicon Mach-O
+
+[HTML](examples/macos-arm64/report.html) · [JSON](examples/macos-arm64/report.json) · [Terminal](examples/macos-arm64/report.txt) · [Mapping effect screenshot](examples/macos-arm64/report.png)
 
 | Pair in the sample | Controlled change | Result |
 | --- | --- | --- |
@@ -51,6 +85,14 @@ Replacing only the compilation directory reproduces the entire second `__debug_s
 
 Three sections moved without changing contents. The last 212 bytes also match when aligned to the end of each sample file. The report leaves changes in Mach-O headers and other bytes outside sections without a field-level explanation. The positional count depends on your build path.
 
+### Linux x86-64 ELF
+
+[HTML](examples/linux-x86_64/report.html) · [JSON](examples/linux-x86_64/report.json) · [Terminal](examples/linux-x86_64/report.txt) · [Verification summary](examples/linux-x86_64/verify.txt)
+
+The two 7,408-byte originals differ only at `[2233, 2238)` in `.debug_str`. In both, the directory field at `[1076, 1080)` contains four zero bytes. The corresponding `.rela.debug_info` record supplies the actual offset. Its addend at `[3904, 3912)` is 100, measured from the string table start at 2064. The resulting directory spans `[2164, 2238)`.
+
+Mapping both directories to `/build` produced two identical 7,344-byte objects. Changing the tab width still changed three bytes in the executable section at offsets 117, 144 and 172. **Mapping effect** shows a 68-byte reduction in string table size and 65 shifted references. Their addends account for 83 changed bytes inside `.rela.debug_info`. The referring `.debug_info` section stayed byte-identical. Eight sections moved intact. The report leaves other layout changes without a field-level explanation.
+
 ### Verify independently
 
 ```sh
@@ -65,7 +107,7 @@ The two `cmp -l` commands should exit 1. They list one-based positions and octal
 
 To see what bytewhy can infer without the build history, run `target/release/bytewhy demo/alpha/original.o demo/alpha/mapped.o`. It reports the changed field, a possible explanation and a rebuild to test it. This comparison exits 1.
 
-## Compare your own files
+## CLI reference
 
 ```sh
 cargo build --release --locked --offline -j 2
@@ -74,7 +116,7 @@ target/release/bytewhy --json first.o second.o > comparison.json
 target/release/bytewhy --html first.o second.o > comparison.html
 ```
 
-With a custom Cargo target directory, use its `release/bytewhy`. Choose output files distinct from the inputs. Shell redirection truncates its destination before the program starts.
+The `compare` subcommand is optional. Use `--` before filenames that resemble options or subcommands. With a custom Cargo target directory, use its `release/bytewhy`.
 
 | Exit | Two-file comparison |
 | --- | --- |
@@ -88,11 +130,12 @@ Paths and byte previews are omitted by default. Debug evidence shows field names
 
 ## Scope and limits
 
-- Tested on macOS 27.3, arm64. Section analysis targets thin 64-bit Mach-O. Unsupported formats and malformed layouts keep the byte scan with a warning. ELF, universal binaries and archives have no section analysis in this release.
-- DWARF analysis covers a subset of little-endian Mach-O debug information. It checks compilation directory, unit name, producer and direct string references. Unsupported encodings, pending relocations on string fields and analysis limits produce warnings. The raw verdict remains available.
-- Each regular file can be up to 256 MiB. Both files are held in memory. Compare stable files after the build completes.
+- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The x86-64 Linux CLI and 37 tests also ran in an isolated local Linux container on Apple Silicon. Both CLIs produced byte-identical verification JSON for the ELF sample. Native Linux fixture compilation, AArch64 Linux and GNU targets remain untested.
+- Section analysis covers thin 64-bit Mach-O and little-endian ELF64. Unsupported formats, sectionless ELF, ambiguous names and malformed layouts retain the byte scan with a warning. ELF32, universal binaries and archives have no section analysis.
+- DWARF analysis covers a subset of little-endian Mach-O and ELF debug information. It checks compilation directory, unit name, producer and direct string references. ELF supports selected x86-64 and AArch64 absolute RELA records. Unsupported encodings, unresolved string relocations and analysis limits produce warnings. The raw verdict remains available.
+- Each regular file can be up to 256 MiB. Comparisons hold two inputs in memory and verification holds four, up to 1 GiB of input buffers. Compare stable files after the build completes.
 - Positions are zero-based and end-exclusive. Insertions can shift many bytes. A separate single-edit explanation appears when one insertion or deletion aligns the entire suffix. There is no general edit-distance solver.
-- The scan counts every mismatch. Terminal output lists eight ranges at most. JSON and HTML keep up to 256 including the largest, with exact totals and an omission count. Sections are also compared at their own offsets to identify movement.
+- The scan counts every mismatch. Terminal output lists eight ranges at most. JSON and HTML keep up to 256 including the largest, with exact totals and an omission count. Verification also retains the first 64 runs per history category with exact totals.
 - See the [architecture and JSON contract](docs/architecture.md) for matching rules and [measured runtime and memory](docs/measurements.md) for the cost of scanning a fragmented pair.
 
 ## Where diffoscope fits
@@ -115,7 +158,7 @@ cargo clippy --locked --offline --all-targets -j 2 -- -D warnings
 cargo test --locked --offline -j 2 -- --test-threads=2
 ```
 
-The tests cover raw ranges, section moves and edits, omissions, error exits, HTML escaping, privacy, DWARF fields, Apple lookup tables and the rebuild evidence. Native experiment tests run only on Apple Silicon macOS.
+The suite covers raw ranges, ELF and Mach-O layouts, DWARF fields, relocations, Apple lookup tables, malformed inputs, privacy, HTML escaping, exit codes and all four verification outcomes. Apple Silicon runs the native experiment tests. The Linux fixture test needs the pinned `x86_64-unknown-linux-musl` target and skips the build if it is absent.
 
 ## License
 
