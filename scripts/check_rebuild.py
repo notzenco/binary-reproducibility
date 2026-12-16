@@ -8,6 +8,48 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 
+def check_layout(pair, left, right):
+    """Recount every position in the fixture, including omitted ranges."""
+    view = pair["attribution"]
+    sections = {s["name"]: s for s in pair["sections"]}
+    different = {i for i, (a, b) in enumerate(zip_longest(left, right)) if a != b}
+    remaining = different.copy()
+    for row in view["sections"]:
+        section = sections[row["name"]]
+        a, b = section["left"], section["right"]
+        x, y = left[a["start"]:a["end"]], right[b["start"]:b["end"]]
+        shift = b["start"] - a["start"]
+        if shift != row["shift"] or len(y) - len(x) != row["size_change"]:
+            raise RuntimeError("incorrect section displacement")
+        common = range(max(a["start"], b["start"]), min(a["end"], b["end"]))
+        hits = different.intersection(common)
+        if not hits <= remaining or len(hits) != sum(row["counts"].values()):
+            raise RuntimeError("overlapping or missing layout evidence")
+        remaining -= hits
+        if shift:
+            moved = 0
+            for p in hits:
+                u, v = p - a["start"], p - b["start"]
+                if max(u, v) < min(len(x), len(y)) and x[u] == y[u] and x[v] == y[v]:
+                    moved += 1
+            key = "intact_move" if x == y else "shifted_match"
+            if row["counts"][key] != moved:
+                raise RuntimeError("incorrect movement attribution")
+        for sample in row["samples"]:
+            if sample["offset"] not in hits:
+                raise RuntimeError("sample is not a mismatch within both sections")
+            for field in sample.get("encodings", []):
+                l, r = field["left"], field["right"]
+                old = int.from_bytes(left[l["start"]:l["end"]], "little")
+                new = int.from_bytes(right[r["start"]:r["end"]], "little")
+                if new - old != pair["dwarf"]["table_delta"]:
+                    raise RuntimeError("encoded offsets disagree with string table delta")
+    if len(remaining) != view["outside_overlap"] or len(remaining) != sum(view["outside"].values()):
+        raise RuntimeError("incorrect outside count")
+    if sum(view["totals"].values()) != len(different):
+        raise RuntimeError("attribution totals disagree with raw count")
+
+
 def check(tool, target):
     def run(*args, expected=0):
         result = subprocess.run([tool, *args], stdout=subprocess.PIPE)
@@ -37,6 +79,8 @@ def check(tool, target):
             count = sum(a != b for a, b in zip_longest(left, right))
             if count != pair["different_bytes"] or (left == right) != pair["identical"]:
                 raise RuntimeError("positional comparison mismatch")
+            if count:
+                check_layout(pair, left, right)
         gate = ["verify", "--require-unchanged-code", "--before", *before, "--after"]
         summary = run(*gate, *after, "--markdown")
         # Matching edited outputs must still fail the strict check.

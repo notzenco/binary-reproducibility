@@ -242,3 +242,52 @@ fn renderers_distinguish_movement_from_a_causal_claim() {
         assert!(html.contains(label), "{label}");
     }
 }
+
+#[test]
+fn generated_short_sections_match_a_relative_index_oracle() {
+    let mut seed = 403u32;
+    let mut next = || {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 24) as usize
+    };
+    for _ in 0..500 {
+        let (pad_a, pad_b) = (next() % 9, next() % 9);
+        let mut make = || {
+            (0..1 + next() % 24)
+                .map(|_| (next() % 4) as u8)
+                .collect::<Vec<_>>()
+        };
+        let (a, b) = (make(), make());
+        let left = object(&[("one", pad_a, &a)]);
+        let right = object(&[("one", pad_b, &b)]);
+        if left == right {
+            continue;
+        }
+        let result = check(&left, &right);
+        let counts = &result["attribution"]["totals"];
+        let (mut shifted, mut edited, mut unresolved) = (0, 0, 0);
+        for p in pad_a.max(pad_b)..(pad_a + a.len()).min(pad_b + b.len()) {
+            let (u, v) = (p - pad_a, p - pad_b);
+            if a[u] == b[v] {
+                continue;
+            }
+            if u == v {
+                edited += 1;
+            } else if a.get(v) == Some(&b[v]) && b.get(u) == Some(&a[u]) {
+                shifted += 1;
+            } else {
+                unresolved += 1;
+            }
+        }
+        assert_eq!(counts["content"], edited);
+        assert_eq!(
+            counts["intact_move"].as_u64().unwrap() + counts["shifted_match"].as_u64().unwrap(),
+            shifted
+        );
+        assert_eq!(
+            counts["unresolved"].as_u64().unwrap()
+                - result["attribution"]["outside_overlap"].as_u64().unwrap(),
+            unresolved
+        );
+    }
+}
