@@ -14,7 +14,28 @@ pub struct Attribution {
     pub totals: Counts,
     /// Subset of unresolved positions outside all same-section intersections.
     pub outside_overlap: usize,
+    pub outside: Outside,
     pub sections: Vec<SectionImpact>,
+}
+
+#[derive(Default, Serialize)]
+pub struct Outside {
+    pub eof: usize,
+    pub non_section: usize,
+    pub section_edge: usize,
+    pub cross_section: usize,
+}
+
+impl Outside {
+    pub(crate) fn record(&mut self, a: Option<&Region>, b: Option<&Region>, count: usize) {
+        match (a, b) {
+            (None, _) | (_, None) => self.eof += count,
+            (Some(x), Some(y)) if !x.section && !y.section => self.non_section += count,
+            (Some(x), Some(y)) if x.section != y.section => self.section_edge += count,
+            (Some(x), Some(y)) if x.name != y.name => self.cross_section += count,
+            _ => (),
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -35,6 +56,8 @@ pub struct SectionImpact {
 pub struct Sample {
     pub kind: Kind,
     pub offset: usize,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub encodings: Vec<Encoding>,
 }
 
 #[derive(Serialize, Clone, Copy)]
@@ -75,12 +98,19 @@ impl Counts {
 }
 
 impl SectionImpact {
-    fn record(&mut self, kind: Kind, offset: usize, count: usize) {
+    fn record(&mut self, kind: Kind, offset: usize, count: usize) -> Option<&mut Sample> {
         let total = self.counts.bucket(kind);
-        if *total == 0 {
-            self.samples.push(Sample { kind, offset });
-        }
+        let first = *total == 0;
         *total += count;
+        if !first {
+            return None;
+        }
+        self.samples.push(Sample {
+            kind,
+            offset,
+            encodings: Vec::new(),
+        });
+        self.samples.last_mut()
     }
 }
 
@@ -106,6 +136,7 @@ pub(crate) fn analyze(
     b: &Input,
     sections: &[SectionDiff],
     different: usize,
+    outside: Outside,
     dwarf: Option<&mut Analysis>,
 ) -> io::Result<Option<Attribution>> {
     if sections.is_empty() || different == 0 {
@@ -134,6 +165,7 @@ pub(crate) fn analyze(
     let mut result = Attribution {
         totals: Counts::default(),
         outside_overlap: different,
+        outside,
         sections: Vec::new(),
     };
     let mut buffers = [const { Vec::new() }; 4];
@@ -189,6 +221,14 @@ pub(crate) fn analyze(
         }
         result.sections.push(row);
     }
+    let other = &result.outside;
+    if result.outside_overlap
+        != other.eof + other.non_section + other.cross_section + other.section_edge
+    {
+        return Err(io::Error::other(
+            "section counts disagree with positional scan",
+        ));
+    }
     result.totals.unresolved += result.outside_overlap;
     Ok(Some(result))
 }
@@ -205,11 +245,11 @@ struct Pair<'a> {
 impl Pair<'_> {
     // The parser checked the decoded offsets, table delta and target bytes.
     // Also require this exact byte within the corresponding physical field.
-    fn linked(&self, left: usize, right: usize) -> bool {
+    fn linked(&self, left: usize, right: usize) -> Option<&Encoding> {
         let i = self.links.partition_point(|e| e.left.start <= left);
         self.links[..i]
             .last()
-            .is_some_and(|e| left < e.left.end && e.right_start + (left - e.left.start) == right)
+            .filter(|e| left < e.left.end && e.right.start + (left - e.left.start) == right)
     }
 
     fn classify(
@@ -247,7 +287,7 @@ impl Pair<'_> {
                 }
                 let p = start + k;
                 let kind = if row.shift == 0 {
-                    if self.linked(p, p) {
+                    if self.linked(p, p).is_some() {
                         Kind::Reference
                     } else {
                         Kind::Content
@@ -258,14 +298,27 @@ impl Pair<'_> {
                     Kind::Unresolved
                 } else if peer_a[k] == r && peer_b[k] == l {
                     Kind::ShiftedMatch
-                } else if (peer_a[k] == r || self.linked(i + k, p))
-                    && (peer_b[k] == l || self.linked(p, j + k))
+                } else if (peer_a[k] == r || self.linked(i + k, p).is_some())
+                    && (peer_b[k] == l || self.linked(p, j + k).is_some())
                 {
                     Kind::MovedReference
                 } else {
                     Kind::Unresolved
                 };
-                row.record(kind, p, 1);
+                if let Some(sample) = row.record(kind, p, 1) {
+                    match kind {
+                        Kind::Reference => sample.encodings.extend(self.linked(p, p).cloned()),
+                        Kind::MovedReference => {
+                            if peer_a[k] != r {
+                                sample.encodings.extend(self.linked(i + k, p).cloned());
+                            }
+                            if peer_b[k] != l {
+                                sample.encodings.extend(self.linked(p, j + k).cloned());
+                            }
+                        }
+                        _ => (),
+                    }
+                }
             }
         }
         Ok(())

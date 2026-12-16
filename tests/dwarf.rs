@@ -438,6 +438,23 @@ fn shifted_offsets_require_both_a_link_and_the_right_physical_position() {
             .find(|s| s["name"] == "__DWARF,__debug_info")
             .unwrap();
         assert_eq!(row["counts"]["moved_reference"], 4);
+        let sample = row["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["kind"] == "moved_reference")
+            .unwrap();
+        let field = &sample["encodings"][0];
+        let read = |key: &str, bytes: &[u8]| {
+            let start = field[key]["start"].as_u64().unwrap() as usize;
+            let end = field[key]["end"].as_u64().unwrap() as usize;
+            u32::from_le_bytes(bytes[start..end].try_into().unwrap()) as i64
+        };
+        assert_eq!(field["storage"], "field");
+        assert_eq!(
+            read("right", r) - read("left", l),
+            d["dwarf"]["table_delta"]
+        );
         assert_eq!(row["counts"]["unresolved"], 0);
         assert_eq!(row["counts"]["intact_move"], 0);
         assert_eq!(d["attribution"]["totals"]["reference"], 0);

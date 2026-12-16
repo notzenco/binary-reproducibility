@@ -77,9 +77,11 @@ pub struct References {
 
 // Retain coordinates for every proven link until the positional pass. The
 // public samples are deliberately truncated and cannot supply exact counts.
-pub(crate) struct Encoding {
+#[derive(Clone, Serialize)]
+pub struct Encoding {
     pub left: Range<usize>,
-    pub right_start: usize,
+    pub right: Range<usize>,
+    pub storage: &'static str,
 }
 
 #[derive(Serialize)]
@@ -141,7 +143,12 @@ impl References {
                 if left.len() == right.len() {
                     self.encodings.push(Encoding {
                         left: left.clone(),
-                        right_start: right.start,
+                        right: right.clone(),
+                        storage: if l.relocation.is_some() {
+                            "rela_addend"
+                        } else {
+                            "field"
+                        },
                     });
                 }
                 if left == right {

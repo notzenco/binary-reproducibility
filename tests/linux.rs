@@ -103,6 +103,29 @@ fn linux_fixture_checks_the_two_roots_and_the_source_change() {
             .sum::<u64>(),
         impact["different_bytes"].as_u64().unwrap()
     );
+    let rela = attribution["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["name"] == ".rela.debug_info")
+        .unwrap();
+    let first = rela["samples"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["kind"] == "moved_reference")
+        .unwrap();
+    let field = &first["encodings"][0];
+    assert_eq!(field["storage"], "rela_addend");
+    let read = |key: &str, bytes: &[u8]| {
+        let start = field[key]["start"].as_u64().unwrap() as usize;
+        let end = field[key]["end"].as_u64().unwrap() as usize;
+        i64::from_le_bytes(bytes[start..end].try_into().unwrap())
+    };
+    assert_eq!(
+        read("right", &mapped) - read("left", &original),
+        d["table_delta"]
+    );
     let coverage = &json["experiment"]["mapping_attribution"];
     assert_eq!(coverage["string_table_bytes"], covered);
     assert_eq!(

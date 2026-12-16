@@ -15,6 +15,7 @@ pub fn compare(a: &Input, b: &Input, options: Options) -> io::Result<Comparison>
 #[derive(Default)]
 pub(crate) struct Raw {
     pending: Option<usize>,
+    outside: crate::attribution::Outside,
     last_end: usize,
     kept: Vec<Range<usize>>,
     count: usize,
@@ -36,6 +37,11 @@ impl Raw {
         }
     }
 
+    // Count the open part exactly once, even when a run crosses read boundaries.
+    fn through(&self, end: usize) -> usize {
+        self.bytes + self.pending.map_or(0, |start| end - start)
+    }
+
     pub(crate) fn feed(&mut self, [a, b]: [&Input; 2], base: usize, x: &[u8], y: &[u8]) {
         if x == y {
             if let Some(start) = self.pending.take() {
@@ -52,6 +58,7 @@ impl Raw {
                 .map_or(usize::MAX, |s| s.span.end)
                 .min(r.map_or(usize::MAX, |s| s.span.end));
             let end = boundary.min(stop);
+            let before = self.through(pos);
             if l.is_none() || r.is_none() {
                 self.pending.get_or_insert(pos);
             } else {
@@ -75,6 +82,7 @@ impl Raw {
             {
                 self.push(start..end);
             }
+            self.outside.record(l, r, self.through(end) - before);
             pos = end;
         }
     }
@@ -107,7 +115,8 @@ impl Raw {
             (None, None)
         };
         let mut dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
-        let attribution = crate::attribution::analyze(a, b, &sections, raw.bytes, dwarf.as_mut())?;
+        let attribution =
+            crate::attribution::analyze(a, b, &sections, raw.bytes, raw.outside, dwarf.as_mut())?;
         let finding = if identical {
             Finding::new(
                 "observation",

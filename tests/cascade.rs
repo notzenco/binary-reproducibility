@@ -184,3 +184,37 @@ fn reordered_neighbors_break_the_chain_and_unknown_inputs_have_no_layout() {
         assert!(r.get("attribution").is_none());
     }
 }
+
+#[test]
+fn outside_counts_include_omitted_runs_eof_and_section_edges() {
+    let chunk = 256 * 1024;
+    let payload = [0, 0, 1, 1].repeat(chunk / 2 + 6);
+    let a = object(&[("x", 0, &payload), ("y", 0, b"abcd"), ("z", 0, b"abcd")]);
+    let mut b = object(&[("x", 1, &payload), ("y", 0, b"b"), ("z", 0, b"xyef")]);
+    b[344] = 5; // first byte of B's gap, directly before x
+    for (x, y) in [(&a, &b), (&b, &a)] {
+        let r = check(x, y);
+        assert!(r["omitted_ranges"].as_u64().unwrap() > 100_000);
+        let outside = &r["attribution"]["outside"];
+        assert_eq!(outside["eof"], 2);
+        assert_eq!(outside["section_edge"], 1);
+        assert_eq!(outside["cross_section"], 3);
+        assert_eq!(
+            outside["non_section"],
+            x[..344]
+                .iter()
+                .zip(&y[..344])
+                .filter(|(l, r)| l != r)
+                .count()
+        );
+        assert_eq!(
+            outside
+                .as_object()
+                .unwrap()
+                .values()
+                .map(|v| v.as_u64().unwrap())
+                .sum::<u64>(),
+            r["attribution"]["outside_overlap"]
+        );
+    }
+}
