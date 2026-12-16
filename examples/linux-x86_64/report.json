@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.4.0",
+  "tool_version": "0.5.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 7408,
-        "sha256": "0c4a4c912d312076486519edabe980f45bd114536dc222f7c76680635f25aaf0",
+        "sha256": "9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe",
         "format": "ELF 64",
         "warning": null
       },
       "right": {
         "size": 7408,
-        "sha256": "d17846015c8ca35f7bbe1a6aef7ae42c52bc3f2f02fcaa123202ed86b9e9efd4",
+        "sha256": "a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802",
         "format": "ELF 64",
         "warning": null
       },
@@ -38,6 +38,7 @@
       ],
       "sections": [
         {
+          "kind": "debug",
           "name": ".debug_str",
           "left": {
             "start": 2064,
@@ -52,6 +53,7 @@
           "first_change": 169
         },
         {
+          "kind": "metadata",
           "name": ".comment",
           "left": {
             "start": 2938,
@@ -66,6 +68,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_abbrev",
           "left": {
             "start": 663,
@@ -80,6 +83,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_aranges",
           "left": {
             "start": 1904,
@@ -94,6 +98,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_info",
           "left": {
             "start": 1050,
@@ -108,6 +113,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_line",
           "left": {
             "start": 3032,
@@ -122,6 +128,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_loc",
           "left": {
             "start": 186,
@@ -136,6 +143,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_ranges",
           "left": {
             "start": 1952,
@@ -150,6 +158,7 @@
           "first_change": null
         },
         {
+          "kind": "other",
           "name": ".eh_frame",
           "left": {
             "start": 2984,
@@ -164,6 +173,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_aranges",
           "left": {
             "start": 5856,
@@ -178,6 +188,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_info",
           "left": {
             "start": 3792,
@@ -192,6 +203,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_line",
           "left": {
             "start": 5928,
@@ -206,6 +218,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".rela.eh_frame",
           "left": {
             "start": 5904,
@@ -220,6 +233,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".strtab",
           "left": {
             "start": 5952,
@@ -234,6 +248,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".symtab",
           "left": {
             "start": 3552,
@@ -248,6 +263,7 @@
           "first_change": null
         },
         {
+          "kind": "code",
           "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
           "left": {
             "start": 64,
@@ -391,6 +407,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 1,
             "samples": []
           }
@@ -424,6 +441,7 @@
       "ranges": [],
       "sections": [
         {
+          "kind": "metadata",
           "name": ".comment",
           "left": {
             "start": 2870,
@@ -438,6 +456,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_abbrev",
           "left": {
             "start": 663,
@@ -452,6 +471,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_aranges",
           "left": {
             "start": 1904,
@@ -466,6 +486,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_info",
           "left": {
             "start": 1050,
@@ -480,6 +501,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_line",
           "left": {
             "start": 2968,
@@ -494,6 +516,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_loc",
           "left": {
             "start": 186,
@@ -508,6 +531,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_ranges",
           "left": {
             "start": 1952,
@@ -522,6 +546,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_str",
           "left": {
             "start": 2064,
@@ -536,6 +561,7 @@
           "first_change": null
         },
         {
+          "kind": "other",
           "name": ".eh_frame",
           "left": {
             "start": 2920,
@@ -550,6 +576,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_aranges",
           "left": {
             "start": 5792,
@@ -564,6 +591,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_info",
           "left": {
             "start": 3728,
@@ -578,6 +606,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_line",
           "left": {
             "start": 5864,
@@ -592,6 +621,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".rela.eh_frame",
           "left": {
             "start": 5840,
@@ -606,6 +636,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".strtab",
           "left": {
             "start": 5888,
@@ -620,6 +651,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".symtab",
           "left": {
             "start": 3488,
@@ -634,6 +666,7 @@
           "first_change": null
         },
         {
+          "kind": "code",
           "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
           "left": {
             "start": 64,
@@ -777,6 +810,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           }
@@ -847,6 +881,7 @@
       ],
       "sections": [
         {
+          "kind": "code",
           "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
           "left": {
             "start": 64,
@@ -861,6 +896,7 @@
           "first_change": 53
         },
         {
+          "kind": "metadata",
           "name": ".comment",
           "left": {
             "start": 2870,
@@ -875,6 +911,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_abbrev",
           "left": {
             "start": 663,
@@ -889,6 +926,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_aranges",
           "left": {
             "start": 1904,
@@ -903,6 +941,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_info",
           "left": {
             "start": 1050,
@@ -917,6 +956,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_line",
           "left": {
             "start": 2968,
@@ -931,6 +971,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_loc",
           "left": {
             "start": 186,
@@ -945,6 +986,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_ranges",
           "left": {
             "start": 1952,
@@ -959,6 +1001,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_str",
           "left": {
             "start": 2064,
@@ -973,6 +1016,7 @@
           "first_change": null
         },
         {
+          "kind": "other",
           "name": ".eh_frame",
           "left": {
             "start": 2920,
@@ -987,6 +1031,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_aranges",
           "left": {
             "start": 5792,
@@ -1001,6 +1046,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_info",
           "left": {
             "start": 3728,
@@ -1015,6 +1061,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_line",
           "left": {
             "start": 5864,
@@ -1029,6 +1076,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".rela.eh_frame",
           "left": {
             "start": 5840,
@@ -1043,6 +1091,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".strtab",
           "left": {
             "start": 5888,
@@ -1057,6 +1106,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".symtab",
           "left": {
             "start": 3488,
@@ -1200,6 +1250,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           }
@@ -1217,7 +1268,7 @@
       "identical": false,
       "left": {
         "size": 7408,
-        "sha256": "0c4a4c912d312076486519edabe980f45bd114536dc222f7c76680635f25aaf0",
+        "sha256": "9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe",
         "format": "ELF 64",
         "warning": null
       },
@@ -4308,6 +4359,7 @@
       ],
       "sections": [
         {
+          "kind": "debug",
           "name": ".debug_str",
           "left": {
             "start": 2064,
@@ -4322,6 +4374,7 @@
           "first_change": 101
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_info",
           "left": {
             "start": 3792,
@@ -4336,6 +4389,7 @@
           "first_change": 160
         },
         {
+          "kind": "metadata",
           "name": ".comment",
           "left": {
             "start": 2938,
@@ -4350,6 +4404,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_line",
           "left": {
             "start": 3032,
@@ -4364,6 +4419,7 @@
           "first_change": null
         },
         {
+          "kind": "other",
           "name": ".eh_frame",
           "left": {
             "start": 2984,
@@ -4378,6 +4434,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_aranges",
           "left": {
             "start": 5856,
@@ -4392,6 +4449,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".rela.debug_line",
           "left": {
             "start": 5928,
@@ -4406,6 +4464,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".rela.eh_frame",
           "left": {
             "start": 5904,
@@ -4420,6 +4479,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".strtab",
           "left": {
             "start": 5952,
@@ -4434,6 +4494,7 @@
           "first_change": null
         },
         {
+          "kind": "metadata",
           "name": ".symtab",
           "left": {
             "start": 3552,
@@ -4448,6 +4509,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_abbrev",
           "left": {
             "start": 663,
@@ -4462,6 +4524,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_aranges",
           "left": {
             "start": 1904,
@@ -4476,6 +4539,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_info",
           "left": {
             "start": 1050,
@@ -4490,6 +4554,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_loc",
           "left": {
             "start": 186,
@@ -4504,6 +4569,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": ".debug_ranges",
           "left": {
             "start": 1952,
@@ -4518,6 +4584,7 @@
           "first_change": null
         },
         {
+          "kind": "code",
           "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
           "left": {
             "start": 64,
@@ -6114,9 +6181,11 @@
             "shifted": 65,
             "shifted_bytes": 83,
             "linked": 65,
+            "linked_file_bytes": 0,
             "changed_targets": 1,
             "samples": [
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -6152,6 +6221,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -6187,6 +6257,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -6222,6 +6293,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -6264,6 +6336,11 @@
         "linked_references": 65,
         "warnings": []
       }
+    },
+    "mapping_attribution": {
+      "string_table_bytes": 683,
+      "reference_bytes": 0,
+      "unexplained_bytes": 1779
     },
     "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
     "target": "x86_64-unknown-linux-musl",

@@ -73,6 +73,8 @@ after.different_bytes  = introduced.bytes + persisted.bytes + changed.bytes
 
 The code check compares executable sections by name and content between successive builds of each side. It uses `SHF_EXECINSTR` for ELF, and `__TEXT,__text` or either instruction attribute for Mach-O. An intact move is harmless to this check. A section added to or removed from the executable set counts as a change. No comparable layouts or an empty union gives `unavailable`. Matching section bytes cannot prove equivalent program behaviour.
 
+Calling `Verification::require_unchanged_code` records an optional check. It passes only with two unchanged results. A detected change takes priority over a missing result. Otherwise a missing code comparison gives `unavailable`. The CLI flag `--require-unchanged-code` combines this check with the after-pair verdict. Failure of either condition exits 1. The original comparisons and mismatch history stay the same.
+
 ## Following a reference
 
 [The DWARF reader](../src/dwarf.rs) uses `gimli` to walk compilation units and their abbreviation tables in little-endian Mach-O and ELF64 inputs. It records the file interval consumed by each string field. Direct `DW_FORM_strp` and `DW_FORM_line_strp` offsets resolve into the corresponding string section. Inline `DW_FORM_string` values live in the field itself. Resolved strings are compared as bytes and never copied into the report.
@@ -99,7 +101,23 @@ For an ordinary pair, a changed compilation directory, producer or unit name can
 
 Path evidence requires `DW_AT_comp_dir` to resolve to both complete build roots at matching file intervals. The original ranges must be complete and overlap the roots. Both rebuilt objects must resolve the field to `/build` and match byte for byte. Only the overlap is attributed. If the evidence is incomplete, the original differences stay unexplained.
 
+### Accounting for the mapping effect
+
+The demo compares Alpha with itself before and after path mapping. The file-offset breakdown requires a confirmed original root change and the exact string-table replacement described above. The responsible field must resolve to the full original and mapped directory intervals measured by the demo.
+
+- When both tables begin at the same file offset, subtract their length difference from the section-relative mismatch count. This leaves exactly the mismatches in their shared extent.
+- Count a linked reference's changed bytes only when its encoded field occupies the same interval in both files. For an explicit ELF relocation the addend interval takes the place of the field.
+- The remaining positional differences are unexplained. A moved table can have understood section-relative changes without accounting for a single equal-offset mismatch. These calculations cover the entire comparison, even when the range list is truncated.
+
+### Report interaction and CI
+
 [The renderers](../src/render.rs) use one serialisable report. The HTML embeds escaped JSON, assigns file-derived text through DOM text nodes, and loads no external resources. Reports contain no timing data or generation timestamps.
+
+[Investigation controls](../src/report/investigation.js) operate on retained data. The hex cursor indexes a maximum of 16 disclosed bytes per range and side. Zoom changes the visible interval on both tracks. File headers count as metadata. Gaps and trailing data fall under other bytes. A category filter includes a range if either side matches. File-offset counts and section-relative counts keep their original meaning.
+
+The fragment forms are `#BUILD/finding`, `#BUILD/range/START`, `#BUILD/field/INDEX` and `#BUILD/aligned/INDEX`. START is an absolute decimal file offset. Indices are zero-based positions in the report's menus. Use fragments with the exact same report. The reader validates the build, view and number before selecting a destination. Invalid links fall back to the default view.
+
+The [Markdown renderer](../src/render/markdown.rs) uses predefined labels, counts, offsets and known DWARF attribute names. Paths, section names, arbitrary explanations, digests and byte values are excluded. The CLI writes to stdout and never opens a CI service or summary file. The caller chooses the destination.
 
 ## JSON v1
 
@@ -114,6 +132,7 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `range_count`, `range_limit`, `omitted_ranges` | Total boundary-split runs, retention limit and excluded runs |
 | `ranges[]` | Each side is null past EOF or has `start`, `end`, `region` and an optional `preview` limited by `hex_byte_limit`. |
 | `sections[]` | Section name, nullable left and right bounds, status, relative mismatch count and nullable relative `first_change`. Status is `unchanged`, `moved`, `changed`, `moved_and_changed`, `added` or `removed`. |
+| `sections[].kind` | Added in 0.5.0. `code` takes precedence if either side is executable. `debug`, `metadata` and `other` use section-name conventions for display. |
 | `single_edit` | Null or an insertion or deletion with offset and length, transforming left to right |
 | `alignment` | Optional since 0.4.0. A bounded alignment independent of the positional ranges. `complete` is false when an unresolved span remains. `warning` is null for a complete result. |
 | `alignment.segments[]` | `kind` is `equal`, `insertion`, `deletion`, `replacement` or `unresolved`. Both `left` and `right` have `start` and `end`. An insertion has an empty left interval and a deletion has an empty right interval. |
@@ -125,10 +144,13 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `dwarf.references[]` | Per section, `compared` pairs, `changed_targets`, `shifted` references, `shifted_bytes` within the encoded offsets (including ELF addends), `linked` shifts and bounded `samples`. |
 | `dwarf.table_delta`, `dwarf.table_unit` | Signed right minus left table length and the unit whose directory accounts for the table change. Both are null without a match. Zero means the replacement preserves length. |
 | `dwarf.linked_references` | Sum of `linked` across all groups. Counts fields, including multiple references to one string. |
+| `dwarf.references[].linked_file_bytes` | Changed bytes in linked offset encodings at matching file intervals. `samples[].linked` records whether that particular shift matched the directory replacement. |
+| `verification.code_gate` | Present only when requested. `passed`, `changed` or `unavailable` describes the executable-section check independently of the after-pair verdict. |
 | `verification.outcome` | `identical` when both pairs match internally, `resolved` when only the after pair matches, `regressed` when only the before pair matches, or `still_different` when both differ. |
 | `verification.cleared`, `persisted`, `changed`, `introduced` | Each has exact `bytes` and `range_count`, the first `verification.range_limit` contiguous `ranges` (64) and `omitted_ranges`. |
 | `verification.left_code`, `right_code` | `status`, `sections_checked` and `changes` for each side of the rebuild. Each change uses the section diff format with `left` for before and `right` for after. |
 | `experiment` | Demo only. Compiler, target, shared flags, mapping, source hashes, change, full-string match intervals, observed root overlap and unexplained original byte count. |
 | `experiment.mapping_effect` | Additional comparison with ID `impact`. Keeps the three existing `comparisons` in their original order. |
+| `experiment.mapping_attribution` | `string_table_bytes`, `reference_bytes` and `unexplained_bytes` sum to `mapping_effect.different_bytes`. |
 
 All intervals are half-open. Add `first_change` to each present section's start to locate the first relative difference. If that sum equals the end of the shorter section, its contents ended there.

@@ -4,11 +4,11 @@
 
 Runs offline. Reads regular files. Never executes an input or runs a build command from a report.
 
-**New in 0.4** · Follow matching bytes across multiple insertions and deletions. Compare files larger than 256 MiB with `--stream`. On the [four-input benchmark](docs/measurements.md) with 64 MiB per input, peak memory fell from 258.06 MiB to 3.06 MiB.
+**New in 0.5** · [Trace a finding to the bytes](#investigate-a-difference) in an offline report. [Check your own builds in CI](#check-a-rebuild-in-ci) with a redacted job summary and an optional check for executable changes.
 
-[Verification report](examples/linux-x86_64/verify.html) · [Linux ELF](examples/linux-x86_64/report.html) · [macOS Mach-O](examples/macos-arm64/report.html) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
+[Verification report](examples/linux-x86_64/verify.html) · [CI summary](examples/linux-x86_64/verify.md) · [Linux ELF](examples/linux-x86_64/report.html) · [macOS Mach-O](examples/macos-arm64/report.html) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
 
-![The Linux verification report shows five cleared differences, no new differences and unchanged executable sections. The Before view follows the compilation directory through an ELF relocation.](examples/linux-x86_64/verify.png)
+![A 64-byte reduction in the debug string table shifts 101 references. The selected DW_AT_name field resolves to the same string at two different offsets.](examples/macos-arm64/report.png)
 
 ## Quick start
 
@@ -47,9 +47,57 @@ cargo run --locked --offline --release -j 2 -- demo --target x86_64-unknown-linu
 
 By default the demo uses the pinned compiler's host target. The accepted targets are Apple Silicon macOS and x86-64 or AArch64 Linux with GNU or musl. The compiler and requested Rust target must be installed locally. See [tested configurations](#scope-and-limits) for what has been exercised.
 
+## Investigate a difference
+
+Open the [macOS sample](examples/macos-arm64/report.html) locally. Select **Mapping effect** to see how a shorter build path can move data elsewhere in an object.
+
+1. Under **Debug evidence**, follow `DW_AT_comp_dir` through `__debug_str`. Select `__debug_info` to see a linked reference and both target offsets.
+2. Choose **Inspect differences** to zoom to the first retained mismatch touching that reference. The inspector looks for a relocation addend, then the encoded field, then the referenced string.
+3. Filter **Byte map** by code, debug information, metadata or other bytes. Counts cover retained ranges. A range that touches different categories on the two sides appears under both. **Zoom** keeps both files on the same absolute offset scale.
+4. Use **Link to field**, **Link to range**, **Link to span** or **Link to finding** to reopen a selection. Share just the fragment, such as `#impact/range/3467`, with someone who has the same report. A complete local file URL can reveal your directory name.
+
+For a local inspection with byte values, run the command below. It exits 1 for these differing inputs. Keep this report private if the bytes are sensitive.
+
+```sh
+target/release/bytewhy --html --bytes demo/alpha/original.o demo/bravo/original.o > local.html
+```
+
+Select a hex cell or use the arrow keys, Home and End to move both cursors. The preview covers up to 16 bytes of each retained range. The [screenshot](examples/hex-inspector.png) uses synthetic data. The checked-in reports omit paths and byte previews.
+
+## Check a rebuild in CI
+
+To check the demo locally, run
+
+```sh
+target/release/bytewhy verify --markdown --require-unchanged-code \
+  --before demo/alpha/original.o demo/bravo/original.o \
+  --after demo/alpha/mapped.o demo/bravo/mapped.o
+```
+
+With bytewhy on the runner's PATH, a GitHub Actions job can run the same check on four artifacts produced by your build steps. The [example summary](examples/linux-x86_64/verify.md) shows the counts and result. Appending to the summary file preserves the command's exit code.
+
+```yaml
+- name: Check rebuilt artifacts
+  run: |
+    bytewhy verify --stream --markdown --require-unchanged-code \
+      --before build-a/app build-b/app \
+      --after fixed-a/app fixed-b/app >> "$GITHUB_STEP_SUMMARY"
+```
+
+| Rebuilt pair | Executable sections from before to after | Default exit | With `--require-unchanged-code` |
+| --- | --- | ---: | ---: |
+| Identical | Unchanged on both sides | 0 | 0 |
+| Identical | Changed or unavailable on either side | 0 | 1 |
+| Different | Any result | 1 | 1 |
+| Input or comparison error | No result | 2 | 2 |
+
+To exercise the second row, pass `demo/bravo/changed.o` for **both** after arguments. The files match, but the code check catches the tab-width edit. For a two-input check, use `bytewhy compare --markdown A B`. The Markdown format omits paths, section names and byte values and rejects `--paths` and `--bytes`. The CLI only writes the summary to standard output.
+
+The [repository workflow](.github/workflows/ci.yml) runs on pushes to `main` and pull requests. It prepares the pinned toolchain and fetches locked dependencies, then runs offline Cargo checks and the controlled experiment on Linux and macOS. It checks the HTML in headless Chrome on Linux. It uploads no build artifacts.
+
 ### Read a verification report
 
-In the [sample](examples/linux-x86_64/verify.json), five differing positions became zero. Select **Before** to inspect the original mismatch, then **After** to compare the rebuilt files. **Inspect mismatch positions** links to the first offset of each retained range. Tab navigates controls, Enter activates buttons and arrow keys operate the menus.
+In the [sample](examples/linux-x86_64/verify.json) ([screenshot](examples/linux-x86_64/verify.png)), five differing positions became zero. Select **Before** to inspect the original mismatch, then **After** to compare the rebuilt files. **Inspect mismatch positions** links to the first offset of each retained range. Tab navigates controls, Enter activates buttons and arrow keys operate the menus.
 
 | Mismatch history | What happened at the same file offset |
 | --- | --- |
@@ -91,6 +139,8 @@ The control uses the same source filename during compilation. The demo saves the
 
 Replacing only the compilation directory reproduces the entire second `__debug_str` table, shrinking it from 870 to 806 bytes. All 101 offsets moved back by exactly 64 bytes and still point to the same strings. In **Inspect a field**, choose the first shifted `DW_AT_name`. Its target starts at 2965 in A and 2901 in B. Expand **String references** for the counts.
 
+At matching file offsets, **685** differing positions fall inside the shared extent of the replaced string table and **88** inside linked references that stayed in place. The other **1,421** positions lack a field-level explanation. The three Apple tables moved, so their section-relative counts do not enter that sum.
+
 Three sections moved without changing contents. The last 212 bytes also match when aligned to the end of each sample file. The report leaves changes in Mach-O headers and other bytes outside sections without a field-level explanation. The positional count depends on your build path.
 
 ### Follow the bytes that moved
@@ -109,7 +159,9 @@ The two 7,408-byte originals differ only at `[2233, 2238)` in `.debug_str`. In b
 
 Mapping both directories to `/build` produced two identical 7,344-byte objects. Changing the tab width still changed three bytes in the executable section at offsets 117, 144 and 172. **Mapping effect** shows a 68-byte reduction in string table size and 65 shifted references. Their addends account for 83 changed bytes inside `.rela.debug_info`. The referring `.debug_info` section stayed byte-identical. Eight sections moved intact. The report leaves other layout changes without a field-level explanation.
 
-The ELF sample also shows how to read a **Partial** alignment. It reaches the 64-edit limit. Select **Unresolved** to locate the span the search left open. The separate positional scan counted all 2,462 differences between the original and remapped Alpha objects.
+Of the 2,462 differing file positions in **Mapping effect**, 683 occur in the shared extent of the replaced string table. The relocation records moved, so the 83 changed addend bytes above do not explain equal-offset changes. The report leaves 1,779 positions unexplained.
+
+The ELF sample also shows how to read a **Partial** alignment. It reaches the 64-edit limit. Select **Unresolved** to locate the span the search left open.
 
 ### Verify independently
 
@@ -148,7 +200,7 @@ Paths and byte previews are omitted by default. Debug evidence shows field names
 
 ## Scope and limits
 
-- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The x86-64 Linux CLI and 50 tests also ran in an isolated local Linux container on Apple Silicon. Both CLIs produced byte-identical verification JSON for the ELF sample. Native Linux fixture compilation, AArch64 Linux and GNU targets remain untested.
+- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The x86-64 Linux CLI and 55 tests also ran in an isolated local Linux container on Apple Silicon. The Linux and macOS CLIs produced byte-identical verification JSON, HTML and Markdown for the same ELF inputs. The local container exercised the CLI on prebuilt fixtures. The local checks did not cover native Linux compilation, AArch64 Linux or GNU targets.
 - Section analysis covers thin 64-bit Mach-O and little-endian ELF64. Unsupported formats, sectionless ELF, ambiguous names and malformed layouts retain the byte scan with a warning. ELF32, universal binaries and archives have no section analysis.
 - DWARF analysis covers a subset of little-endian Mach-O and ELF debug information. It checks compilation directory, unit name, producer and direct string references. ELF supports selected x86-64 and AArch64 absolute RELA records. Unsupported encodings, unresolved string relocations and analysis limits produce warnings. The raw verdict remains available.
 - The scan reads 256 KiB per file at a time. Format analysis can cache up to 32 MiB of metadata per file, with a warning if that budget runs out. Parser state, alignment and the report also use memory. Sections, previews and alignment can require additional reads. Concurrent changes may go undetected.
@@ -174,10 +226,13 @@ diffoscope demo/bravo/mapped.o demo/bravo/changed.o
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -j 2 -- -D warnings
 cargo test --locked --offline -j 2 -- --test-threads=2
+cargo build --locked --offline --release -j 2
 python3 -B scripts/test_benchmark.py
+python3 -B scripts/check_rebuild.py target/release/bytewhy
+python3 -B scripts/test_report.py target/release/bytewhy --browser google-chrome
 ```
 
-To reproduce the [measurements](docs/measurements.md), run `python3 -B scripts/benchmark.py --sizes 8 64 320 --runs 5`. Only the benchmark and its smoke test require Python.
+To reproduce the [measurements](docs/measurements.md), run `python3 -B scripts/benchmark.py --sizes 8 64 320 --runs 5`. The development scripts use the Python standard library. For the HTML check, pass an installed Chrome or Chromium executable to `--browser`. The Rust library and CLI need neither Python nor a browser.
 
 The suite covers raw ranges, ELF and Mach-O layouts, DWARF fields, relocations, Apple lookup tables, malformed inputs, privacy, HTML escaping, exit codes and all four verification outcomes. Apple Silicon runs the native experiment tests. The Linux fixture test needs the pinned `x86_64-unknown-linux-musl` target and skips the build if it is absent.
 

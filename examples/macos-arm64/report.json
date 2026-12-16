@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.4.0",
+  "tool_version": "0.5.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "c46d4aa6702422a7c184250a8c9cac6aeb262699e4535df26d507edac2aca774",
+        "sha256": "1953732e8bce100e03d8fafcb661411357966f616b710151ab45559ba8f7be31",
         "format": "Mach-O 64",
         "warning": null
       },
       "right": {
         "size": 5584,
-        "sha256": "d43b51865f4aa0484d9382ef049cdaa068f525110babad58b96c9d239e84b2f9",
+        "sha256": "7eacca0c8ff3364b21c638199516ab5a357dd66633796c45208f0708e81cd920",
         "format": "Mach-O 64",
         "warning": null
       },
@@ -38,6 +38,7 @@
       ],
       "sections": [
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_str",
           "left": {
             "start": 2794,
@@ -52,6 +53,7 @@
           "first_change": 165
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_names",
           "left": {
             "start": 3664,
@@ -66,6 +68,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_namespac",
           "left": {
             "start": 3956,
@@ -80,6 +83,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_objc",
           "left": {
             "start": 3920,
@@ -94,6 +98,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_types",
           "left": {
             "start": 4324,
@@ -108,6 +113,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_abbrev",
           "left": {
             "start": 1461,
@@ -122,6 +128,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_aranges",
           "left": {
             "start": 2746,
@@ -136,6 +143,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_frame",
           "left": {
             "start": 4864,
@@ -150,6 +158,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_info",
           "left": {
             "start": 1868,
@@ -164,6 +173,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_line",
           "left": {
             "start": 4912,
@@ -178,6 +188,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_loc",
           "left": {
             "start": 1240,
@@ -192,6 +203,7 @@
           "first_change": null
         },
         {
+          "kind": "code",
           "name": "__TEXT,__text",
           "left": {
             "start": 1192,
@@ -311,6 +323,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 1,
             "samples": []
           },
@@ -320,6 +333,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -329,6 +343,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -338,6 +353,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           }
@@ -371,6 +387,7 @@
       "ranges": [],
       "sections": [
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_names",
           "left": {
             "start": 3600,
@@ -385,6 +402,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_namespac",
           "left": {
             "start": 3892,
@@ -399,6 +417,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_objc",
           "left": {
             "start": 3856,
@@ -413,6 +432,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_types",
           "left": {
             "start": 4260,
@@ -427,6 +447,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_abbrev",
           "left": {
             "start": 1461,
@@ -441,6 +462,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_aranges",
           "left": {
             "start": 2746,
@@ -455,6 +477,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_frame",
           "left": {
             "start": 4800,
@@ -469,6 +492,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_info",
           "left": {
             "start": 1868,
@@ -483,6 +507,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_line",
           "left": {
             "start": 4848,
@@ -497,6 +522,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_loc",
           "left": {
             "start": 1240,
@@ -511,6 +537,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_str",
           "left": {
             "start": 2794,
@@ -525,6 +552,7 @@
           "first_change": null
         },
         {
+          "kind": "code",
           "name": "__TEXT,__text",
           "left": {
             "start": 1192,
@@ -644,6 +672,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -653,6 +682,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -662,6 +692,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -671,6 +702,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           }
@@ -717,6 +749,7 @@
       ],
       "sections": [
         {
+          "kind": "code",
           "name": "__TEXT,__text",
           "left": {
             "start": 1192,
@@ -731,6 +764,7 @@
           "first_change": 8
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_names",
           "left": {
             "start": 3600,
@@ -745,6 +779,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_namespac",
           "left": {
             "start": 3892,
@@ -759,6 +794,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_objc",
           "left": {
             "start": 3856,
@@ -773,6 +809,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_types",
           "left": {
             "start": 4260,
@@ -787,6 +824,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_abbrev",
           "left": {
             "start": 1461,
@@ -801,6 +839,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_aranges",
           "left": {
             "start": 2746,
@@ -815,6 +854,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_frame",
           "left": {
             "start": 4800,
@@ -829,6 +869,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_info",
           "left": {
             "start": 1868,
@@ -843,6 +884,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_line",
           "left": {
             "start": 4848,
@@ -857,6 +899,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_loc",
           "left": {
             "start": 1240,
@@ -871,6 +914,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_str",
           "left": {
             "start": 2794,
@@ -990,6 +1034,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -999,6 +1044,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -1008,6 +1054,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           },
@@ -1017,6 +1064,7 @@
             "shifted": 0,
             "shifted_bytes": 0,
             "linked": 0,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": []
           }
@@ -1034,7 +1082,7 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "c46d4aa6702422a7c184250a8c9cac6aeb262699e4535df26d507edac2aca774",
+        "sha256": "1953732e8bce100e03d8fafcb661411357966f616b710151ab45559ba8f7be31",
         "format": "Mach-O 64",
         "warning": null
       },
@@ -4125,6 +4173,7 @@
       ],
       "sections": [
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_str",
           "left": {
             "start": 2794,
@@ -4139,6 +4188,7 @@
           "first_change": 101
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_info",
           "left": {
             "start": 1868,
@@ -4153,6 +4203,7 @@
           "first_change": 43
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_types",
           "left": {
             "start": 4324,
@@ -4167,6 +4218,7 @@
           "first_change": 232
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_namespac",
           "left": {
             "start": 3956,
@@ -4181,6 +4233,7 @@
           "first_change": 176
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_names",
           "left": {
             "start": 3664,
@@ -4195,6 +4248,7 @@
           "first_change": 128
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__apple_objc",
           "left": {
             "start": 3920,
@@ -4209,6 +4263,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_frame",
           "left": {
             "start": 4864,
@@ -4223,6 +4278,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_line",
           "left": {
             "start": 4912,
@@ -4237,6 +4293,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_abbrev",
           "left": {
             "start": 1461,
@@ -4251,6 +4308,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_aranges",
           "left": {
             "start": 2746,
@@ -4265,6 +4323,7 @@
           "first_change": null
         },
         {
+          "kind": "debug",
           "name": "__DWARF,__debug_loc",
           "left": {
             "start": 1240,
@@ -4279,6 +4338,7 @@
           "first_change": null
         },
         {
+          "kind": "code",
           "name": "__TEXT,__text",
           "left": {
             "start": 1192,
@@ -5323,9 +5383,11 @@
             "shifted": 65,
             "shifted_bytes": 88,
             "linked": 65,
+            "linked_file_bytes": 88,
             "changed_targets": 1,
             "samples": [
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -5353,6 +5415,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -5380,6 +5443,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "DW_AT_name",
                 "left": {
                   "field": {
@@ -5407,6 +5471,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "DW_AT_linkage_name",
                 "left": {
                   "field": {
@@ -5441,9 +5506,11 @@
             "shifted": 8,
             "shifted_bytes": 11,
             "linked": 8,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": [
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5471,6 +5538,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5498,6 +5566,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5525,6 +5594,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5559,9 +5629,11 @@
             "shifted": 12,
             "shifted_bytes": 16,
             "linked": 12,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": [
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5589,6 +5661,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5616,6 +5689,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5643,6 +5717,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5677,9 +5752,11 @@
             "shifted": 16,
             "shifted_bytes": 18,
             "linked": 16,
+            "linked_file_bytes": 0,
             "changed_targets": 0,
             "samples": [
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5707,6 +5784,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5734,6 +5812,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5761,6 +5840,7 @@
                 }
               },
               {
+                "linked": true,
                 "name": "Apple string offset",
                 "left": {
                   "field": {
@@ -5795,6 +5875,11 @@
         "linked_references": 101,
         "warnings": []
       }
+    },
+    "mapping_attribution": {
+      "string_table_bytes": 685,
+      "reference_bytes": 88,
+      "unexplained_bytes": 1421
     },
     "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5",
     "target": "aarch64-apple-darwin",

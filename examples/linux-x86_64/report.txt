@@ -3,8 +3,8 @@ original  DIFFERENT  5 differing bytes in 1 range
   confirmed  The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical.
   Unit 1  DW_AT_comp_dir   A [1076..1080) via RELA addend [3904..3912) → [2164..2238)   B [1076..1080) via RELA addend [3904..3912) → [2164..2238)
   .debug_str  +0 B   0 linked references   0 sections moved intact
-  A  7408 B  ELF 64  SHA-256 0c4a4c912d312076486519edabe980f45bd114536dc222f7c76680635f25aaf0
-  B  7408 B  ELF 64  SHA-256 d17846015c8ca35f7bbe1a6aef7ae42c52bc3f2f02fcaa123202ed86b9e9efd4
+  A  7408 B  ELF 64  SHA-256 9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe
+  B  7408 B  ELF 64  SHA-256 a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802
   .debug_str  changed  A [2064..2938)  B [2064..2938)  5 differing section bytes
   A [2233..2238) .debug_str  |  B [2233..2238) .debug_str
 
@@ -36,7 +36,7 @@ impact  DIFFERENT  2462 differing bytes in 663 ranges
     replacement  A [2165..2238)  B [2165..2170)
     insertion  A [2984..2984)  B [2916..2920)
     Further aligned ranges in JSON and HTML.
-  A  7408 B  ELF 64  SHA-256 0c4a4c912d312076486519edabe980f45bd114536dc222f7c76680635f25aaf0
+  A  7408 B  ELF 64  SHA-256 9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe
   B  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
   .debug_str  changed  A [2064..2938)  B [2064..2870)  751 differing section bytes
   .rela.debug_info  moved_and_changed  A [3792..5856)  B [3728..5792)  83 differing section bytes
@@ -60,6 +60,7 @@ impact  DIFFERENT  2462 differing bytes in 663 ranges
 
 Root strings   [2164..2238) → mapped [2164..2170)
 Differences inside root strings   5 B     Unexplained   0 B
+Mapping effect at equal offsets   683 B in the replaced table   0 B in linked references   1779 B unexplained
 rustc 1.100.0 (0ef1bc386 2026-11-09)  x86_64-unknown-linux-musl
 rustc --crate-name meter --crate-type lib --edition 2024 --emit obj --target x86_64-unknown-linux-musl -Cdebuginfo=2 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -o meter.o fixture.rs
 Rebuild adds --remap-path-prefix=<root>=/build. In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.
