@@ -4,6 +4,8 @@
 
 Runs offline. Reads regular files. Never executes an input or runs a build command from a report.
 
+**New in 0.4** · Follow matching bytes across multiple insertions and deletions. Compare files larger than 256 MiB with `--stream`. On the [four-input benchmark](docs/measurements.md) with 64 MiB per input, peak memory fell from 258.06 MiB to 3.06 MiB.
+
 [Verification report](examples/linux-x86_64/verify.html) · [Linux ELF](examples/linux-x86_64/report.html) · [macOS Mach-O](examples/macos-arm64/report.html) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
 
 ![The Linux verification report shows five cleared differences, no new differences and unchanged executable sections. The Before view follows the compilation directory through an ELF relocation.](examples/linux-x86_64/verify.png)
@@ -21,6 +23,12 @@ target/release/bytewhy verify --html \
 ```
 
 Keep A and B in the same order. The compare command exits 1 when the files differ. `verify` exits **0 if the rebuilt pair matches**, **1 if it differs** and **2 on error**. A code change on either side is reported separately, even when the rebuilt pair matches. Use `--json` for structured output or omit the format for a terminal summary. Choose a fresh output file because shell redirection truncates its destination.
+
+Both commands read in blocks by default. Add `--stream` to raise the per-file size limit from 256 MiB to 1 TiB. Wait for builds to finish before comparing files.
+
+```sh
+target/release/bytewhy compare --stream --html build-a/app build-b/app > comparison.html
+```
 
 ### Try it with the included fixture
 
@@ -85,6 +93,14 @@ Replacing only the compilation directory reproduces the entire second `__debug_s
 
 Three sections moved without changing contents. The last 212 bytes also match when aligned to the end of each sample file. The report leaves changes in Mach-O headers and other bytes outside sections without a field-level explanation. The positional count depends on your build path.
 
+### Follow the bytes that moved
+
+Choose **Mapping effect** in the [macOS report](examples/macos-arm64/report.html) and scroll to **Aligned ranges**. The longest shifted match is selected first. All 828 bytes at `[2964, 3792)` in A appear at `[2900, 3728)` in B. Use the menu or arrow buttons to step through adjacent matches and edits.
+
+![A pair of aligned file tracks. A block of 828 matching bytes begins 64 bytes earlier in B.](examples/macos-arm64/alignment.png)
+
+This alignment finds 2,311 matching bytes at shifted offsets. A byte can still match another byte at its original offset, especially in repeated data. Subtracting 2,311 from the 2,194 positional differences would give a meaningless count. Only the original equal-offset comparison determines file identity.
+
 ### Linux x86-64 ELF
 
 [HTML](examples/linux-x86_64/report.html) · [JSON](examples/linux-x86_64/report.json) · [Terminal](examples/linux-x86_64/report.txt) · [Verification summary](examples/linux-x86_64/verify.txt)
@@ -92,6 +108,8 @@ Three sections moved without changing contents. The last 212 bytes also match wh
 The two 7,408-byte originals differ only at `[2233, 2238)` in `.debug_str`. In both, the directory field at `[1076, 1080)` contains four zero bytes. The corresponding `.rela.debug_info` record supplies the actual offset. Its addend at `[3904, 3912)` is 100, measured from the string table start at 2064. The resulting directory spans `[2164, 2238)`.
 
 Mapping both directories to `/build` produced two identical 7,344-byte objects. Changing the tab width still changed three bytes in the executable section at offsets 117, 144 and 172. **Mapping effect** shows a 68-byte reduction in string table size and 65 shifted references. Their addends account for 83 changed bytes inside `.rela.debug_info`. The referring `.debug_info` section stayed byte-identical. Eight sections moved intact. The report leaves other layout changes without a field-level explanation.
+
+The ELF sample also shows how to read a **Partial** alignment. It reaches the 64-edit limit. Select **Unresolved** to locate the span the search left open. The separate positional scan counted all 2,462 differences between the original and remapped Alpha objects.
 
 ### Verify independently
 
@@ -130,11 +148,11 @@ Paths and byte previews are omitted by default. Debug evidence shows field names
 
 ## Scope and limits
 
-- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The x86-64 Linux CLI and 37 tests also ran in an isolated local Linux container on Apple Silicon. Both CLIs produced byte-identical verification JSON for the ELF sample. Native Linux fixture compilation, AArch64 Linux and GNU targets remain untested.
+- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The x86-64 Linux CLI and 50 tests also ran in an isolated local Linux container on Apple Silicon. Both CLIs produced byte-identical verification JSON for the ELF sample. Native Linux fixture compilation, AArch64 Linux and GNU targets remain untested.
 - Section analysis covers thin 64-bit Mach-O and little-endian ELF64. Unsupported formats, sectionless ELF, ambiguous names and malformed layouts retain the byte scan with a warning. ELF32, universal binaries and archives have no section analysis.
 - DWARF analysis covers a subset of little-endian Mach-O and ELF debug information. It checks compilation directory, unit name, producer and direct string references. ELF supports selected x86-64 and AArch64 absolute RELA records. Unsupported encodings, unresolved string relocations and analysis limits produce warnings. The raw verdict remains available.
-- Each regular file can be up to 256 MiB. Comparisons hold two inputs in memory and verification holds four, up to 1 GiB of input buffers. Compare stable files after the build completes.
-- Positions are zero-based and end-exclusive. Insertions can shift many bytes. A separate single-edit explanation appears when one insertion or deletion aligns the entire suffix. There is no general edit-distance solver.
+- The scan reads 256 KiB per file at a time. Format analysis can cache up to 32 MiB of metadata per file, with a warning if that budget runs out. Parser state, alignment and the report also use memory. Sections, previews and alignment can require additional reads. Concurrent changes may go undetected.
+- Positions are zero-based and end-exclusive. A single insertion or deletion can align an entire suffix. For more complex changes, bytewhy looks for matching spans and shows one possible alignment. Repeated data can admit several. The search stops after 64 edits or when no anchor is found in the next 16 KiB. Unresolved spans remain visible.
 - The scan counts every mismatch. Terminal output lists eight ranges at most. JSON and HTML keep up to 256 including the largest, with exact totals and an omission count. Verification also retains the first 64 runs per history category with exact totals.
 - See the [architecture and JSON contract](docs/architecture.md) for matching rules and [measured runtime and memory](docs/measurements.md) for the cost of scanning a fragmented pair.
 
@@ -156,7 +174,10 @@ diffoscope demo/bravo/mapped.o demo/bravo/changed.o
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -j 2 -- -D warnings
 cargo test --locked --offline -j 2 -- --test-threads=2
+python3 -B scripts/test_benchmark.py
 ```
+
+To reproduce the [measurements](docs/measurements.md), run `python3 -B scripts/benchmark.py --sizes 8 64 320 --runs 5`. Only the benchmark and its smoke test require Python.
 
 The suite covers raw ranges, ELF and Mach-O layouts, DWARF fields, relocations, Apple lookup tables, malformed inputs, privacy, HTML escaping, exit codes and all four verification outcomes. Apple Silicon runs the native experiment tests. The Linux fixture test needs the pinned `x86_64-unknown-linux-musl` target and skips the build if it is absent.
 

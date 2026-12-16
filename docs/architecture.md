@@ -15,7 +15,17 @@ assert!(json.contains("insertion"));
 assert!(html.starts_with("<!doctype html>"));
 ```
 
-[The library](../src/lib.rs) also exposes `compare_files` for two regular files. It checks file type and length, reads each file once per comparison, and reports a size change during reading as an error. Concurrent edits of the same length can go undetected. SHA-256 identifies the captured inputs. A direct byte scan decides equality.
+## Reading files
+
+[The library](../src/lib.rs) exposes `compare_files` and `verify_files` with a 256 MiB limit per regular file. The CLI flag `--stream` selects `compare_files_streaming` or `verify_files_streaming`, raising that limit to 1 TiB per input on 64-bit hosts. All four entry points use the same [block reader](../src/input.rs). The slice APIs borrow their inputs directly.
+
+The reader feeds each file's SHA-256 calculation and the positional comparison from the same 256 KiB blocks. Verification also updates mismatch history while all four blocks are available. A mismatch can continue across block boundaries. The direct byte scan decides equality.
+
+Format readers use a per-file cache for up to 32 MiB of requested metadata. Distinct offset and length pairs count separately, even if their intervals overlap. The reader checks the budget before allocation and reports partial analysis in the file warning when it runs out. Parser structures, alignment buffers and report state use additional memory. Slice inputs need no metadata cache.
+
+Section comparisons, code checks, alignment and optional previews can read parts of a file again. The reader checks the open file's length and, when available, modification time against the initial values. A detected change or read failure returns an error. There is no atomic snapshot across files. A concurrent change that preserves those values can evade the check. Compare stable files.
+
+## Section layouts
 
 [Layout parsing](../src/layout.rs) uses the low-level Mach-O reader in `object`. It consumes the declared load commands, validates file-backed section bounds and rejects overlaps or ambiguous names. Header and load commands, inter-section gaps and trailing data complete the partition. A gap may contain non-padding data. Trailing bytes can include symbols or relocations. The parser does not validate those structures. Empty and zero-fill sections contribute no file bytes.
 
@@ -29,11 +39,21 @@ Mach-O section matching uses the exact segment and section names. Names must be 
 
 A second comparison starts at each matched section's own offset. Identical contents at different offsets count as a move. This can produce many positional differences and zero section-relative differences. Never add the two counts. No bytes are stripped or normalised.
 
-The positional scan takes linear time. The file API keeps the two buffers and bounded report state. The slice API borrows its inputs. The first 256 runs are retained unless a later run is strictly larger than every previous run, in which case it replaces the last retained run. Ties prefer the earliest largest run.
+The positional scan takes linear time. The first 256 runs are retained unless a later run is strictly larger than every previous run, in which case it replaces the last retained run. Ties prefer the earliest largest run.
+
+## Finding shifted matches
+
+[Alignment](../src/alignment.rs) starts with the common prefix and a non-overlapping common suffix. When the lengths differ, it checks the suffix from the ends of both files in blocks. A lone insertion or deletion is reported in `single_edit`. Otherwise the search works inwards from the start of the remaining interval.
+
+1. When each remaining side is at most 256 bytes long, a longest common subsequence gives exact byte matches. Ties skip the left byte first.
+2. For a larger interval, search for identical 16-byte anchors starting up to 16 KiB ahead on each side. Use full byte strings as keys. Pick the smallest combined skip, then the earliest left offset. Extend the match by direct comparison across block boundaries.
+3. Classify intervening data as an insertion, deletion or replacement. Stop at 64 edits or when no anchor is available. Keep the unresolved interior and any verified suffix in the result.
+
+The segments cover both files in order. Each equal segment contains byte-identical data. A complete alignment can still be ambiguous or use more edits than another valid alignment. To reduce noise, complete results appear only when a match shifts, and equal-size files need at least two matched bytes at shifted offsets. Partial results always include a warning. Alignment never changes the raw count, executable-section checks, finding status or exit code.
 
 ## Verifying a rebuild
 
-[The verifier](../src/verify.rs) exposes `verify_files` and `verify_bytes`. Each argument is read once. Its bytes supply both the within-pair comparison and the same-side code check. Captures are sequential. Concurrent writes can invalidate the comparison.
+[The verifier](../src/verify.rs) compares two pairs in the same order. Before A and after A must refer to the same side of the experiment, and likewise for B.
 
 ```rust
 use bytewhy::{Options, verify_bytes};
@@ -42,7 +62,7 @@ assert_eq!(report.verification.as_ref().unwrap().cleared.bytes, 1);
 assert!(report.comparisons[1].identical);
 ```
 
-A separate pass compares the ordered pair of bytes at each position before and after rebuilding. EOF is a distinct value. Matching positions in both pairs are ignored. The pass uses all input bytes, including mismatches omitted from the retained lists. Two identities hold even when both lengths change.
+The scan compares the ordered pair of bytes at each position before and after rebuilding. EOF is a distinct value. Matching positions in both pairs are ignored. History uses all input bytes, including mismatches omitted from the retained lists. Two identities hold even when both lengths change.
 
 ```text
 before.different_bytes = cleared.bytes + persisted.bytes + changed.bytes
@@ -95,6 +115,10 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `ranges[]` | Each side is null past EOF or has `start`, `end`, `region` and an optional `preview` limited by `hex_byte_limit`. |
 | `sections[]` | Section name, nullable left and right bounds, status, relative mismatch count and nullable relative `first_change`. Status is `unchanged`, `moved`, `changed`, `moved_and_changed`, `added` or `removed`. |
 | `single_edit` | Null or an insertion or deletion with offset and length, transforming left to right |
+| `alignment` | Optional since 0.4.0. A bounded alignment independent of the positional ranges. `complete` is false when an unresolved span remains. `warning` is null for a complete result. |
+| `alignment.segments[]` | `kind` is `equal`, `insertion`, `deletion`, `replacement` or `unresolved`. Both `left` and `right` have `start` and `end`. An insertion has an empty left interval and a deletion has an empty right interval. |
+| `alignment.matched_bytes`, `alignment.shifted_bytes` | Total length of equal segments, and the subset where the two starting offsets differ. Each match counts once. |
+| `alignment.edit_count` | Number of insertions, deletions and replacements in this alignment. Search parameters are `edit_limit`, `anchor_bytes` and `lookahead_bytes`. |
 | `finding` | Status of `observation`, `hypothesis`, `confirmed` or `unexplained`, and a human-readable explanation. A DWARF hypothesis can include `subject`, `alternative` and `verification`. |
 | `dwarf` | Optional per comparison. Unit count, paired attributes, reference groups, nullable `text_identical`, count of intact moves and warnings. `text_identical` covers `__TEXT,__text` on Mach-O and executable section bytes on ELF. |
 | `dwarf.attributes[]` | One-based unit, field name, whether its string changed and a location per side. Each location includes the encoded `field`, resolved `string` excluding NUL, target `section` and section-relative string `offset` and optional `relocation` interval for an explicit ELF addend. |

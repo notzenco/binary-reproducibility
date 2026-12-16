@@ -3,8 +3,8 @@ original  DIFFERENT  5 differing bytes in 1 range
   confirmed  The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical.
   Unit 1  DW_AT_comp_dir   A [1894..1898) → [2894..2964)   B [1894..1898) → [2894..2964)
   __debug_str  +0 B   0 linked references   0 sections moved intact
-  A  5584 B  Mach-O 64  SHA-256 15eb03a229ae790109ec1979918c39f08da484a0d0684d3c0771b93d5081609c
-  B  5584 B  Mach-O 64  SHA-256 cd9a33cd600d68726466898f3db7bc98fb4c9ad8889c1490bdf4087488cba62e
+  A  5584 B  Mach-O 64  SHA-256 c46d4aa6702422a7c184250a8c9cac6aeb262699e4535df26d507edac2aca774
+  B  5584 B  Mach-O 64  SHA-256 d43b51865f4aa0484d9382ef049cdaa068f525110babad58b96c9d239e84b2f9
   __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3664)  5 differing section bytes
   A [2959..2964) __DWARF,__debug_str  |  B [2959..2964) __DWARF,__debug_str
 
@@ -34,7 +34,12 @@ impact  DIFFERENT  2194 differing bytes in 347 ranges
     Apple string offset   A [4132..4136) → [2970..2973)   B [4068..4072) → [2906..2909)
   __DWARF,__apple_types   16 shifted, 16 linked, 18 changed offset bytes
     Apple string offset   A [4556..4560) → [3623..3628)   B [4492..4496) → [3559..3564)
-  A  5584 B  Mach-O 64  SHA-256 15eb03a229ae790109ec1979918c39f08da484a0d0684d3c0771b93d5081609c
+  Alignment  41 edits, 4541 bytes matched, 2311 matched at shifted offsets
+    replacement  A [64..81)  B [64..81)
+    replacement  A [400..402)  B [400..402)
+    replacement  A [480..481)  B [480..481)
+    Further aligned ranges in JSON and HTML.
+  A  5584 B  Mach-O 64  SHA-256 c46d4aa6702422a7c184250a8c9cac6aeb262699e4535df26d507edac2aca774
   B  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
   __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3600)  749 differing section bytes
   __DWARF,__debug_info  changed  A [1868..2746)  B [1868..2746)  88 differing section bytes

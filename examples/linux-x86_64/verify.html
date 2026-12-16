@@ -192,6 +192,18 @@ footer{padding:8px 0 32px}
   #history strong{font-size:21px}
   #codeChecks{grid-template-columns:1fr}
 }
+#alignmentStats{color:var(--quiet);margin-top:6px}
+#alignmentMap{margin:20px 0}
+#alignmentMap .track{background:transparent}
+#alignmentMap .aligned{background:#b8cec4}
+#alignmentMap .gap{background:var(--amber)}
+#alignmentMap .unknown{background:repeating-linear-gradient(125deg,#f1f4f2 0 3px,#abbab5 3px 5px)}
+#alignmentMap .selected{background:var(--forest);outline:2px solid white;min-width:3px;top:-3px;height:calc(100% + 6px);z-index:1;border-radius:2px}
+.align-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-bottom:14px}
+@media(max-width:560px){
+  .align-controls{grid-template-columns:1fr;gap:8px}
+  .align-controls .arrows{justify-content:end}
+}
 </style>
 </head>
 <body>
@@ -271,6 +283,26 @@ footer{padding:8px 0 32px}
     </div>
     <p class="hint" id="hint"></p>
   </section>
+  <section class="panel" id="alignment" aria-labelledby="alignmentTitle" hidden>
+    <div class="head">
+      <h2 id="alignmentTitle">Aligned ranges</h2>
+      <span id="alignmentStatus" class="eyebrow"></span>
+    </div>
+    <p id="alignmentStats"></p>
+    <div id="alignmentMap" aria-hidden="true"></div>
+    <div class="align-controls">
+      <label>Aligned range<select id="alignmentRange"></select></label>
+      <div class="arrows">
+        <button id="alignPrev" aria-label="Previous aligned range">←</button>
+        <button id="alignNext" aria-label="Next aligned range">→</button>
+      </div>
+    </div>
+    <div aria-live="polite">
+      <div class="sides" id="alignmentSides"></div>
+      <p class="hint" id="alignmentNote"></p>
+    </div>
+    <p class="hint">One possible alignment. Equal ranges were checked byte for byte. Repeated data can admit other alignments. The raw comparison above always uses equal file offsets.</p>
+  </section>
   <section class="panel" aria-labelledby="filesTitle">
     <div class="head"><h2 id="filesTitle">File fingerprints</h2><span class="eyebrow">SHA-256</span></div>
     <div id="files"></div>
@@ -281,7 +313,7 @@ footer{padding:8px 0 32px}
   </details>
   <footer>Byte offsets start at zero. The end of each interval is excluded. Equality applies only to the two files shown.</footer>
 </main>
-<script type="application/json" id="report">{"tool_version":"0.3.0","schema_version":1,"comparisons":[{"id":"before","identical":false,"left":{"size":7408,"sha256":"b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f","format":"ELF 64","warning":null},"right":{"size":7408,"sha256":"812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d","format":"ELF 64","warning":null},"different_bytes":5,"range_count":1,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[{"left":{"start":2233,"end":2238,"region":".debug_str"},"right":{"start":2233,"end":2238,"region":".debug_str"}}],"sections":[{"name":".debug_str","left":{"start":2064,"end":2938},"right":{"start":2064,"end":2938},"status":"changed","different_bytes":5,"first_change":169},{"name":".comment","left":{"start":2938,"end":2984},"right":{"start":2938,"end":2984},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":3032,"end":3546},"right":{"start":3032,"end":3546},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2984,"end":3032},"right":{"start":2984,"end":3032},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5856,"end":5904},"right":{"start":5856,"end":5904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3792,"end":5856},"right":{"start":3792,"end":5856},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5928,"end":5952},"right":{"start":5928,"end":5952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5904,"end":5928},"right":{"start":5904,"end":5928},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5952,"end":6189},"right":{"start":5952,"end":6189},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3552,"end":3792},"right":{"start":3552,"end":3792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"hypothesis","explanation":"Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.","subject":"DW_AT_comp_dir","alternative":"A different build root or a different path mapping can change this value.","verification":"Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}}},{"unit":1,"name":"DW_AT_comp_dir","changed":true,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":1,"samples":[]}],"table_delta":0,"table_unit":1,"linked_references":0,"warnings":[]}},{"id":"after","identical":true,"left":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"different_bytes":0,"range_count":0,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[],"sections":[{"name":".comment","left":{"start":2870,"end":2916},"right":{"start":2870,"end":2916},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":2968,"end":3482},"right":{"start":2968,"end":3482},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_str","left":{"start":2064,"end":2870},"right":{"start":2064,"end":2870},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2920,"end":2968},"right":{"start":2920,"end":2968},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5792,"end":5840},"right":{"start":5792,"end":5840},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3728,"end":5792},"right":{"start":3728,"end":5792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5864,"end":5888},"right":{"start":5864,"end":5888},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5840,"end":5864},"right":{"start":5840,"end":5864},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5888,"end":6125},"right":{"start":5888,"end":6125},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3488,"end":3728},"right":{"start":3488,"end":3728},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"observation","explanation":"Every byte matches in this pair. Other environments were not tested."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":false,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":0,"samples":[]}],"table_delta":null,"table_unit":null,"linked_references":0,"warnings":[]}}],"verification":{"outcome":"resolved","cleared":{"bytes":5,"range_count":1,"omitted_ranges":0,"ranges":[{"start":2233,"end":2238}]},"persisted":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"changed":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"introduced":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"range_limit":64,"left_code":{"status":"unchanged","sections_checked":1,"changes":[]},"right_code":{"status":"unchanged","sections_checked":1,"changes":[]}}}</script>
+<script type="application/json" id="report">{"tool_version":"0.4.0","schema_version":1,"comparisons":[{"id":"before","identical":false,"left":{"size":7408,"sha256":"0c4a4c912d312076486519edabe980f45bd114536dc222f7c76680635f25aaf0","format":"ELF 64","warning":null},"right":{"size":7408,"sha256":"d17846015c8ca35f7bbe1a6aef7ae42c52bc3f2f02fcaa123202ed86b9e9efd4","format":"ELF 64","warning":null},"different_bytes":5,"range_count":1,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[{"left":{"start":2233,"end":2238,"region":".debug_str"},"right":{"start":2233,"end":2238,"region":".debug_str"}}],"sections":[{"name":".debug_str","left":{"start":2064,"end":2938},"right":{"start":2064,"end":2938},"status":"changed","different_bytes":5,"first_change":169},{"name":".comment","left":{"start":2938,"end":2984},"right":{"start":2938,"end":2984},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":3032,"end":3546},"right":{"start":3032,"end":3546},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2984,"end":3032},"right":{"start":2984,"end":3032},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5856,"end":5904},"right":{"start":5856,"end":5904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3792,"end":5856},"right":{"start":3792,"end":5856},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5928,"end":5952},"right":{"start":5928,"end":5952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5904,"end":5928},"right":{"start":5904,"end":5928},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5952,"end":6189},"right":{"start":5952,"end":6189},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3552,"end":3792},"right":{"start":3552,"end":3792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"hypothesis","explanation":"Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.","subject":"DW_AT_comp_dir","alternative":"A different build root or a different path mapping can change this value.","verification":"Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}}},{"unit":1,"name":"DW_AT_comp_dir","changed":true,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":1,"samples":[]}],"table_delta":0,"table_unit":1,"linked_references":0,"warnings":[]}},{"id":"after","identical":true,"left":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"different_bytes":0,"range_count":0,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[],"sections":[{"name":".comment","left":{"start":2870,"end":2916},"right":{"start":2870,"end":2916},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_line","left":{"start":2968,"end":3482},"right":{"start":2968,"end":3482},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".debug_str","left":{"start":2064,"end":2870},"right":{"start":2064,"end":2870},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".eh_frame","left":{"start":2920,"end":2968},"right":{"start":2920,"end":2968},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_aranges","left":{"start":5792,"end":5840},"right":{"start":5792,"end":5840},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_info","left":{"start":3728,"end":5792},"right":{"start":3728,"end":5792},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.debug_line","left":{"start":5864,"end":5888},"right":{"start":5864,"end":5888},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".rela.eh_frame","left":{"start":5840,"end":5864},"right":{"start":5840,"end":5864},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".strtab","left":{"start":5888,"end":6125},"right":{"start":5888,"end":6125},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".symtab","left":{"start":3488,"end":3728},"right":{"start":3488,"end":3728},"status":"unchanged","different_bytes":0,"first_change":null},{"name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"observation","explanation":"Every byte matches in this pair. Other environments were not tested."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":false,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"changed_targets":0,"samples":[]}],"table_delta":null,"table_unit":null,"linked_references":0,"warnings":[]}}],"verification":{"outcome":"resolved","cleared":{"bytes":5,"range_count":1,"omitted_ranges":0,"ranges":[{"start":2233,"end":2238}]},"persisted":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"changed":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"introduced":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"range_limit":64,"left_code":{"status":"unchanged","sections_checked":1,"changes":[]},"right_code":{"status":"unchanged","sections_checked":1,"changes":[]}}}</script>
 <script>function showEvidence(d) {
   const panel = el("evidence");
   panel.hidden = !d || (!d.units && !d.references.length);
@@ -364,6 +396,83 @@ footer{padding:8px 0 32px}
   select.onchange();
 }
 
+function showAlignment(view) {
+  el("alignment").hidden = !view;
+  if (!view) return;
+  const segments = view.segments;
+  const state = el("alignmentStatus");
+  state.textContent = view.complete ? "Complete" : "Partial";
+  state.className = "eyebrow " + (view.complete ? "ok" : "change");
+  el("alignmentStats").textContent = bytes(view.matched_bytes) + " matched · " +
+    bytes(view.shifted_bytes) + " at shifted offsets · " + n(view.edit_count) +
+    (view.edit_count === 1 ? " edit" : " edits");
+  const select = el("alignmentRange");
+  select.replaceChildren();
+  let best = -1;
+  let longest = 0;
+  const shifted = s => s.kind === "equal" && s.left.start !== s.right.start;
+  const length = r => r.end - r.start;
+  const names = {equal:"Match", insertion:"Insertion", deletion:"Deletion",
+                 replacement:"Replacement", unresolved:"Unresolved"};
+  segments.forEach((s,i) => {
+    const label = shifted(s) ? "Shifted match" : names[s.kind];
+    const size = length(s.left) === length(s.right) ? bytes(length(s.left)) :
+      n(length(s.left)) + " → " + n(length(s.right)) + " B";
+    select.add(new Option((i+1) + "/" + segments.length + " · " + label + " · " + size,String(i)));
+    if (shifted(s) && length(s.left)>longest) {
+      best = i;
+      longest = length(s.left);
+    }
+  });
+  select.selectedIndex = best >= 0 ? best : segments.findIndex(s=>s.kind !== "equal");
+  const prev = el("alignPrev"), next = el("alignNext");
+  function inspectAlignment() {
+    const i = select.selectedIndex;
+    const s = segments[i];
+    prev.disabled = i === 0;
+    next.disabled = i+1 === segments.length;
+    const cards = el("alignmentSides"), map = el("alignmentMap");
+    cards.replaceChildren();
+    map.replaceChildren();
+    const scale = 100 / Math.max(pair.left.size,pair.right.size,1);
+    for (const [letter,key] of sides) {
+      const lane = add(map,"div",undefined,"lane");
+      add(lane,"span",letter);
+      const track = add(lane,"div",undefined,"track");
+      for (const seg of segments) {
+        const r = seg[key];
+        if (!length(r) && seg !== s) continue;
+        const style = seg === s ? "selected" : seg.kind === "equal" ? "aligned" :
+          seg.kind === "unresolved" ? "unknown" : "gap";
+        const bar = add(track,"div",undefined,style);
+        bar.style.left = "min(" + r.start*scale + "%, calc(100% - 3px))";
+        bar.style.width = length(r)*scale+"%";
+      }
+      add(lane,"span",n(pair[key].size)+" B","size");
+      const card = add(cards,"div",undefined,"side");
+      const title = add(card,"div",undefined,"side-title");
+      add(title,"span",letter,"tag");
+      title.append(length(s[key]) ? bytes(length(s[key])) : "Empty interval");
+      add(card,"p",span(s[key]),"address");
+    }
+    const delta = s.right.start-s.left.start;
+    el("alignmentNote").textContent = s.kind === "unresolved" ? view.warning :
+      shifted(s) ? "The same bytes start " + bytes(Math.abs(delta)) +
+        (delta>0 ? " later" : " earlier") + " in B." :
+      s.kind === "equal" ? "These bytes match at the same file offsets." :
+      "This interval is a possible " + s.kind + " from A to B.";
+  }
+  select.onchange = inspectAlignment;
+  for (const [button,step] of [[prev,-1],[next,1]]) {
+    button.onclick = () => {
+      select.selectedIndex += step;
+      inspectAlignment();
+      if (button.disabled) select.focus();
+    };
+  }
+  inspectAlignment();
+}
+
 "use strict";
 const el = id => document.getElementById(id);
 const report = JSON.parse(el("report").textContent);
@@ -415,6 +524,8 @@ function showBuild(index) {
   const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
   for (const note of pair.dwarf?.warnings || []) warnings.push("Partial analysis · " + note);
   showEvidence(pair.dwarf);
+  showAlignment(pair.alignment);
+  if (pair.alignment?.warning) warnings.push(pair.alignment.warning + " Unresolved bytes remain in the raw comparison.");
   if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
   el("warnings").hidden = !warnings.length;
   el("warnings").textContent = warnings.join(" ");

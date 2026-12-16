@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.3.0",
+  "tool_version": "0.4.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 7408,
-        "sha256": "b3599d6ee3bc2f69ee33e83c5425f65c49131d3e2ca25bcd0b25f8378d4b089f",
+        "sha256": "0c4a4c912d312076486519edabe980f45bd114536dc222f7c76680635f25aaf0",
         "format": "ELF 64",
         "warning": null
       },
       "right": {
         "size": 7408,
-        "sha256": "812797b5f7871c42be2405ed9bdcac3f325ef98ebc85aea6ac43f85bbc98158d",
+        "sha256": "d17846015c8ca35f7bbe1a6aef7ae42c52bc3f2f02fcaa123202ed86b9e9efd4",
         "format": "ELF 64",
         "warning": null
       },
