@@ -228,7 +228,7 @@ function showVerification(v) {
   for (const [side,check] of [["A",v.left_code],["B",v.right_code]]) {
     const column = add(el("codeChecks"),"div");
     add(column,"b","Code " + side + " · " + check.status,check.status === "changed" ? "change" : "");
-    add(column,"span",n(check.sections_checked)+" executable sections checked");
+    add(column,"span",n(check.sections_checked)+(check.sections_checked === 1 ? " executable section checked" : " executable sections checked"));
     if (check.changes.length) {
       const details = add(column,"details");
       add(details,"summary","Changed sections ("+n(check.changes.length)+")");

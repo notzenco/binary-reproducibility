@@ -326,4 +326,6 @@ fn verify_checks_each_builds_code_even_when_both_outputs_match() {
     assert_eq!(v["right_code"]["status"], "changed");
     assert_eq!(v["right_code"]["changes"][0]["name"], "__TEXT,__text");
     assert_eq!(v["right_code"]["changes"][0]["first_change"], 1);
+    let report = bytewhy::verify_bytes([&a, &b], [&a, &a], bytewhy::Options::default());
+    assert!(report.terminal().contains("1 section checked"));
 }

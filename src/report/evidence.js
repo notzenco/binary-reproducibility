@@ -47,7 +47,7 @@ function showEvidence(d) {
     const row = add(refs,"div",undefined,"refrow");
     add(row,"code",label(g.section));
     add(row,"span",n(g.compared)+" paired · "+n(g.shifted)+" shifted · "+n(g.linked)+" linked");
-    add(row,"span",n(g.changed_targets)+" changed targets · "+n(g.shifted_bytes)+" shifted field bytes");
+    add(row,"span",n(g.changed_targets)+" changed targets · "+n(g.shifted_bytes)+" changed offset bytes");
     g.samples.forEach((sample,i) => choices.push({source:g.section,item:sample,
        label:label(g.section)+" · "+sample.name+" · shift "+(i+1)}));
   }
@@ -67,7 +67,7 @@ function showEvidence(d) {
       add(row,"code",label(source)+" "+span(loc.field));
       if (loc.relocation) {
         add(row,"span","via","arrow");
-        add(row,"code","RELA addend "+span(loc.relocation));
+        add(row,"code","RELA addend "+span(loc.relocation),"relocation");
       }
       if (source !== loc.section) {
         add(row,"span","→","arrow");

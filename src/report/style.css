@@ -142,6 +142,9 @@ footer{padding:8px 0 32px}
 #referenceDetails summary{font-size:15px;letter-spacing:0}
 .refrow{display:grid;grid-template-columns:1fr 1.5fr 1.6fr;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}
 .refrow code{color:var(--ink)}
+@media(min-width:1041px){
+  #trace:has(.relocation){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
 @media(max-width:1040px){
   #trace{grid-template-columns:1fr;gap:6px}
   #facts div{flex-direction:column;gap:4px}

@@ -207,7 +207,7 @@ fn evidence(out: &mut String, pair: &Comparison) {
     if let Some(delta) = d.table_delta {
         writeln!(
             out,
-            "  {}  {delta:+} B   {} linked reference{}   {} sections moved intact",
+            "  {}  {delta:+} B   {} linked reference{}   {} section{} moved intact",
             if pair.left.format == "ELF 64" {
                 ".debug_str"
             } else {
@@ -215,14 +215,15 @@ fn evidence(out: &mut String, pair: &Comparison) {
             },
             d.linked_references,
             plural(d.linked_references),
-            d.moved_unchanged
+            d.moved_unchanged,
+            plural(d.moved_unchanged)
         )
         .unwrap();
     }
     for g in d.references.iter().filter(|g| g.shifted > 0) {
         writeln!(
             out,
-            "  {}   {} shifted, {} linked, {} changed field bytes",
+            "  {}   {} shifted, {} linked, {} changed offset bytes",
             g.section, g.shifted, g.linked, g.shifted_bytes
         )
         .unwrap();
@@ -278,8 +279,10 @@ fn verification(out: &mut String, check: &crate::verify::Verification) {
     for (label, code) in [("A", &check.left_code), ("B", &check.right_code)] {
         writeln!(
             out,
-            "  Code {label}: {} ({} sections checked)",
-            code.status, code.sections_checked
+            "  Code {label}: {} ({} section{} checked)",
+            code.status,
+            code.sections_checked,
+            plural(code.sections_checked)
         )
         .unwrap();
         for section in code.changes.iter().take(4) {
