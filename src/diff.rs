@@ -107,6 +107,7 @@ impl Raw {
             (None, None)
         };
         let dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
+        let attribution = crate::attribution::analyze(a, b, &sections, raw.bytes)?;
         let finding = if identical {
             Finding::new(
                 "observation",
@@ -159,6 +160,7 @@ impl Raw {
             sections,
             single_edit,
             alignment,
+            attribution,
             finding,
             dwarf,
         })
