@@ -87,6 +87,22 @@ fn linux_fixture_checks_the_two_roots_and_the_source_change() {
         ..table["end"].as_u64().unwrap() as usize)
         .filter(|&i| original[i] != mapped[i])
         .count();
+    let attribution = &impact["attribution"];
+    let totals = &attribution["totals"];
+    assert!(totals["intact_move"].as_u64().is_some_and(|n| n > 0));
+    assert!(totals["shifted_match"].as_u64().is_some_and(|n| n > 0));
+    assert!(totals["moved_reference"].as_u64().is_some_and(|n| n > 0));
+    assert_eq!(totals["unresolved"], attribution["outside_overlap"]);
+    assert_eq!(totals["content"], 0);
+    assert_eq!(
+        totals
+            .as_object()
+            .unwrap()
+            .values()
+            .map(|n| n.as_u64().unwrap())
+            .sum::<u64>(),
+        impact["different_bytes"].as_u64().unwrap()
+    );
     let coverage = &json["experiment"]["mapping_attribution"];
     assert_eq!(coverage["string_table_bytes"], covered);
     assert_eq!(

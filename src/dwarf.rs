@@ -69,8 +69,17 @@ pub struct References {
     pub linked: usize,
     /// Differing bytes in linked offsets stored at identical file intervals.
     pub linked_file_bytes: usize,
+    #[serde(skip)]
+    pub(crate) encodings: Vec<Encoding>,
     pub changed_targets: usize,
     pub samples: Vec<Shift>,
+}
+
+// Retain coordinates for every proven link until the positional pass. The
+// public samples are deliberately truncated and cannot supply exact counts.
+pub(crate) struct Encoding {
+    pub left: Range<usize>,
+    pub right_start: usize,
 }
 
 #[derive(Serialize)]
@@ -90,6 +99,7 @@ impl References {
             shifted_bytes: 0,
             linked: 0,
             linked_file_bytes: 0,
+            encodings: Vec::new(),
             changed_targets: 0,
             samples: Vec::new(),
         }
@@ -128,6 +138,12 @@ impl References {
                 self.linked += 1;
                 let left = l.relocation.as_ref().unwrap_or(&l.field);
                 let right = r.relocation.as_ref().unwrap_or(&r.field);
+                if left.len() == right.len() {
+                    self.encodings.push(Encoding {
+                        left: left.clone(),
+                        right_start: right.start,
+                    });
+                }
                 if left == right {
                     self.linked_file_bytes += changed_bytes;
                 }

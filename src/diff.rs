@@ -106,8 +106,8 @@ impl Raw {
         } else {
             (None, None)
         };
-        let dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
-        let attribution = crate::attribution::analyze(a, b, &sections, raw.bytes)?;
+        let mut dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
+        let attribution = crate::attribution::analyze(a, b, &sections, raw.bytes, dwarf.as_mut())?;
         let finding = if identical {
             Finding::new(
                 "observation",

@@ -385,3 +385,64 @@ fn errors_are_visible_outside_json() {
     assert!(r.terminal().contains("Invalid or incomplete DWARF"));
     assert!(r.html().unwrap().contains("dwarf?.warnings"));
 }
+
+#[test]
+fn positional_evidence_distinguishes_reference_bytes_from_lookalikes() {
+    let (a, x) = unit(b"/private/long", b"file.rs", b"example compiler");
+    let (b, y) = unit(b"/src", b"file.rs", b"example compiler");
+    let r = compare(&fixture(&a, &x), &fixture(&b, &y));
+    let totals = &r["attribution"]["totals"];
+    assert_eq!(totals["reference"], 2);
+    assert_eq!(
+        totals["content"], 1,
+        "same numeric delta in a non-string field"
+    );
+    assert_eq!(
+        totals["string_table"],
+        x.iter().zip(&y).filter(|(u, v)| u != v).count()
+    );
+    assert_ne!(r["finding"]["status"], "confirmed");
+    let mut diverged = y;
+    let end = diverged.len();
+    diverged[end - 2] ^= 1;
+    let r = compare(&fixture(&a, &x), &fixture(&b, &diverged));
+    assert_eq!(r["attribution"]["totals"]["reference"], 0);
+    assert_eq!(r["attribution"]["totals"]["string_table"], 0);
+}
+
+#[test]
+fn shifted_offsets_require_both_a_link_and_the_right_physical_position() {
+    let build = |root: &[u8], changed: bool| {
+        let (mut info, mut strings) = unit(root, b"file.rs", b"example compiler");
+        // Put the table first so a shorter directory moves the pointers too.
+        // Only the name and producer are string references.
+        if changed {
+            let end = strings.len();
+            strings[end - 2] ^= 1;
+        }
+        info[24..28].fill(0);
+        object(&[
+            ("__debug_str", &strings),
+            ("__debug_info", &info),
+            ("__debug_abbrev", ABBREV),
+        ])
+    };
+    let a = build(b"/abc", false);
+    let b = build(b"/ab", false);
+    for (l, r) in [(&a, &b), (&b, &a)] {
+        let d = compare(l, r);
+        let row = d["attribution"]["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == "__DWARF,__debug_info")
+            .unwrap();
+        assert_eq!(row["counts"]["moved_reference"], 4);
+        assert_eq!(row["counts"]["unresolved"], 0);
+        assert_eq!(row["counts"]["intact_move"], 0);
+        assert_eq!(d["attribution"]["totals"]["reference"], 0);
+    }
+    let r = compare(&a, &build(b"/ab", true));
+    assert_eq!(r["attribution"]["totals"]["moved_reference"], 0);
+    assert!(r["attribution"]["totals"]["unresolved"].as_u64().unwrap() > 0);
+}

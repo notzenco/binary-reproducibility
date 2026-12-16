@@ -129,6 +129,22 @@ fn the_same_root_before_and_after_mapping_has_structural_evidence() {
     let b = fs::read(dir.join("alpha/mapped.o")).unwrap();
     let groups = d["references"].as_array().unwrap();
     assert_eq!(groups.len(), 4);
+    let attribution = &effect["attribution"];
+    let totals = &attribution["totals"];
+    assert!(totals["intact_move"].as_u64().is_some_and(|n| n > 0));
+    assert!(totals["shifted_match"].as_u64().is_some_and(|n| n > 0));
+    assert!(totals["moved_reference"].as_u64().is_some_and(|n| n > 0));
+    assert_eq!(totals["unresolved"], attribution["outside_overlap"]);
+    assert_eq!(totals["content"], 0);
+    assert_eq!(
+        totals
+            .as_object()
+            .unwrap()
+            .values()
+            .map(|n| n.as_u64().unwrap())
+            .sum::<u64>(),
+        effect["different_bytes"].as_u64().unwrap()
+    );
     let coverage = &r["experiment"]["mapping_attribution"];
     let mut counts = [0usize; 3];
     for offset in 0..a.len().max(b.len()) {

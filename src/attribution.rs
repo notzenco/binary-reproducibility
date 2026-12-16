@@ -2,6 +2,7 @@
 //! ranges of a matched section. A position belongs to at most one such pair.
 use crate::{
     SectionDiff,
+    dwarf::{Analysis, Encoding},
     input::{BLOCK, Input},
     layout::Region,
 };
@@ -39,6 +40,9 @@ pub struct Sample {
 #[derive(Serialize, Clone, Copy)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
+    StringTable,
+    Reference,
+    MovedReference,
     IntactMove,
     ShiftedMatch,
     Content,
@@ -47,6 +51,8 @@ pub enum Kind {
 
 #[derive(Default, Serialize)]
 pub struct Counts {
+    pub string_table: usize,
+    pub reference: usize,
     pub intact_move: usize,
     pub shifted_match: usize,
     pub moved_reference: usize,
@@ -57,6 +63,9 @@ pub struct Counts {
 impl Counts {
     fn bucket(&mut self, kind: Kind) -> &mut usize {
         match kind {
+            Kind::StringTable => &mut self.string_table,
+            Kind::Reference => &mut self.reference,
+            Kind::MovedReference => &mut self.moved_reference,
             Kind::IntactMove => &mut self.intact_move,
             Kind::ShiftedMatch => &mut self.shifted_match,
             Kind::Content => &mut self.content,
@@ -97,9 +106,25 @@ pub(crate) fn analyze(
     b: &Input,
     sections: &[SectionDiff],
     different: usize,
+    dwarf: Option<&mut Analysis>,
 ) -> io::Result<Option<Attribution>> {
     if sections.is_empty() || different == 0 {
         return Ok(None);
+    }
+    let mut encodings = Vec::new();
+    let mut table = None;
+    if let Some(d) = dwarf {
+        if d.table_delta.is_some() {
+            table = Some(if a.layout.format == "ELF 64" {
+                ".debug_str"
+            } else {
+                "__DWARF,__debug_str"
+            });
+        }
+        for group in &mut d.references {
+            encodings.extend(std::mem::take(&mut group.encodings));
+        }
+        encodings.sort_unstable_by_key(|e| e.left.start);
     }
     let mut ordered: Vec<_> = sections
         .iter()
@@ -128,55 +153,31 @@ pub(crate) fn analyze(
             counts: Counts::default(),
             samples: Vec::new(),
         };
-        if row.shift == 0 {
+        let first = encodings.partition_point(|e| e.left.start < x.start);
+        let last = encodings.partition_point(|e| e.left.start < x.end);
+        let links = &encodings[first..last];
+        if row.shift == 0 && links.is_empty() {
             // At equal starts the scan already knows this count. Length-only
             // differences fall outside the overlap and can touch unrelated data.
             let count = section.different_bytes - x.len().abs_diff(y.len());
             if count > 0 {
-                row.record(
-                    Kind::Content,
-                    x.start + section.first_change.unwrap(),
-                    count,
-                );
+                let kind = if table == Some(section.name.as_str()) {
+                    Kind::StringTable
+                } else {
+                    Kind::Content
+                };
+                row.record(kind, x.start + section.first_change.unwrap(), count);
             }
         } else if !overlap.is_empty() {
-            let [u, v, from_a, from_b] = &mut buffers;
-            let intact = section.different_bytes == 0;
-            for start in (overlap.start..overlap.end).step_by(BLOCK) {
-                let end = start + BLOCK.min(overlap.end - start);
-                let left = a.data.read(start..end, u)?;
-                let right = b.data.read(start..end, v)?;
-                if left == right {
-                    continue;
-                }
-                // For p in the overlap, B[p] maps back to A[p-shift] and
-                // A[p] maps to B[p+shift]. Resizing can remove either peer.
-                let valid_end = x.start.min(y.start) + x.len().min(y.len());
-                let len = end.min(valid_end).saturating_sub(start);
-                let (peer_a, peer_b) = if intact || len == 0 {
-                    (&[][..], &[][..])
-                } else {
-                    let i = x.start + (start - y.start);
-                    let j = y.start + (start - x.start);
-                    (
-                        a.data.read(i..i + len, from_a)?,
-                        b.data.read(j..j + len, from_b)?,
-                    )
-                };
-                for (k, (&l, &r)) in left.iter().zip(right).enumerate() {
-                    if l == r {
-                        continue;
-                    }
-                    let kind = if intact {
-                        Kind::IntactMove
-                    } else if k < len && peer_a[k] == r && peer_b[k] == l {
-                        Kind::ShiftedMatch
-                    } else {
-                        Kind::Unresolved
-                    };
-                    row.record(kind, start + k, 1);
-                }
-            }
+            let pair = Pair {
+                a,
+                b,
+                x,
+                y,
+                links,
+                intact: section.different_bytes == 0,
+            };
+            pair.classify(&mut row, overlap, &mut buffers)?;
         }
         for sample in &row.samples {
             let count = *row.counts.bucket(sample.kind);
@@ -190,4 +191,83 @@ pub(crate) fn analyze(
     }
     result.totals.unresolved += result.outside_overlap;
     Ok(Some(result))
+}
+
+struct Pair<'a> {
+    a: &'a Input<'a>,
+    b: &'a Input<'a>,
+    x: &'a Range<usize>,
+    y: &'a Range<usize>,
+    links: &'a [Encoding],
+    intact: bool,
+}
+
+impl Pair<'_> {
+    // The parser checked the decoded offsets, table delta and target bytes.
+    // Also require this exact byte within the corresponding physical field.
+    fn linked(&self, left: usize, right: usize) -> bool {
+        let i = self.links.partition_point(|e| e.left.start <= left);
+        self.links[..i]
+            .last()
+            .is_some_and(|e| left < e.left.end && e.right_start + (left - e.left.start) == right)
+    }
+
+    fn classify(
+        &self,
+        row: &mut SectionImpact,
+        overlap: Range<usize>,
+        buffers: &mut [Vec<u8>; 4],
+    ) -> io::Result<()> {
+        let [u, v, from_a, from_b] = buffers;
+        let (x, y) = (self.x, self.y);
+        for start in (overlap.start..overlap.end).step_by(BLOCK) {
+            let end = start + BLOCK.min(overlap.end - start);
+            let left = self.a.data.read(start..end, u)?;
+            let right = self.b.data.read(start..end, v)?;
+            if left == right {
+                continue;
+            }
+            // For p in the overlap, B[p] maps back to A[p-shift] and
+            // A[p] maps to B[p+shift]. Resizing can remove either peer.
+            let valid_end = x.start.min(y.start) + x.len().min(y.len());
+            let len = end.min(valid_end).saturating_sub(start);
+            let i = x.start + (start - y.start);
+            let j = y.start + (start - x.start);
+            let (peer_a, peer_b) = if row.shift == 0 || self.intact || len == 0 {
+                (&[][..], &[][..])
+            } else {
+                (
+                    self.a.data.read(i..i + len, from_a)?,
+                    self.b.data.read(j..j + len, from_b)?,
+                )
+            };
+            for (k, (&l, &r)) in left.iter().zip(right).enumerate() {
+                if l == r {
+                    continue;
+                }
+                let p = start + k;
+                let kind = if row.shift == 0 {
+                    if self.linked(p, p) {
+                        Kind::Reference
+                    } else {
+                        Kind::Content
+                    }
+                } else if self.intact {
+                    Kind::IntactMove
+                } else if k >= len {
+                    Kind::Unresolved
+                } else if peer_a[k] == r && peer_b[k] == l {
+                    Kind::ShiftedMatch
+                } else if (peer_a[k] == r || self.linked(i + k, p))
+                    && (peer_b[k] == l || self.linked(p, j + k))
+                {
+                    Kind::MovedReference
+                } else {
+                    Kind::Unresolved
+                };
+                row.record(kind, p, 1);
+            }
+        }
+        Ok(())
+    }
 }
