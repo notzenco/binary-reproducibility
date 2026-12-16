@@ -52,7 +52,7 @@ function showBuild(index) {
   showLayout(pair.attribution);
   showAlignment(pair.alignment);
   if (pair.alignment?.warning) warnings.push(pair.alignment.warning + " Unresolved bytes remain in the raw comparison.");
-  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
+  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges and any selected layout sample.");
   el("warnings").hidden = !warnings.length;
   el("warnings").textContent = warnings.join(" ");
   const files = el("files");
@@ -83,6 +83,10 @@ function chooseSection(preferred) {
   select.replaceChildren();
   const best = preferred || ranges.slice().sort(bySize)[0];
   ranges.forEach((r, i) => select.add(new Option((i+1) + "/" + ranges.length + "  " + span(r.left || r.right), String(i))));
+  if (preferred?.sample) {
+    select.add(new Option("Sample · offset " + preferred.left.start,String(ranges.length)));
+    ranges.push(preferred);
+  }
   if (!ranges.length) select.add(new Option(pair.omitted_ranges ? "No retained range" : "No differences","0"));
   select.disabled = !ranges.length;
   select.selectedIndex = Math.max(0,ranges.indexOf(best));
@@ -94,7 +98,7 @@ function inspect() {
   const active = ranges[index];
   el("prev").disabled = index <= 0;
   el("next").disabled = index + 1 >= ranges.length;
-  el("status").textContent = section
+  el("status").textContent = active?.sample ? "Layout evidence · One sampled mismatch" : section
     ? "Section " + status(section) + " · " + differs(section.different_bytes) + " by section offset" +
       (section.first_change === null ? "" : " · First difference at +" + section.first_change)
     : active ? "Selected range · " + bytes(width(active)) +
@@ -119,12 +123,14 @@ function inspect() {
     add(card,"p",note,"meta");
 
   });
-  el("hint").textContent = (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
+  el("hint").textContent = active?.sample
+    ? "The containing range was omitted. Only this position is marked. No byte preview is available."
+    : (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
     (active && !(active.left?.preview || active.right?.preview) ? "Byte previews withheld. Use --bytes to include them." :
     "The tracks share a common file offset scale.");
   showHex(active);
-  el("rangeLink").hidden = !active;
-  if (active) el("rangeLink").href = "#" + pair.id + "/range/" + (active.left || active.right).start;
+  el("rangeLink").hidden = !active || !!active.sample;
+  if (active && !active.sample) el("rangeLink").href = "#" + pair.id + "/range/" + (active.left || active.right).start;
   drawMap(active);
 }
 
@@ -162,6 +168,7 @@ function drawMap(active) {
         chooseSection(r);
       });
     }
+    if (active?.sample) mark(active[side],"delta active","Layout sample");
     add(lane,"span",n(pair[side].size)+" B","size");
   });
 }

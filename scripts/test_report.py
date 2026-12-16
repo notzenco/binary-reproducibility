@@ -91,6 +91,28 @@ def main():
           check(get('layoutSelection').selectedIndex === 1, 'restore layout selection');
           check(get('layoutLink').hash === '#impact/layout/1', 'restore proof link');
         """, "#impact/layout/1")
+        render(root, args.browser, html, r"""
+          const data = JSON.parse(get('report').textContent).experiment.mapping_effect;
+          const select = get('layoutSelection');
+          let checked = false;
+          for (let i=0; i<select.options.length; i++) {
+            change('layoutSelection', String(i));
+            const match = get('layoutProof').textContent.match(/A\[(\d+)\] ≠/);
+            if (!match) continue;
+            const offset = Number(match[1]);
+            if (data.ranges.some(r => (r.left||r.right).start <= offset && offset < (r.left||r.right).end)) continue;
+            check(!get('layoutInspect').disabled, 'omitted sample navigation');
+            get('layoutInspect').click();
+            check(get('range').selectedOptions[0].text.includes('Sample'), 'sample label');
+            check(get('hint').textContent.includes('omitted'), 'sample limitation');
+            check(get('sides').textContent.includes('[' + offset + ', ' + (offset+1) + ')'), 'exact sample offset');
+            check(get('rangeLink').hidden && get('hexInspector').hidden, 'no invented range or bytes');
+            check(get('map').querySelectorAll('.active').length === 2, 'both sample markers');
+            checked = true;
+            break;
+          }
+          check(checked, 'expected an omitted positional sample in this fixture');
+        """, "#impact/layout/0")
         (root / "a").write_bytes(b"start" + bytes(range(20)))
         (root / "b").write_bytes(b"start" + b"Z" * 21)
         pair = subprocess.run([tool, "--html", "--bytes", root / "a", root / "b"],

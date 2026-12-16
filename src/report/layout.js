@@ -68,6 +68,10 @@ function showLayout(view) {
         const extent = r.left || r.right;
         return extent.start <= sample.offset && sample.offset < extent.end;
       });
+      if (sample && !hit) {
+        const point = {start:sample.offset,end:sample.offset+1,region:row.name};
+        hit = {left:point,right:point,sample:true};
+      }
     } else {
       add(proof,"b",n(view.outside_overlap) + " positions outside same-section overlaps");
       const details = add(proof,"div",undefined,"other-counts");
@@ -79,7 +83,8 @@ function showLayout(view) {
     }
     const button = el("layoutInspect");
     button.disabled = !hit;
-    button.textContent = hit ? "Inspect range" : sample ? "Range omitted" : "No shared mismatch";
+    button.textContent = hit?.sample ? "Inspect sample" : hit ? "Inspect range" :
+      sample ? "Range omitted" : "No shared mismatch";
     button.onclick = hit ? () => {
       selectRange(hit,true);
       el("byteMap").scrollIntoView({block:"start"});
@@ -97,8 +102,8 @@ function explainPlacement(proof,row,sample,section) {
   add(line,"b","Shift " + signed(row.shift) + " · Size change " + signed(row.size_change));
   if (row.follows) {
     const endDelta = row.shift-row.gap_change;
-    add(proof,"p","After " + row.follows + " · Previous end " + signed(endDelta) +
-        " · Gap change " + signed(row.gap_change) + " · Start " + signed(row.shift),"meta");
+    add(proof,"p","After " + row.follows + " · Previous end shift " + signed(endDelta) +
+        " · Gap change " + signed(row.gap_change) + " · Start shift " + signed(row.shift),"meta");
   }
   if (!sample) {
     add(proof,"p",row.overlap ? "All bytes at shared file offsets match." :
