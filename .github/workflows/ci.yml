@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Prepare pinned Rust and locked dependencies
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy --target x86_64-unknown-linux-musl
+          rustc -vV
+          cargo fetch --locked
+      - name: Format, lint and test
+        run: |
+          cargo fmt --all --check
+          cargo clippy --locked --offline --all-targets -j 2 -- -D warnings
+          cargo test --locked --offline -j 2 -- --test-threads=2
+      - name: Verify the native rebuild and source-change control
+        run: |
+          cargo build --release --locked --offline -j 2
+          python3 -B scripts/check_rebuild.py target/release/bytewhy >> "$GITHUB_STEP_SUMMARY"
+      - name: Test the benchmark harness
+        run: python3 -B scripts/test_benchmark.py
+      - name: Exercise offline HTML in Chrome
+        if: runner.os == 'Linux'
+        run: python3 -B scripts/test_report.py target/release/bytewhy
