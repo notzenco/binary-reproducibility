@@ -2,8 +2,11 @@ function showEvidence(d) {
   const panel = el("evidence");
   panel.hidden = !d || (!d.units && !d.references.length);
   if (panel.hidden) return;
+  const elf = pair.left.format === "ELF 64";
+  const label = name => name.split(",").pop();
+  const codeName = elf ? "Executable code" : "__text";
   const code = el("codeStatus");
-  code.textContent = d.text_identical === null ? "" : d.text_identical ? "✓  __text matches" : "≠  __text differs";
+  code.textContent = d.text_identical === null ? "" : d.text_identical ? "✓  "+codeName+" matches" : "≠  "+codeName+" differs";
   code.className = d.text_identical ? "ok" : "change";
   const facts = el("facts");
   facts.replaceChildren();
@@ -33,7 +36,7 @@ function showEvidence(d) {
   }
   const choices = [];
   for (const a of d.attributes.slice().sort((a,b)=>Number(b.changed)-Number(a.changed))) {
-    choices.push({source:"__DWARF,__debug_info", item:a,
+    choices.push({source:elf ? ".debug_info" : "__DWARF,__debug_info", item:a,
       label:"Unit "+a.unit+" · "+a.name+" · "+(a.changed?"changed":"same")});
   }
   const refs = el("refs");
@@ -42,11 +45,11 @@ function showEvidence(d) {
   el("referenceDetails").open = false;
   for (const g of d.references) {
     const row = add(refs,"div",undefined,"refrow");
-    add(row,"code",g.section.split(",")[1]);
+    add(row,"code",label(g.section));
     add(row,"span",n(g.compared)+" paired · "+n(g.shifted)+" shifted · "+n(g.linked)+" linked");
     add(row,"span",n(g.changed_targets)+" changed targets · "+n(g.shifted_bytes)+" shifted field bytes");
     g.samples.forEach((sample,i) => choices.push({source:g.section,item:sample,
-       label:g.section.split(",")[1]+" · "+sample.name+" · shift "+(i+1)}));
+       label:label(g.section)+" · "+sample.name+" · shift "+(i+1)}));
   }
   el("trace").hidden = !choices.length;
   if (!choices.length) return;
@@ -61,10 +64,14 @@ function showEvidence(d) {
       const loc = item[key];
       const row = add(links,"div",undefined,"tracerow");
       add(row,"b",letter,"tag");
-      add(row,"code",source.split(",")[1]+" "+span(loc.field));
+      add(row,"code",label(source)+" "+span(loc.field));
+      if (loc.relocation) {
+        add(row,"span","via","arrow");
+        add(row,"code","RELA addend "+span(loc.relocation));
+      }
       if (source !== loc.section) {
         add(row,"span","→","arrow");
-        add(row,"code",loc.section.split(",")[1]+" "+span(loc.string));
+        add(row,"code",label(loc.section)+" "+span(loc.string));
       } else {
         add(row,"span","inline string","meta");
       }

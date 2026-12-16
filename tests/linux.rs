@@ -117,5 +117,11 @@ fn linux_fixture_checks_the_two_roots_and_the_source_change() {
         assert!(pair.finding.subject.is_none());
         assert!(!pair.identical);
     }
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("RELA addend ["));
+    assert!(text.contains(".debug_str  -"));
+    assert!(!text.contains("__debug_str"));
+    let html = fs::read_to_string(dir.join("report.html")).unwrap();
+    assert!(html.contains("RELA addend"));
     fs::remove_dir_all(dir).unwrap();
 }

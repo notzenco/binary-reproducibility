@@ -165,6 +165,14 @@ fn plural(count: usize) -> &'static str {
     if count == 1 { "" } else { "s" }
 }
 
+fn field(loc: &crate::dwarf::Location) -> String {
+    let mut label = bounds(Some(&loc.field));
+    if let Some(addend) = &loc.relocation {
+        write!(label, " via RELA addend {}", bounds(Some(addend))).unwrap();
+    }
+    label
+}
+
 fn evidence(out: &mut String, pair: &Comparison) {
     let Some(d) = &pair.dwarf else { return };
     for note in &d.warnings {
@@ -186,9 +194,9 @@ fn evidence(out: &mut String, pair: &Comparison) {
             "  Unit {}  {}   A {} → {}   B {} → {}",
             a.unit,
             a.name,
-            bounds(Some(&a.left.field)),
+            field(&a.left),
             bounds(Some(&a.left.string)),
-            bounds(Some(&a.right.field)),
+            field(&a.right),
             bounds(Some(&a.right.string))
         )
         .unwrap();
@@ -199,7 +207,12 @@ fn evidence(out: &mut String, pair: &Comparison) {
     if let Some(delta) = d.table_delta {
         writeln!(
             out,
-            "  __debug_str  {delta:+} B   {} linked reference{}   {} sections moved intact",
+            "  {}  {delta:+} B   {} linked reference{}   {} sections moved intact",
+            if pair.left.format == "ELF 64" {
+                ".debug_str"
+            } else {
+                "__debug_str"
+            },
             d.linked_references,
             plural(d.linked_references),
             d.moved_unchanged
@@ -218,9 +231,9 @@ fn evidence(out: &mut String, pair: &Comparison) {
                 out,
                 "    {}   A {} → {}   B {} → {}",
                 s.name,
-                bounds(Some(&s.left.field)),
+                field(&s.left),
                 bounds(Some(&s.left.string)),
-                bounds(Some(&s.right.field)),
+                field(&s.right),
                 bounds(Some(&s.right.string))
             )
             .unwrap();
