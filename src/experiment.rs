@@ -200,8 +200,15 @@ pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report>
             format!("{change} The edited source produced a different object."),
         )
     };
+    let mapping_attribution = mapping_coverage(
+        &mapping_effect,
+        original.finding.status == "confirmed",
+        &root_matches,
+        &mapped_matches,
+    );
     let experiment = Experiment {
         mapping_effect,
+        mapping_attribution,
         compiler: details,
         target,
         flags,
@@ -225,6 +232,46 @@ pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report>
     fs::write(dir.join("report.html"), report.html()?)?;
     fs::write(dir.join("report.txt"), report.terminal())?;
     Ok(report)
+}
+
+fn mapping_coverage(
+    effect: &Comparison,
+    confirmed: bool,
+    roots: &[Range<usize>],
+    mapped: &[Range<usize>],
+) -> bytewhy::MappingAttribution {
+    let mut result = bytewhy::MappingAttribution {
+        string_table_bytes: 0,
+        reference_bytes: 0,
+        unexplained_bytes: effect.different_bytes,
+    };
+    let Some(d) = &effect.dwarf else {
+        return result;
+    };
+    if !confirmed
+        || !d.attributes.iter().any(|a| {
+            a.name == "DW_AT_comp_dir"
+                && Some(a.unit) == d.table_unit
+                && roots.contains(&a.left.string)
+                && mapped.contains(&a.right.string)
+        })
+    {
+        return result;
+    }
+    // With equal starts, section-relative mismatches in the shared extent
+    // are also file-offset mismatches. The unequal tails can overlap other data.
+    if let Some(table) = effect
+        .sections
+        .iter()
+        .find(|s| matches!(s.name.as_str(), ".debug_str" | "__DWARF,__debug_str"))
+        && let (Some(a), Some(b)) = (&table.left, &table.right)
+        && a.start == b.start
+    {
+        result.string_table_bytes = table.different_bytes - a.len().abs_diff(b.len());
+    }
+    result.reference_bytes = d.references.iter().map(|g| g.linked_file_bytes).sum();
+    result.unexplained_bytes -= result.string_table_bytes + result.reference_bytes;
+    result
 }
 
 fn attribute(

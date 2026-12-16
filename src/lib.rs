@@ -37,6 +37,7 @@ pub struct Report {
 #[derive(Serialize)]
 pub struct Experiment {
     pub mapping_effect: Comparison,
+    pub mapping_attribution: MappingAttribution,
     pub compiler: String,
     pub target: &'static str,
     pub flags: Vec<&'static str>,
@@ -47,6 +48,14 @@ pub struct Experiment {
     pub root_matches: Vec<Range<usize>>,
     pub mapped_matches: Vec<Range<usize>>,
     pub root_bytes: usize,
+    pub unexplained_bytes: usize,
+}
+
+/// Non-overlapping positional counts for the controlled, same-root rebuild.
+#[derive(Serialize)]
+pub struct MappingAttribution {
+    pub string_table_bytes: usize,
+    pub reference_bytes: usize,
     pub unexplained_bytes: usize,
 }
 

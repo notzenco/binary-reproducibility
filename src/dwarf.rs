@@ -67,6 +67,8 @@ pub struct References {
     pub shifted: usize,
     pub shifted_bytes: usize,
     pub linked: usize,
+    /// Differing bytes in linked offsets stored at identical file intervals.
+    pub linked_file_bytes: usize,
     pub changed_targets: usize,
     pub samples: Vec<Shift>,
 }
@@ -87,6 +89,7 @@ impl References {
             shifted: 0,
             shifted_bytes: 0,
             linked: 0,
+            linked_file_bytes: 0,
             changed_targets: 0,
             samples: Vec::new(),
         }
@@ -105,13 +108,14 @@ impl References {
             self.changed_targets += 1;
         } else if l.offset != r.offset {
             self.shifted += 1;
-            self.shifted_bytes += l
+            let changed_bytes = l
                 .offset
                 .to_le_bytes()
                 .iter()
                 .zip(r.offset.to_le_bytes())
                 .filter(|(a, b)| **a != *b)
                 .count();
+            self.shifted_bytes += changed_bytes;
             let linked = matches!(l.section, STR | ".debug_str")
                 && analysis.table_delta == Some(r.offset as i64 - l.offset as i64)
                 && analysis.attributes.iter().any(|attr| {
@@ -122,6 +126,11 @@ impl References {
                 });
             if linked {
                 self.linked += 1;
+                let left = l.relocation.as_ref().unwrap_or(&l.field);
+                let right = r.relocation.as_ref().unwrap_or(&r.field);
+                if left == right {
+                    self.linked_file_bytes += changed_bytes;
+                }
             }
             if self.samples.len() < SAMPLE_LIMIT {
                 self.samples.push(Shift {

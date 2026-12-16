@@ -129,6 +129,34 @@ fn the_same_root_before_and_after_mapping_has_structural_evidence() {
     let b = fs::read(dir.join("alpha/mapped.o")).unwrap();
     let groups = d["references"].as_array().unwrap();
     assert_eq!(groups.len(), 4);
+    let coverage = &r["experiment"]["mapping_attribution"];
+    let mut counts = [0usize; 3];
+    for offset in 0..a.len().max(b.len()) {
+        if a.get(offset) == b.get(offset) {
+            continue;
+        }
+        let category = ["__DWARF,__debug_str", "__DWARF,__debug_info"]
+            .iter()
+            .position(|name| {
+                let section = effect["sections"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|s| s["name"] == *name)
+                    .unwrap();
+                ["left", "right"].iter().all(|side| {
+                    let span = &section[side];
+                    (span["start"].as_u64().unwrap()..span["end"].as_u64().unwrap())
+                        .contains(&(offset as u64))
+                })
+            })
+            .unwrap_or(2);
+        counts[category] += 1;
+    }
+    assert!(counts.iter().all(|n| *n > 0));
+    assert_eq!(coverage["string_table_bytes"], counts[0]);
+    assert_eq!(coverage["reference_bytes"], counts[1]);
+    assert_eq!(coverage["unexplained_bytes"], counts[2]);
     let mut linked = 0;
     for group in groups {
         assert_eq!(group["shifted"], group["linked"]);

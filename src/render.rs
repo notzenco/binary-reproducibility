@@ -160,6 +160,12 @@ impl Report {
                 e.root_bytes, e.unexplained_bytes
             )
             .unwrap();
+            let counts = &e.mapping_attribution;
+            writeln!(
+                out,
+                "Mapping effect at equal offsets   {} B in the replaced table   {} B in linked references   {} B unexplained",
+                counts.string_table_bytes, counts.reference_bytes, counts.unexplained_bytes
+            ).unwrap();
             writeln!(
                 out,
                 "{}  {}",

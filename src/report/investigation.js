@@ -3,12 +3,19 @@ let visibleRanges;
 
 function setupInvestigation() {
   el("findingLink").href = "#" + pair.id + "/finding";
-  const confirmed = pair.finding.status !== "confirmed" ? 0 :
-    pair.id === "original" ? report.experiment.root_bytes :
-    pair.id === "control" ? pair.different_bytes : 0;
-  el("attribution").textContent = pair.different_bytes
-    ? n(confirmed) + " confirmed · " + n(pair.different_bytes - confirmed) +
-      " unexplained at file offsets" : "";
+  const coverage = el("attribution");
+  if (pair.id === "impact") {
+    const counts = report.experiment.mapping_attribution;
+    coverage.textContent = "By file offset · " + n(counts.string_table_bytes) +
+      " in the replaced table · " + n(counts.reference_bytes) + " in linked references · " +
+      n(counts.unexplained_bytes) + " unexplained";
+  } else {
+    const confirmed = pair.finding.status !== "confirmed" ? 0 :
+      pair.id === "original" ? report.experiment.root_bytes : pair.different_bytes;
+    coverage.textContent = pair.different_bytes
+      ? n(confirmed) + " confirmed · " + n(pair.different_bytes - confirmed) +
+        " unexplained at file offsets" : "";
+  }
   el("mapZoom").value = "file";
   const sections = new Map(pair.sections.map(s => [s.name,s.kind]));
   const headers = ["header / commands","ELF header","program headers","section headers"];
@@ -16,6 +23,8 @@ function setupInvestigation() {
   const filters = el("rangeFilter");
   filters.replaceChildren();
   filters.hidden = !pair.sections.length;
+  el("filterNote").hidden = filters.hidden ||
+    !pair.ranges.some(r => r.left && r.right && kind(r.left) !== kind(r.right));
   for (const [key,title] of [["all","All ranges"],["code","Code"],["debug","Debug"],
                             ["metadata","Metadata"],["other","Other"]]) {
     const matches = key === "all" ? pair.ranges : pair.ranges.filter(r =>

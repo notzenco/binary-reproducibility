@@ -82,6 +82,21 @@ fn linux_fixture_checks_the_two_roots_and_the_source_change() {
     );
     let original = read("alpha/original.o");
     let mapped = read("alpha/mapped.o");
+    let table = &section(".debug_str")["right"];
+    let covered = (table["start"].as_u64().unwrap() as usize
+        ..table["end"].as_u64().unwrap() as usize)
+        .filter(|&i| original[i] != mapped[i])
+        .count();
+    let coverage = &json["experiment"]["mapping_attribution"];
+    assert_eq!(coverage["string_table_bytes"], covered);
+    assert_eq!(
+        coverage["reference_bytes"], 0,
+        "moved RELA addends are not positional evidence"
+    );
+    assert_eq!(
+        coverage["unexplained_bytes"],
+        impact["different_bytes"].as_u64().unwrap() - covered as u64
+    );
     for item in d["attributes"]
         .as_array()
         .unwrap()
