@@ -150,3 +150,28 @@ fn repeated_data_is_deterministic_and_every_match_is_real() {
     }
     assert!(seen > 100);
 }
+
+#[test]
+fn renderers_distinguish_matched_spans_from_uncertain_ones() {
+    for (x, y, note) in [
+        (
+            b"start__middle__finish".to_vec(),
+            b"startXYZ__middle__!!finish".to_vec(),
+            "16 matched at shifted offsets",
+        ),
+        (
+            vec![0; 100_000],
+            vec![1; 100_000],
+            "No matching 16-byte anchor",
+        ),
+    ] {
+        let report = bytewhy::Report::pair(compare_bytes(&x, &y, Options::default()));
+        let text = report.terminal();
+        assert!(text.contains("Alignment"));
+        assert!(text.contains(note), "{text}");
+        let html = report.html().unwrap();
+        assert!(html.contains("Aligned ranges"));
+        assert!(html.contains("alignmentRange"));
+        assert!(!html.contains("startXYZ"));
+    }
+}

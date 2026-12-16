@@ -49,6 +49,8 @@ function showBuild(index) {
   const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
   for (const note of pair.dwarf?.warnings || []) warnings.push("Partial analysis · " + note);
   showEvidence(pair.dwarf);
+  showAlignment(pair.alignment);
+  if (pair.alignment?.warning) warnings.push(pair.alignment.warning + " Unresolved bytes remain in the raw comparison.");
   if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
   el("warnings").hidden = !warnings.length;
   el("warnings").textContent = warnings.join(" ");

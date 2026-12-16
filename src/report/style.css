@@ -185,3 +185,15 @@ footer{padding:8px 0 32px}
   #history strong{font-size:21px}
   #codeChecks{grid-template-columns:1fr}
 }
+#alignmentStats{color:var(--quiet);margin-top:6px}
+#alignmentMap{margin:20px 0}
+#alignmentMap .track{background:transparent}
+#alignmentMap .aligned{background:#b8cec4}
+#alignmentMap .gap{background:var(--amber)}
+#alignmentMap .unknown{background:repeating-linear-gradient(125deg,#f1f4f2 0 3px,#abbab5 3px 5px)}
+#alignmentMap .selected{background:var(--forest);outline:2px solid white;min-width:3px;top:-3px;height:calc(100% + 6px);z-index:1;border-radius:2px}
+.align-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-bottom:14px}
+@media(max-width:560px){
+  .align-controls{grid-template-columns:1fr;gap:8px}
+  .align-controls .arrows{justify-content:end}
+}

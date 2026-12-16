@@ -11,6 +11,7 @@ impl Report {
         Ok(include_str!("report/index.html")
             .replacen("/*STYLE*/", include_str!("report/style.css"), 1)
             .replacen("/*EVIDENCE*/", include_str!("report/evidence.js"), 1)
+            .replacen("/*ALIGNMENT*/", include_str!("report/alignment.js"), 1)
             .replacen("/*APP*/", include_str!("report/view.js"), 1)
             .replacen("<!--REPORT-->", &json, 1))
     }
@@ -60,6 +61,31 @@ impl Report {
             )
             .unwrap();
             evidence(&mut out, pair);
+            if let Some(view) = &pair.alignment {
+                writeln!(
+                    out,
+                    "  Alignment  {} edits, {} bytes matched, {} matched at shifted offsets",
+                    view.edit_count, view.matched_bytes, view.shifted_bytes
+                )
+                .unwrap();
+                if let Some(note) = view.warning {
+                    writeln!(out, "    Partial  {note} Raw counts are complete.").unwrap();
+                }
+                let changes = view.segments.iter().filter(|s| s.kind != "equal");
+                for seg in changes.clone().take(3) {
+                    writeln!(
+                        out,
+                        "    {}  A {}  B {}",
+                        seg.kind,
+                        bounds(Some(&seg.left)),
+                        bounds(Some(&seg.right))
+                    )
+                    .unwrap();
+                }
+                if changes.count() > 3 {
+                    writeln!(out, "    Further aligned ranges in JSON and HTML.").unwrap();
+                }
+            }
             for (side, file) in [("A", &pair.left), ("B", &pair.right)] {
                 writeln!(
                     out,

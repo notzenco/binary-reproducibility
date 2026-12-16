@@ -84,6 +84,26 @@
     </div>
     <p class="hint" id="hint"></p>
   </section>
+  <section class="panel" id="alignment" aria-labelledby="alignmentTitle" hidden>
+    <div class="head">
+      <h2 id="alignmentTitle">Aligned ranges</h2>
+      <span id="alignmentStatus" class="eyebrow"></span>
+    </div>
+    <p id="alignmentStats"></p>
+    <div id="alignmentMap" aria-hidden="true"></div>
+    <div class="align-controls">
+      <label>Aligned range<select id="alignmentRange"></select></label>
+      <div class="arrows">
+        <button id="alignPrev" aria-label="Previous aligned range">←</button>
+        <button id="alignNext" aria-label="Next aligned range">→</button>
+      </div>
+    </div>
+    <div aria-live="polite">
+      <div class="sides" id="alignmentSides"></div>
+      <p class="hint" id="alignmentNote"></p>
+    </div>
+    <p class="hint">One possible alignment. Equal ranges were checked byte for byte. Repeated data can admit other alignments. The raw comparison above always uses equal file offsets.</p>
+  </section>
   <section class="panel" aria-labelledby="filesTitle">
     <div class="head"><h2 id="filesTitle">File fingerprints</h2><span class="eyebrow">SHA-256</span></div>
     <div id="files"></div>
@@ -96,6 +116,7 @@
 </main>
 <script type="application/json" id="report"><!--REPORT--></script>
 <script>/*EVIDENCE*/
+/*ALIGNMENT*/
 /*APP*/</script>
 </body>
 </html>
