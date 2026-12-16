@@ -4,7 +4,12 @@ let visibleRanges;
 function setupInvestigation() {
   el("findingLink").href = "#" + pair.id + "/finding";
   const coverage = el("attribution");
-  if (pair.id === "impact" && pair.attribution) {
+  if (pair.linker) {
+    const e = report.linked_experiment;
+    coverage.textContent = pair.id === "original" && e
+      ? n(e.root_bytes)+" differing path bytes · "+n(e.unexplained_bytes)+" unexplained outside linker fields"
+      : "File identity uses every byte, including linker fields.";
+  } else if (pair.id === "impact" && pair.attribution) {
     const c = pair.attribution.totals;
     coverage.textContent = n(c.intact_move + c.shifted_match) + " explained by movement alone · " +
       n(c.unresolved) + " unresolved positions";
@@ -129,7 +134,7 @@ function showHex(active) {
 // Links carry a build ID and numeric offsets or indices. They never contain
 // file-derived strings. A stale link leaves the report usable.
 function openLocation() {
-  const match = /^#([a-z]+)\/(finding|range|aligned|field|layout)(?:\/(\d{1,16}))?$/.exec(location.hash);
+  const match = /^#([a-z]+)\/(finding|range|aligned|field|layout|linker)(?:\/(\d{1,16}))?$/.exec(location.hash);
   if (!match) return false;
   const [,id,view,value] = match;
   const index = builds.findIndex(b => b.id === id);
@@ -142,6 +147,12 @@ function openLocation() {
     if (!range) return false;
     selectRange(range,true);
     target = el("byteMap");
+  } else if (view === "linker") {
+    target = el("linkerEvidence");
+    const button = el("linkerFields").children[number];
+    if (target.hidden || !button) return false;
+    button.click();
+    button.focus();
   } else if (view === "finding") {
     target = document.querySelector(".hero");
   } else {

@@ -48,11 +48,12 @@ function showBuild(index) {
   el("explanation").textContent = pair.finding.explanation;
   const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
   for (const note of pair.dwarf?.warnings || []) warnings.push("Partial analysis · " + note);
+  showLinker(pair.linker,warnings);
   showEvidence(pair.dwarf);
   showLayout(pair.attribution);
   showAlignment(pair.alignment);
   if (pair.alignment?.warning) warnings.push(pair.alignment.warning + " Unresolved bytes remain in the raw comparison.");
-  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges and any selected layout sample.");
+  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges and any selected sample.");
   el("warnings").hidden = !warnings.length;
   el("warnings").textContent = warnings.join(" ");
   const files = el("files");
@@ -98,7 +99,7 @@ function inspect() {
   const active = ranges[index];
   el("prev").disabled = index <= 0;
   el("next").disabled = index + 1 >= ranges.length;
-  el("status").textContent = active?.sample ? "Layout evidence · One sampled mismatch" : section
+  el("status").textContent = active?.sample ? "Evidence · One sampled mismatch" : section
     ? "Section " + status(section) + " · " + differs(section.different_bytes) + " by section offset" +
       (section.first_change === null ? "" : " · First difference at +" + section.first_change)
     : active ? "Selected range · " + bytes(width(active)) +
@@ -168,12 +169,12 @@ function drawMap(active) {
         chooseSection(r);
       });
     }
-    if (active?.sample) mark(active[side],"delta active","Layout sample");
+    if (active?.sample) mark(active[side],"delta active","Sampled mismatch");
     add(lane,"span",n(pair[side].size)+" B","size");
   });
 }
 
-el("kind").textContent = report.verification ? "Rebuild verification" : report.experiment ? "Rebuild experiment" : "Binary comparison";
+el("kind").textContent = report.verification ? "Rebuild verification" : report.linked_experiment ? "Linked executable experiment" : report.experiment ? "Rebuild experiment" : "Binary comparison";
 el("version").textContent = "v" + report.tool_version + " · Offline report";
 el("section").onchange = () => chooseSection();
 el("range").onchange = inspect;
@@ -195,18 +196,26 @@ builds.forEach((c,index) => {
   button.onclick = () => showBuild(index);
 });
 
-const e = report.experiment;
+const e = report.experiment || report.linked_experiment;
 el("experiment").hidden = !e;
 if (e) {
   const show = (key,value) => {
     add(el("inputs"),"dt",key);
     add(el("inputs"),"dd",value);
   };
-  show("Original roots","alpha and bravo · full root strings in both objects at " + (e.root_matches.map(span).join(", ") || "no shared offset"));
-  show("Mapped roots","/build in both objects at " + (e.mapped_matches.map(span).join(", ") || "no shared offset"));
-  show("Attribution",bytes(e.root_bytes)+" overlap the roots. "+bytes(e.unexplained_bytes)+" unexplained in the original pair.");
+  if (report.linked_experiment) {
+    show("Link driver",e.driver);
+    show("Original mapping",e.original_mapping);
+    show("Embedded file!()","/src/alpha/linked.rs and /src/bravo/linked.rs at "+span(e.original_path));
+    show("Mapped file!()","/src/build/linked.rs at "+span(e.mapped_path));
+    show("Attribution",bytes(e.root_bytes)+" in the path. "+bytes(e.unexplained_bytes)+" unexplained outside linker fields.");
+  } else {
+    show("Original roots","alpha and bravo · full root strings in both objects at " + (e.root_matches.map(span).join(", ") || "no shared offset"));
+    show("Mapped roots","/build in both objects at " + (e.mapped_matches.map(span).join(", ") || "no shared offset"));
+    show("Attribution",bytes(e.root_bytes)+" overlap the roots. "+bytes(e.unexplained_bytes)+" unexplained in the original pair.");
+  }
   show("Compiler",e.compiler);
-  show("Command","rustc "+e.flags.join(" ")+" -o meter.o fixture.rs");
+  show("Command","rustc "+e.flags.join(" ")+(report.linked_experiment ? " "+e.original_mapping+" -o meter <root>/linked.rs" : " -o meter.o fixture.rs"));
   show("Rebuild flag",e.mapping);
   show("Control",e.change);
   show("Source SHA-256",e.source_sha256);

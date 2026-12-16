@@ -31,11 +31,13 @@ impl Report {
             .unwrap();
             writeln!(out, "| Cleared | Persisted | Changed | Introduced |\n|---:|---:|---:|---:|\n| {} | {} | {} | {} |\n",check.cleared.bytes,check.persisted.bytes,check.changed.bytes,check.introduced.bytes).unwrap();
         } else {
-            out.push_str(if self.experiment.is_some() {
-                " · Controlled rebuild\n\n"
-            } else {
-                " · Binary comparison\n\n"
-            });
+            out.push_str(
+                if self.experiment.is_some() || self.linked_experiment.is_some() {
+                    " · Controlled rebuild\n\n"
+                } else {
+                    " · Binary comparison\n\n"
+                },
+            );
         }
         out.push_str("| Pair | Verdict | Differing positions | Ranges | Largest interval |\n|---|---|---:|---:|---|\n");
         for pair in &self.comparisons {
@@ -83,8 +85,31 @@ fn notes(out: &mut String, pair: &Comparison) {
     let label = match pair.id {
         "before" => "Before",
         "after" => "After",
+        "original" => "Original",
+        "mapped" => "Mapped",
+        "control" => "Control",
         _ => "Comparison",
     };
+    if let Some(link) = &pair.linker {
+        writeln!(
+            out,
+            "\n- {label} · Linker fields · {}",
+            super::linker_summary(link)
+        )
+        .unwrap();
+        if !link.identifier.warnings.is_empty()
+            || link
+                .signature
+                .as_ref()
+                .is_some_and(|f| !f.warnings.is_empty())
+        {
+            writeln!(
+                out,
+                "\n- {label} · Partial linker analysis. Raw counts are complete."
+            )
+            .unwrap();
+        }
+    }
     if let Some(view) = &pair.attribution {
         writeln!(
             out,

@@ -52,6 +52,15 @@
   </section>
   <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
   <p class="warning" id="warnings" hidden></p>
+  <section class="panel" id="linkerEvidence" aria-labelledby="linkerTitle" hidden>
+    <div class="head"><h2 id="linkerTitle">Linker evidence</h2><b id="linkerCode"></b></div>
+    <div id="linkerFields" role="group" aria-label="Inspect differing positions"></div>
+    <div id="linkerDetail" aria-live="polite"></div>
+    <div class="head map-foot">
+      <p class="meta" id="linkerNote"></p>
+      <div class="tools"><button id="linkerInspect">Inspect mismatch</button><a id="linkerLink">Link to evidence</a></div>
+    </div>
+  </section>
   <section class="panel" id="layoutEffects" aria-labelledby="layoutTitle" hidden>
     <div class="head"><h2 id="layoutTitle">Layout effects</h2><span id="layoutTotal" class="eyebrow"></span></div>
     <div id="layoutBar" aria-hidden="true"></div>
@@ -154,6 +163,7 @@
 /*ALIGNMENT*/
 /*INVESTIGATION*/
 /*LAYOUT*/
+/*LINKER*/
 /*APP*/</script>
 </body>
 </html>

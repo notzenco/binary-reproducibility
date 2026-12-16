@@ -19,6 +19,7 @@ impl Report {
                 1,
             )
             .replacen("/*LAYOUT*/", include_str!("report/layout.js"), 1)
+            .replacen("/*LINKER*/", include_str!("report/linker.js"), 1)
             .replacen("/*APP*/", include_str!("report/view.js"), 1)
             .replacen("<!--REPORT-->", &json, 1))
     }
@@ -67,6 +68,33 @@ impl Report {
                 pair.finding.status, pair.finding.explanation
             )
             .unwrap();
+            if let Some(link) = &pair.linker {
+                writeln!(out, "  Linker fields  {}", linker_summary(link)).unwrap();
+                for field in std::iter::once(&link.identifier).chain(&link.signature) {
+                    for note in &field.warnings {
+                        writeln!(out, "    Partial analysis  {note}").unwrap();
+                    }
+                    let locate = |loc: &Option<crate::linker::Location>| {
+                        loc.as_ref()
+                            .map_or_else(|| "—".to_owned(), |l| bounds(Some(&l.span)))
+                    };
+                    writeln!(
+                        out,
+                        "    {}  A {}  B {}",
+                        field.kind,
+                        locate(&field.left),
+                        locate(&field.right)
+                    )
+                    .unwrap();
+                }
+                if link.signature.is_some() {
+                    writeln!(
+                        out,
+                        "    Signature payload comparison only. Validity was not checked."
+                    )
+                    .unwrap();
+                }
+            }
             evidence(&mut out, pair);
             if let Some(view) = &pair.attribution {
                 writeln!(
@@ -171,6 +199,43 @@ impl Report {
                 )
                 .unwrap();
             }
+        }
+        if let Some(e) = &self.linked_experiment {
+            writeln!(
+                out,
+                "\nEmbedded file!() paths   {} → mapped {}",
+                bounds(e.original_path.as_ref()),
+                bounds(e.mapped_path.as_ref())
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "Path differences   {} B   Unexplained outside linker fields   {} B",
+                e.root_bytes, e.unexplained_bytes
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "{}  {}\nLink driver  {}",
+                e.compiler.lines().next().unwrap_or_default(),
+                e.target,
+                e.driver
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "rustc {} {} -o meter <root>/linked.rs",
+                e.flags.join(" "),
+                e.original_mapping
+            )
+            .unwrap();
+            writeln!(out, "Replace mapping with {}. {}", e.mapping, e.change).unwrap();
+            writeln!(
+                out,
+                "Source SHA-256 {}\nEdited SHA-256 {}",
+                e.source_sha256, e.changed_source_sha256
+            )
+            .unwrap();
         }
         if let Some(e) = &self.experiment {
             out.push('\n');
@@ -396,4 +461,25 @@ fn layout_counts(c: &crate::attribution::Counts) -> String {
     .map(|(count, label)| format!("{count} {label}"))
     .collect::<Vec<_>>()
     .join(" · ")
+}
+
+fn linker_summary(link: &crate::linker::Analysis) -> String {
+    let parts = std::iter::once(&link.identifier)
+        .chain(&link.signature)
+        .map(|f| {
+            format!(
+                "{} {} ({} at matching offsets)",
+                f.kind,
+                f.status.replace('_', " "),
+                f.at_offsets
+            )
+        })
+        .collect::<Vec<_>>();
+    format!(
+        "{} · {} other position{} · code {}",
+        parts.join(" · "),
+        link.other_bytes,
+        plural(link.other_bytes),
+        link.code_status
+    )
 }

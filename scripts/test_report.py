@@ -113,6 +113,36 @@ def main():
           }
           check(checked, 'expected an omitted positional sample in this fixture');
         """, "#impact/layout/0")
+        linked = root / "linked"
+        subprocess.run([tool, "demo", "--linked", *target, linked], check=True, stdout=subprocess.DEVNULL)
+        linked_html = (linked / "report.html").read_text(encoding="utf-8")
+        for width in (320, 1176):
+            render(root, args.browser, linked_html, """
+              check(!get('linkerEvidence').hidden, 'linked evidence');
+              const fields = get('linkerFields').querySelectorAll('button');
+              check(fields[0].textContent.includes('changed'), 'changed identifier');
+              check(get('linkerCode').textContent.includes('unchanged'), 'original code');
+              check(get('linkerLink').hash === '#original/linker/0', 'identifier link');
+              check(get('linkerDetail').textContent.includes('SHA-256'), 'payload fingerprints');
+              get('linkerInspect').click();
+              check(get('mapZoom').value === 'range', 'identifier zoom');
+              fields[fields.length-1].click();
+              check(get('linkerDetail').textContent.includes('file!()'), 'controlled source path');
+              get('linkerInspect').click();
+              check(get('sides').textContent.includes('['), 'locate path');
+              const steps = document.querySelectorAll('#steps button');
+              steps[1].click();
+              check(get('linkerFields').textContent.includes('equal'), 'matching identifier');
+              check(get('linkerInspect').disabled, 'no stale inspection control');
+              steps[2].click();
+              check(get('linkerCode').textContent.includes('changed'), 'edited code');
+              check(get('inputs').textContent.includes('/src/build'), 'controlled prefix');
+              check(get('hexInspector').hidden, 'default redaction');
+            """, "#original/linker/0", width)
+        render(root, args.browser, linked_html, """
+          check(get('linkerLink').hash === '#original/linker/1', 'restore linker evidence');
+          check(get('linkerFields').children[1].getAttribute('aria-pressed') === 'true', 'selected field');
+        """, "#original/linker/1")
         (root / "a").write_bytes(b"start" + bytes(range(20)))
         (root / "b").write_bytes(b"start" + b"Z" * 21)
         pair = subprocess.run([tool, "--html", "--bytes", root / "a", root / "b"],

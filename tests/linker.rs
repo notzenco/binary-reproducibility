@@ -248,3 +248,33 @@ fn signature_counts_survive_range_truncation() {
     assert_eq!(r["linker"]["other_bytes"], 960);
     assert!(r["omitted_ranges"].as_u64().unwrap() > 0);
 }
+
+#[test]
+fn renderers_distinguish_linker_evidence_from_a_cause() {
+    let a = mach();
+    let mut b = a.clone();
+    b[40] ^= 1;
+    b[98] = 1;
+    let report = bytewhy::Report::pair(compare_bytes(&a, &b, Options::default()));
+    let summary = report.markdown();
+    let text = report.terminal();
+    let html = report.html().unwrap();
+    for s in [&text, &summary] {
+        assert!(s.contains("LC_UUID changed"));
+        assert!(s.contains("LC_CODE_SIGNATURE changed"));
+        assert!(s.contains("0 other positions"));
+        assert!(!s.contains("confirmed"));
+    }
+    assert!(text.contains("[40..56)"));
+    assert!(!summary.contains(&bytewhy::digest(&a[40..56])));
+    for id in ["linkerEvidence", "linkerInspect", "linkerLink"] {
+        assert!(html.contains(&format!("id=\"{id}\"")));
+    }
+    for s in [&text, &summary, &html] {
+        assert!(!s.contains("secret UUID"));
+    }
+    word(&mut b, 68, 0);
+    let bad = bytewhy::Report::pair(compare_bytes(&a, &b, Options::default()));
+    assert!(bad.terminal().contains("Invalid signature payload bounds"));
+    assert!(bad.markdown().contains("Partial"));
+}
