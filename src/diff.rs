@@ -1,120 +1,20 @@
 //! Raw differences are always positional. Section matches are a separate view.
-use super::{Comparison, Difference, Edit, FileInfo, Finding, Options, SectionDiff, Span, digest};
-use crate::layout::Layout;
-use std::{collections::BTreeMap, ops::Range};
+use super::{Comparison, Difference, Edit, FileInfo, Finding, Options, SectionDiff, Span};
+use crate::input::{self, BLOCK, Input};
+use std::{collections::BTreeMap, io, ops::Range};
 
 pub const RANGE_LIMIT: usize = 256;
 pub const PREVIEW_LIMIT: usize = 16;
 
-pub fn compare(a: &[u8], b: &[u8], options: Options) -> Comparison {
-    let left = Layout::read(a);
-    let right = Layout::read(b);
-    compare_layouts(a, b, &left, &right, options)
-}
-
-pub(crate) fn compare_layouts(
-    a: &[u8],
-    b: &[u8],
-    left: &Layout,
-    right: &Layout,
-    options: Options,
-) -> Comparison {
-    let sections = match_sections(a, b, left, right, false);
+pub fn compare(a: &Input, b: &Input, options: Options) -> io::Result<Comparison> {
     let mut raw = Raw::default();
-
-    // Never let a run cross a boundary on either side, even at EOF.
-    let mut pos = 0;
-    while pos < a.len().max(b.len()) {
-        let l = left.at(pos);
-        let r = right.at(pos);
-        let end = l
-            .map_or(usize::MAX, |s| s.span.end)
-            .min(r.map_or(usize::MAX, |s| s.span.end));
-        if l.is_none() || r.is_none() {
-            raw.push(pos..end);
-        } else if a[pos..end] != b[pos..end] {
-            while pos < end {
-                while pos < end && a[pos] == b[pos] {
-                    pos += 1
-                }
-                let start = pos;
-                while pos < end && a[pos] != b[pos] {
-                    pos += 1
-                }
-                if start < pos {
-                    raw.push(start..pos);
-                }
-            }
-        }
-        pos = end;
-    }
-
-    let ranges = raw
-        .kept
-        .iter()
-        .map(|run| Difference {
-            left: span(a, left, run, options.bytes),
-            right: span(b, right, run, options.bytes),
-        })
-        .collect::<Vec<_>>();
-    let identical = raw.bytes == 0;
-    let single_edit = single_edit(a, b);
-    let dwarf = crate::dwarf::analyze(a, b, left, right, &sections);
-    let finding = if identical {
-        Finding::new(
-            "observation",
-            "Every byte matches in this pair. Other environments were not tested.",
-        )
-    } else if let Some(finding) = dwarf.as_ref().and_then(|d| d.hypothesis(left.format)) {
-        finding
-    } else if let Some(edit) = &single_edit {
-        Finding::new(
-            "observation",
-            format!(
-                "A single {} (length {}, offset {}) aligns the files. The common prefix and suffix match. Cause unknown.",
-                edit.kind, edit.length, edit.offset
-            ),
-        )
-    } else if !sections.is_empty()
-        && ranges.iter().all(|r| {
-            r.left.as_ref().is_some_and(|s| {
-                s.region.starts_with("__DWARF,") || s.region.starts_with(".debug_")
-            }) && r.right.as_ref().is_some_and(|s| {
-                s.region.starts_with("__DWARF,") || s.region.starts_with(".debug_")
-            })
-        })
-        && raw.count == ranges.len()
-    {
-        Finding::new(
-            "hypothesis",
-            "Only debug sections differ at these offsets. Check source paths and debug flags with a controlled rebuild.",
-        )
-    } else {
-        Finding::new(
-            "unexplained",
-            "No controlled rebuild was supplied. Offsets alone cannot identify a cause.",
-        )
-    };
-    Comparison {
-        id: "pair",
-        identical,
-        left: info(a, left),
-        right: info(b, right),
-        different_bytes: raw.bytes,
-        range_count: raw.count,
-        range_limit: RANGE_LIMIT,
-        hex_byte_limit: PREVIEW_LIMIT,
-        omitted_ranges: raw.count - ranges.len(),
-        ranges,
-        sections,
-        single_edit,
-        finding,
-        dwarf,
-    }
+    let hashes = input::scan([a, b], |base, [x, y]| raw.feed([a, b], base, x, y))?;
+    raw.finish(a, b, hashes, options)
 }
 
 #[derive(Default)]
-struct Raw {
+pub(crate) struct Raw {
+    pending: Option<(Range<usize>, usize)>,
     kept: Vec<Range<usize>>,
     count: usize,
     bytes: usize,
@@ -135,63 +35,207 @@ impl Raw {
     }
 }
 
-fn info(data: &[u8], layout: &Layout) -> FileInfo {
-    FileInfo {
-        size: data.len(),
-        sha256: digest(data),
-        format: layout.format,
-        warning: layout.warning,
-        path: None,
+impl Raw {
+    pub(crate) fn feed(&mut self, [a, b]: [&Input; 2], base: usize, x: &[u8], y: &[u8]) {
+        if x == y {
+            return;
+        }
+        let mut pos = base;
+        let stop = base + x.len().max(y.len());
+        while pos < stop {
+            let l = a.layout.at(pos);
+            let r = b.layout.at(pos);
+            let boundary = l
+                .map_or(usize::MAX, |s| s.span.end)
+                .min(r.map_or(usize::MAX, |s| s.span.end));
+            let end = boundary.min(stop);
+            if l.is_none() || r.is_none() {
+                self.record(pos..end, boundary);
+            } else if x[pos - base..end - base] != y[pos - base..end - base] {
+                while pos < end {
+                    while pos < end && x[pos - base] == y[pos - base] {
+                        pos += 1;
+                    }
+                    let start = pos;
+                    while pos < end && x[pos - base] != y[pos - base] {
+                        pos += 1;
+                    }
+                    if start < pos {
+                        self.record(start..pos, boundary);
+                    }
+                }
+            }
+            pos = end;
+        }
+    }
+
+    // A block boundary may bisect a run. A region boundary must always split it.
+    fn record(&mut self, run: Range<usize>, boundary: usize) {
+        if let Some((prev, limit)) = &mut self.pending
+            && prev.end == run.start
+            && *limit == boundary
+        {
+            prev.end = run.end;
+        } else if let Some((prev, _)) = self.pending.replace((run, boundary)) {
+            self.push(prev);
+        }
+    }
+
+    pub(crate) fn finish(
+        mut self,
+        a: &Input,
+        b: &Input,
+        [left_hash, right_hash]: [String; 2],
+        options: Options,
+    ) -> io::Result<Comparison> {
+        if let Some((last, _)) = self.pending.take() {
+            self.push(last);
+        }
+        let raw = self;
+        let sections = match_sections(a, b, false)?;
+        let ranges = raw
+            .kept
+            .iter()
+            .map(|run| {
+                Ok(Difference {
+                    left: span(a, run, options.bytes)?,
+                    right: span(b, run, options.bytes)?,
+                })
+            })
+            .collect::<io::Result<Vec<_>>>()?;
+        let identical = raw.bytes == 0;
+        let single_edit = single_edit(a, b, raw.kept.first().map_or(0, |r| r.start))?;
+        let dwarf = crate::dwarf::analyze(&a.data, &b.data, &a.layout, &b.layout, &sections);
+        let finding = if identical {
+            Finding::new(
+                "observation",
+                "Every byte matches in this pair. Other environments were not tested.",
+            )
+        } else if let Some(finding) = dwarf.as_ref().and_then(|d| d.hypothesis(a.layout.format)) {
+            finding
+        } else if let Some(edit) = &single_edit {
+            Finding::new(
+                "observation",
+                format!(
+                    "A single {} (length {}, offset {}) aligns the files. The common prefix and suffix match. Cause unknown.",
+                    edit.kind, edit.length, edit.offset
+                ),
+            )
+        } else if !sections.is_empty()
+            && ranges.iter().all(|r| {
+                r.left.as_ref().is_some_and(|s| {
+                    s.region.starts_with("__DWARF,") || s.region.starts_with(".debug_")
+                }) && r.right.as_ref().is_some_and(|s| {
+                    s.region.starts_with("__DWARF,") || s.region.starts_with(".debug_")
+                })
+            })
+            && raw.count == ranges.len()
+        {
+            Finding::new(
+                "hypothesis",
+                "Only debug sections differ at these offsets. Check source paths and debug flags with a controlled rebuild.",
+            )
+        } else {
+            Finding::new(
+                "unexplained",
+                "No controlled rebuild was supplied. Offsets alone cannot identify a cause.",
+            )
+        };
+
+        a.data.check()?;
+        b.data.check()?;
+        Ok(Comparison {
+            id: "pair",
+            identical,
+            left: info(a, left_hash),
+            right: info(b, right_hash),
+            different_bytes: raw.bytes,
+            range_count: raw.count,
+            range_limit: RANGE_LIMIT,
+            hex_byte_limit: PREVIEW_LIMIT,
+            omitted_ranges: raw.count - ranges.len(),
+            ranges,
+            sections,
+            single_edit,
+            finding,
+            dwarf,
+        })
     }
 }
 
-fn span(data: &[u8], layout: &Layout, run: &Range<usize>, preview: bool) -> Option<Span> {
-    let region = layout.at(run.start)?.name.clone();
-    Some(Span {
-        start: run.start,
-        end: run.end,
-        region,
-        preview: preview.then(|| {
-            data[run.start..run.end.min(run.start + PREVIEW_LIMIT)]
+fn info(input: &Input, sha256: String) -> FileInfo {
+    FileInfo {
+        size: input.data.len(),
+        sha256,
+        format: input.layout.format,
+        warning: if input.data.limited() {
+            Some(input::PARTIAL)
+        } else {
+            input.layout.warning
+        },
+        path: input.path.clone(),
+    }
+}
+
+fn span(input: &Input, run: &Range<usize>, preview: bool) -> io::Result<Option<Span>> {
+    let Some(region) = input.layout.at(run.start) else {
+        return Ok(None);
+    };
+    let preview = if preview {
+        let mut buf = Vec::new();
+        let bytes = input
+            .data
+            .read(run.start..run.end.min(run.start + PREVIEW_LIMIT), &mut buf)?;
+        Some(
+            bytes
                 .iter()
                 .map(|b| format!("{b:02x}"))
                 .collect::<Vec<_>>()
-                .join(" ")
-        }),
-    })
+                .join(" "),
+        )
+    } else {
+        None
+    };
+    Ok(Some(Span {
+        start: run.start,
+        end: run.end,
+        region: region.name.clone(),
+        preview,
+    }))
 }
 
-fn single_edit(a: &[u8], b: &[u8]) -> Option<Edit> {
-    if a.len() == b.len() {
-        return None;
+fn single_edit(a: &Input, b: &Input, offset: usize) -> io::Result<Option<Edit>> {
+    if a.data.len() == b.data.len() {
+        return Ok(None);
     }
-    let (small, big, kind) = if a.len() < b.len() {
-        (a, b, "insertion")
+    let (small, big, kind) = if a.data.len() < b.data.len() {
+        (&a.data, &b.data, "insertion")
     } else {
-        (b, a, "deletion")
+        (&b.data, &a.data, "deletion")
     };
-    let offset = small
-        .iter()
-        .zip(big)
-        .position(|(x, y)| x != y)
-        .unwrap_or(small.len());
     let length = big.len() - small.len();
-    (small[offset..] == big[offset + length..]).then_some(Edit {
+    let (mut x, mut y) = (Vec::new(), Vec::new());
+    for start in (offset..small.len()).step_by(BLOCK) {
+        let end = small.len().min(start + BLOCK);
+        if small.read(start..end, &mut x)? != big.read(start + length..end + length, &mut y)? {
+            return Ok(None);
+        }
+    }
+    Ok(Some(Edit {
         kind,
         offset,
         length,
-    })
+    }))
 }
 
 pub(crate) fn match_sections(
-    a: &[u8],
-    b: &[u8],
-    left: &Layout,
-    right: &Layout,
+    a: &Input,
+    b: &Input,
     code_only: bool,
-) -> Vec<SectionDiff> {
+) -> io::Result<Vec<SectionDiff>> {
+    let (left, right) = (&a.layout, &b.layout);
     if left.warning.is_some() || right.warning.is_some() || left.format != right.format {
-        return vec![];
+        return Ok(vec![]);
     }
     let mut pairs = BTreeMap::new();
     for region in left.sections().filter(|s| !code_only || s.executable) {
@@ -201,19 +245,28 @@ pub(crate) fn match_sections(
         pairs.entry(&region.name).or_insert((None, None)).1 = Some(region.span.clone());
     }
     let mut results = Vec::new();
+    let (mut xbuf, mut ybuf) = (Vec::new(), Vec::new());
     for (name, (left, right)) in pairs {
-        let x = left.as_ref().map_or(&[][..], |s| &a[s.clone()]);
-        let y = right.as_ref().map_or(&[][..], |s| &b[s.clone()]);
+        let x = left.clone().unwrap_or(0..0);
+        let y = right.clone().unwrap_or(0..0);
         let mut different_bytes = x.len().abs_diff(y.len());
         let mut first_change = None;
-        if x != y {
-            for (pos, (v, w)) in x.iter().zip(y).enumerate() {
-                if v != w {
-                    different_bytes += 1;
-                    first_change.get_or_insert(pos);
+        let len = x.len().min(y.len());
+        for offset in (0..len).step_by(BLOCK) {
+            let end = len.min(offset + BLOCK);
+            let l = a.data.read(x.start + offset..x.start + end, &mut xbuf)?;
+            let r = b.data.read(y.start + offset..y.start + end, &mut ybuf)?;
+            if l != r {
+                for (i, (u, v)) in l.iter().zip(r).enumerate() {
+                    if u != v {
+                        different_bytes += 1;
+                        first_change.get_or_insert(offset + i);
+                    }
                 }
             }
-            first_change.get_or_insert(x.len().min(y.len()));
+        }
+        if x.len() != y.len() {
+            first_change.get_or_insert(len);
         }
         let status = match (&left, &right) {
             (None, _) => "added",
@@ -240,5 +293,5 @@ pub(crate) fn match_sections(
             s.status == "unchanged",
         )
     });
-    results
+    Ok(results)
 }

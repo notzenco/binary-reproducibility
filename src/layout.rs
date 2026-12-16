@@ -1,8 +1,10 @@
 //! Partition file offsets, including the bytes outside sections.
 mod elf;
+use crate::input::Source;
 use object::{
     Endianness,
     macho::MachHeader64,
+    read::ReadRef,
     read::macho::{MachHeader, Section, Segment},
 };
 use std::{collections::BTreeSet, ops::Range};
@@ -34,8 +36,8 @@ pub(crate) struct Layout {
 }
 
 impl Layout {
-    pub fn read(data: &[u8]) -> Self {
-        let (format, result) = if data.starts_with(b"\x7fELF") {
+    pub fn read(data: &Source<'_>) -> Self {
+        let (format, result) = if data.read_bytes_at(0, 4) == Ok(b"\x7fELF") {
             ("ELF 64", elf::regions(data))
         } else {
             ("Mach-O 64", macho(data))
@@ -67,9 +69,9 @@ impl Layout {
 const INVALID: &str = "Invalid or truncated Mach-O layout. Raw comparison only.";
 const LIMIT: &str = "Mach-O exceeds 256 sections or 4096 load commands. Raw comparison only.";
 
-fn macho(data: &[u8]) -> Result<Vec<Region>, &'static str> {
+fn macho(data: &Source<'_>) -> Result<Vec<Region>, &'static str> {
     if !matches!(
-        data.get(..4),
+        data.read_bytes_at(0, 4).ok(),
         Some([0xcf, 0xfa, 0xed, 0xfe] | [0xfe, 0xed, 0xfa, 0xcf])
     ) {
         return Err("Unsupported format. Expected thin 64-bit Mach-O or little-endian ELF64.");

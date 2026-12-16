@@ -188,3 +188,34 @@ fn terminal_and_html_surface_outcomes_limits_and_provenance() {
         builds.json(0)
     );
 }
+
+#[test]
+fn streaming_verification_preserves_history_through_chunk_boundaries() {
+    let n = 256 * 1024;
+    let mut b = vec![0; n * 3 + 4];
+    let mut d = b.clone();
+    b[n - 5..n * 3].fill(1);
+    d[n + 5..n * 2 + 3].fill(1);
+    d[n * 2 + 3..].fill(2);
+    let a = vec![0; n * 3 + 4];
+    let builds = Builds::new("history-blocks", [&a, &b, &a, &d]);
+    let out = builds.run(&["--stream", "--json"], 1);
+    let r: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let v = &r["verification"];
+    assert_eq!(v["cleared"]["bytes"], 10);
+    assert_eq!(v["persisted"]["bytes"], n - 2);
+    assert_eq!(v["changed"]["bytes"], n - 3);
+    assert_eq!(v["introduced"]["bytes"], 4);
+    for k in ["cleared", "persisted", "changed", "introduced"] {
+        assert_eq!(v[k]["range_count"], 1);
+    }
+    assert_eq!(
+        r,
+        serde_json::to_value(bytewhy::verify_bytes(
+            [&a, &b],
+            [&a, &d],
+            bytewhy::Options::default()
+        ))
+        .unwrap()
+    );
+}

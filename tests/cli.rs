@@ -329,3 +329,72 @@ fn verify_checks_each_builds_code_even_when_both_outputs_match() {
     let report = bytewhy::verify_bytes([&a, &b], [&a, &a], bytewhy::Options::default());
     assert!(report.terminal().contains("1 section checked"));
 }
+
+#[test]
+fn stream_matches_slices_across_blocks_eof_and_preview_boundaries() {
+    let block = 256 * 1024;
+    let a = vec![0xab; block * 3 + 8];
+    let mut b = a.clone();
+    b[block - 2..2 * block + 11].fill(0x40);
+    b[3 * block..].fill(0xcc);
+    b.extend([0xdd; 20]);
+    let pair = Pair::new("blocks", &a, &b);
+    let streamed = pair.run(&["--stream", "--bytes", "--json"], 1);
+    let expected = bytewhy::Report::pair(bytewhy::compare_bytes(
+        &a,
+        &b,
+        bytewhy::Options {
+            paths: false,
+            bytes: true,
+        },
+    ));
+    let parsed: Value = serde_json::from_slice(&streamed.stdout).unwrap();
+    assert_eq!(parsed, serde_json::to_value(expected).unwrap());
+    let c = &parsed["comparisons"][0];
+    assert_eq!(c["range_count"], 3);
+    assert_eq!(c["different_bytes"], block + 13 + 8 + 20);
+    assert_eq!(c["ranges"][0]["left"]["end"], 2 * block + 11);
+    assert_eq!(c["ranges"][0]["right"]["preview"], vec!["40"; 16].join(" "));
+    assert_eq!(c["left"]["sha256"], bytewhy::digest(&a));
+    assert_eq!(c["right"]["sha256"], bytewhy::digest(&b));
+    assert_eq!(pair.run(&["--bytes", "--json"], 1).stdout, streamed.stdout);
+}
+
+#[test]
+fn stream_accepts_files_over_the_default_limit_and_finds_a_late_change() {
+    use std::io::{Seek, SeekFrom, Write};
+    let pair = Pair::new("large-stream", b"", b"");
+    let end = bytewhy::MAX_INPUT as u64 + 37;
+    let mut file = fs::File::create(pair.0.join("private-bravo")).unwrap();
+    file.seek(SeekFrom::Start(end - 1)).unwrap();
+    file.write_all(&[1]).unwrap();
+    drop(file);
+    let out = pair.run(&["--stream", "--json"], 1);
+    let parsed: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let c = &parsed["comparisons"][0];
+    assert_eq!(c["right"]["size"], end);
+    assert_eq!(c["different_bytes"], end);
+    assert_eq!(c["range_count"], 1);
+    assert_eq!(c["ranges"][0]["right"]["end"], end);
+    assert_eq!(c["single_edit"]["length"], end);
+    assert_eq!(
+        c["right"]["sha256"],
+        "3208d1ac5b25397469f2f6230aef90850a905967b44260f8e491c0e1628f02f0"
+    );
+}
+
+#[test]
+fn streaming_keeps_moved_sections_and_code_evidence() {
+    let mut a = macho(b"__text", 192);
+    let mut b = macho(b"__text", 1024 * 1024 + 200);
+    a.resize(2 * 1024 * 1024, 0);
+    b.resize(2 * 1024 * 1024, 0);
+    let pair = Pair::new("stream-macho", &a, &b);
+    let out = pair.run(&["--stream", "--json"], 1);
+    let parsed: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(parsed["comparisons"][0]["sections"][0]["status"], "moved");
+    assert_eq!(
+        parsed["comparisons"][0]["sections"][0]["different_bytes"],
+        0
+    );
+}

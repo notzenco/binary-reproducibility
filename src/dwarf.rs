@@ -2,11 +2,13 @@
 mod apple;
 mod elf;
 
+use crate::input::Source;
 use crate::{
     Finding, SectionDiff,
     layout::{Layout, Region},
 };
 use gimli::{AttributeValue, DebugAbbrev, DebugInfo, LittleEndian};
+use object::read::ReadRef;
 use serde::Serialize;
 use std::{collections::BTreeMap, ops::Range};
 
@@ -132,7 +134,7 @@ impl References {
 }
 
 struct Image<'a> {
-    data: &'a [u8],
+    data: &'a Source<'a>,
     layout: &'a Layout,
 }
 
@@ -159,8 +161,17 @@ impl<'a> Image<'a> {
         self.layout.sections().find(|s| s.name == name)
     }
 
-    fn bytes(&self, section: &Region) -> &'a [u8] {
-        &self.data[section.span.clone()]
+    fn bytes(&self, section: &Region) -> Result<&'a [u8]> {
+        self.data
+            .read_bytes_at(section.span.start as u64, section.span.len() as u64)
+            .map_err(|_| INVALID)
+    }
+
+    fn string(&self, loc: &Location) -> Result<&'a [u8]> {
+        let section = self.region(loc.section).ok_or(INVALID)?;
+        self.bytes(section)?
+            .get(loc.offset..loc.offset + loc.string.len())
+            .ok_or(INVALID)
     }
 
     fn resolve(
@@ -170,7 +181,7 @@ impl<'a> Image<'a> {
         offset: usize,
     ) -> Result<Location> {
         let region = self.region(section).ok_or(INVALID)?;
-        let tail = self.bytes(region).get(offset..).ok_or(INVALID)?;
+        let tail = self.bytes(region)?.get(offset..).ok_or(INVALID)?;
         let len = tail
             .iter()
             .take(MAX_STRING + 1)
@@ -202,9 +213,8 @@ fn relocation_ranges(image: &Image<'_>, section: &Region) -> Result<Vec<Range<us
     }
     let table = image
         .data
-        .get(offset..)
-        .and_then(|s| s.get(..count * 8))
-        .ok_or(INVALID)?;
+        .read_bytes_at(offset as u64, (count * 8) as u64)
+        .map_err(|_| INVALID)?;
     let mut ranges = Vec::with_capacity(count);
     for record in table.as_chunks::<8>().0 {
         let start = u32::from_le_bytes(record[..4].try_into().unwrap()) as usize;
@@ -241,8 +251,8 @@ fn parse(image: &Image<'_>) -> Result<Parsed> {
     }
     let relocations = relocation_ranges(image, info)?;
     let elf = elf::Relocations::read(image)?;
-    let debug = DebugInfo::new(image.bytes(info), LittleEndian);
-    let abbrevs = DebugAbbrev::new(image.bytes(abbrev), LittleEndian);
+    let debug = DebugInfo::new(image.bytes(info)?, LittleEndian);
+    let abbrevs = DebugAbbrev::new(image.bytes(abbrev)?, LittleEndian);
     let mut units = debug.units();
     let mut result = Parsed {
         units: 0,
@@ -387,7 +397,7 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
             && let Some(g) = roots.get(&(f.unit, f.name.0))
         {
             let r = &g.location;
-            let changed = a.data[l.string.clone()] != b.data[r.string.clone()];
+            let changed = a.string(l)? != b.string(r)?;
             if result.attributes.len() < 48 {
                 result.attributes.push(UnitAttribute {
                     unit: f.unit,
@@ -411,8 +421,8 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
         {
             continue;
         }
-        let x = a.bytes(a.region(STR).unwrap());
-        let y = b.bytes(b.region(STR).unwrap());
+        let x = a.bytes(a.region(STR).unwrap())?;
+        let y = b.bytes(b.region(STR).unwrap())?;
         let (l, r) = (&attr.left, &attr.right);
         if x[..l.offset] == y[..r.offset]
             && x[l.offset + l.string.len()..] == y[r.offset + r.string.len()..]
@@ -441,13 +451,7 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
         {
             continue;
         }
-        group.record(
-            name,
-            l,
-            r,
-            a.data[l.string.clone()] != b.data[r.string.clone()],
-            result,
-        );
+        group.record(name, l, r, a.string(l)? != b.string(r)?, result);
     }
     if group.compared
         != left
@@ -471,8 +475,8 @@ fn compare_info(a: &Image<'_>, b: &Image<'_>, result: &mut Analysis) -> Result<(
 }
 
 pub(crate) fn analyze(
-    a: &[u8],
-    b: &[u8],
+    a: &Source<'_>,
+    b: &Source<'_>,
     left: &Layout,
     right: &Layout,
     sections: &[SectionDiff],
@@ -524,8 +528,8 @@ pub(crate) fn analyze(
     };
     if left.format != right.format
         || (!a.is_elf()
-            && (!a.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])
-                || !b.data.starts_with(&[0xcf, 0xfa, 0xed, 0xfe])))
+            && (a.data.read_bytes_at(0, 4) != Ok(&[0xcf, 0xfa, 0xed, 0xfe])
+                || b.data.read_bytes_at(0, 4) != Ok(&[0xcf, 0xfa, 0xed, 0xfe])))
     {
         result
             .warnings

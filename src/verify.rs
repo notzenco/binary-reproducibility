@@ -1,5 +1,8 @@
 //! Read-only comparison of two pairs. The caller controls both builds.
-use crate::{Options, Report, SectionDiff, diff, layout::Layout, read_file};
+use crate::{
+    Options, Report, SectionDiff, diff,
+    input::{self, Input},
+};
 use serde::Serialize;
 use std::{io, ops::Range, path::Path};
 
@@ -54,8 +57,8 @@ pub struct CodeCheck {
     pub changes: Vec<SectionDiff>,
 }
 
-fn code_check(before: &[u8], after: &[u8], a: &Layout, b: &Layout) -> CodeCheck {
-    let mut changes = diff::match_sections(before, after, a, b, true);
+fn code_check(before: &Input, after: &Input) -> io::Result<CodeCheck> {
+    let mut changes = diff::match_sections(before, after, true)?;
     let sections_checked = changes.len();
     changes.retain(|s| s.different_bytes != 0);
     let status = if sections_checked == 0 {
@@ -65,78 +68,61 @@ fn code_check(before: &[u8], after: &[u8], a: &Layout, b: &Layout) -> CodeCheck 
     } else {
         "changed"
     };
-    CodeCheck {
+    Ok(CodeCheck {
         status,
         sections_checked,
         changes,
-    }
+    })
 }
 
 /// Compare four snapshots. Rebuild A corresponds to original A, and likewise for B.
 /// Repeated positions are compared without trying to align shifted data.
 pub fn verify_bytes(before: [&[u8]; 2], after: [&[u8]; 2], options: Options) -> Report {
-    let [a, b] = before.map(Layout::read);
-    let [c, d] = after.map(Layout::read);
-    let mut first = diff::compare_layouts(before[0], before[1], &a, &b, options);
-    let mut last = diff::compare_layouts(after[0], after[1], &c, &d, options);
+    verify(before.map(Input::memory), after.map(Input::memory), options)
+        .expect("slice verification requires no file I/O")
+}
+
+fn verify([a, b]: [Input; 2], [c, d]: [Input; 2], options: Options) -> io::Result<Report> {
+    let mut old = diff::Raw::default();
+    let mut new = diff::Raw::default();
+    let mut history = History::default();
+    let [ha, hb, hc, hd] = input::scan([&a, &b, &c, &d], |start, [x, y, u, v]| {
+        old.feed([&a, &b], start, x, y);
+        new.feed([&c, &d], start, u, v);
+        history.feed(start, x, y, u, v);
+    })?;
+    history.transition(
+        None,
+        [&a, &b, &c, &d].iter().map(|i| i.data.len()).max().unwrap(),
+    );
+    let left_code = code_check(&a, &c)?;
+    let right_code = code_check(&b, &d)?;
+    let mut first = old.finish(&a, &b, [ha, hb], options)?;
+    let mut last = new.finish(&c, &d, [hc, hd], options)?;
     first.id = "before";
     last.id = "after";
-    let mut check = Verification {
+    let check = Verification {
         outcome: match (first.identical, last.identical) {
             (true, true) => Outcome::Identical,
             (false, true) => Outcome::Resolved,
             (false, false) => Outcome::StillDifferent,
             (true, false) => Outcome::Regressed,
         },
-        cleared: Changes::default(),
-        persisted: Changes::default(),
-        changed: Changes::default(),
-        introduced: Changes::default(),
+        cleared: history.cleared,
+        persisted: history.persisted,
+        changed: history.changed,
+        introduced: history.introduced,
         range_limit: LIMIT,
-        left_code: code_check(before[0], after[0], &a, &c),
-        right_code: code_check(before[1], after[1], &b, &d),
+        left_code,
+        right_code,
     };
-    // The two pair reports retain a bounded set of ranges. Classify directly
-    // from the snapshots so even a late, omitted mismatch can change the result.
-    let len = before
-        .into_iter()
-        .chain(after)
-        .map(<[u8]>::len)
-        .max()
-        .unwrap();
-    let mut previous = None;
-    let mut start = 0;
-    for i in 0..=len {
-        let old = (before[0].get(i), before[1].get(i));
-        let new = (after[0].get(i), after[1].get(i));
-        let current = match (old.0 != old.1, new.0 != new.1) {
-            (false, false) => None,
-            (true, false) => Some(Kind::Cleared),
-            (false, true) => Some(Kind::Introduced),
-            (true, true) if old == new => Some(Kind::Persisted),
-            (true, true) => Some(Kind::Changed),
-        };
-        if current != previous {
-            if let Some(kind) = previous {
-                let group = match kind {
-                    Kind::Cleared => &mut check.cleared,
-                    Kind::Introduced => &mut check.introduced,
-                    Kind::Persisted => &mut check.persisted,
-                    Kind::Changed => &mut check.changed,
-                };
-                group.record(start..i);
-            }
-            previous = current;
-            start = i;
-        }
-    }
-    Report {
+    Ok(Report {
         tool_version: env!("CARGO_PKG_VERSION"),
         schema_version: 1,
         comparisons: vec![first, last],
         verification: Some(check),
         experiment: None,
-    }
+    })
 }
 
 #[derive(PartialEq)]
@@ -147,21 +133,84 @@ enum Kind {
     Introduced,
 }
 
-/// Read each argument once. No build commands are invoked.
-pub fn verify_files(before: [&Path; 2], after: [&Path; 2], options: Options) -> io::Result<Report> {
-    let load = |label: &str, path: &Path| {
-        read_file(path).map_err(|e| io::Error::new(e.kind(), format!("{label} input: {e}")))
-    };
-    let a = load("before left", before[0])?;
-    let b = load("before right", before[1])?;
-    let c = load("after left", after[0])?;
-    let d = load("after right", after[1])?;
-    let mut report = verify_bytes([&a, &b], [&c, &d], options);
-    if options.paths {
-        for (pair, paths) in report.comparisons.iter_mut().zip([before, after]) {
-            pair.left.path = Some(paths[0].display().to_string());
-            pair.right.path = Some(paths[1].display().to_string());
+#[derive(Default)]
+struct History {
+    cleared: Changes,
+    persisted: Changes,
+    changed: Changes,
+    introduced: Changes,
+    active: Option<Kind>,
+    start: usize,
+}
+
+impl History {
+    fn transition(&mut self, to: Option<Kind>, pos: usize) {
+        if self.active == to {
+            return;
+        }
+        if let Some(kind) = &self.active {
+            let group = match kind {
+                Kind::Cleared => &mut self.cleared,
+                Kind::Persisted => &mut self.persisted,
+                Kind::Changed => &mut self.changed,
+                Kind::Introduced => &mut self.introduced,
+            };
+            group.record(self.start..pos);
+        }
+        self.active = to;
+        self.start = pos;
+    }
+
+    fn feed(&mut self, base: usize, a: &[u8], b: &[u8], c: &[u8], d: &[u8]) {
+        if a == b && c == d {
+            self.transition(None, base);
+            return;
+        }
+        let len = a.len().max(b.len()).max(c.len()).max(d.len());
+        for i in 0..len {
+            let old = (a.get(i), b.get(i));
+            let new = (c.get(i), d.get(i));
+            let kind = match (old.0 != old.1, new.0 != new.1) {
+                (false, false) => None,
+                (true, false) => Some(Kind::Cleared),
+                (false, true) => Some(Kind::Introduced),
+                (true, true) if old == new => Some(Kind::Persisted),
+                (true, true) => Some(Kind::Changed),
+            };
+            self.transition(kind, base + i);
         }
     }
-    Ok(report)
+}
+
+/// Verify four files within the default size guard.
+pub fn verify_files(before: [&Path; 2], after: [&Path; 2], options: Options) -> io::Result<Report> {
+    verify_paths(before, after, options, false)
+}
+
+/// Verify four large files with bounded buffers and the same exit semantics.
+pub fn verify_files_streaming(
+    before: [&Path; 2],
+    after: [&Path; 2],
+    options: Options,
+) -> io::Result<Report> {
+    verify_paths(before, after, options, true)
+}
+
+fn verify_paths(
+    before: [&Path; 2],
+    after: [&Path; 2],
+    options: Options,
+    stream: bool,
+) -> io::Result<Report> {
+    verify(
+        [
+            Input::open(before[0], "before left", options, stream)?,
+            Input::open(before[1], "before right", options, stream)?,
+        ],
+        [
+            Input::open(after[0], "after left", options, stream)?,
+            Input::open(after[1], "after right", options, stream)?,
+        ],
+        options,
+    )
 }

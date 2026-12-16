@@ -1,6 +1,8 @@
 mod experiment;
 
-use bytewhy::{Options, Report, compare_files, verify_files};
+use bytewhy::{
+    Options, Report, compare_files, compare_files_streaming, verify_files, verify_files_streaming,
+};
 use std::{
     env,
     error::Error,
@@ -14,10 +16,11 @@ const HELP: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     "  •  Compare two local files without running them
 
-  bytewhy [compare] [--json | --html] [--paths] [--bytes] [--] A B
-  bytewhy verify [--json | --html] [--paths] [--bytes] --before A B --after A2 B2
+  bytewhy [compare] [--stream] [--json | --html] [--paths] [--bytes] [--] A B
+  bytewhy verify [--stream] [--json | --html] [--paths] [--bytes] --before A B --after A2 B2
   bytewhy demo [--target TRIPLE] [--paths] [--bytes] NEW_DIRECTORY
 
+All files use bounded reads. --stream raises the 256 MiB guard to 1 TiB.
 Default output hides paths and byte previews. --bytes includes up to 16 bytes
 per side of each retained interval. Offsets are zero-based, end exclusive.
 Use -- before names that look like options or subcommands.
@@ -41,6 +44,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let mut opts = Options::default();
     let mut paths = Vec::<PathBuf>::new();
     let mut format = None;
+    let mut stream = false;
     let mut command = "compare";
     let mut target = None;
     let mut before = None;
@@ -80,6 +84,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
                 let mut take = || args.next().map(|(_, s)| PathBuf::from(s)).ok_or(HELP);
                 *pair = Some([take()?, take()?]);
             }
+            Some("--stream") if command != "demo" => stream = true,
             Some("--paths") => opts.paths = true,
             Some("--bytes") => opts.bytes = true,
             Some("--json") if format.is_none() => format = Some("json"),
@@ -91,14 +96,24 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let (report, code) = match (command, paths.as_slice()) {
         ("demo", [dir]) if format.is_none() => (experiment::run(dir, target.as_deref(), opts)?, 0),
         ("compare", [a, b]) => {
-            let pair = compare_files(a, b, opts)?;
+            let compare = if stream {
+                compare_files_streaming
+            } else {
+                compare_files
+            };
+            let pair = compare(a, b, opts)?;
             let code = u8::from(!pair.identical);
             (Report::pair(pair), code)
         }
         ("verify", []) => {
             let old = before.as_ref().ok_or(HELP)?;
             let new = after.as_ref().ok_or(HELP)?;
-            let report = verify_files(
+            let verify = if stream {
+                verify_files_streaming
+            } else {
+                verify_files
+            };
+            let report = verify(
                 old.each_ref().map(PathBuf::as_path),
                 new.each_ref().map(PathBuf::as_path),
                 opts,

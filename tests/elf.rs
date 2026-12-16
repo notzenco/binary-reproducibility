@@ -125,3 +125,22 @@ fn malformed_and_unsupported_elf_keep_raw_counts() {
         assert_eq!(pair.right.format, "raw");
     }
 }
+
+#[test]
+fn streaming_bounds_header_requests_without_losing_the_verdict() {
+    use std::{fs, io::Write};
+    let path = std::env::temp_dir().join(format!("bytewhy-elf-limit-{}", std::process::id()));
+    let mut data = elf(104, b"abcd");
+    // The declared name table is within the file, but beyond the metadata budget.
+    word(&mut data, 288, 32 * 1024 * 1024 + 1);
+    let mut f = fs::File::create_new(&path).unwrap();
+    f.write_all(&data).unwrap();
+    f.set_len(32 * 1024 * 1024 + 128).unwrap();
+    drop(f);
+    let pair = bytewhy::compare_files_streaming(&path, &path, Options::default()).unwrap();
+    fs::remove_file(path).unwrap();
+    assert!(pair.identical);
+    assert_eq!(pair.left.format, "raw");
+    assert!(pair.left.warning.unwrap().contains("32 MiB"));
+    assert_eq!(pair.left.sha256, pair.right.sha256);
+}

@@ -17,7 +17,7 @@ fn word(bytes: &[u8], at: usize) -> Result<usize> {
 
 fn keys(image: &Image<'_>, name: &str) -> Result<Vec<Location>> {
     let region = image.region(name).ok_or("Table missing from one input")?;
-    let bytes = image.bytes(region);
+    let bytes = image.bytes(region)?;
     if region.relocations.1 != 0 || word(bytes, 0)? != 0x48415348 || word(bytes, 4)? != 1 {
         return Err(BAD);
     }
@@ -110,7 +110,7 @@ fn compare(
             "Apple string offset",
             l,
             r,
-            a.data[l.string.clone()] != b.data[r.string.clone()],
+            a.string(l)? != b.string(r)?,
             analysis,
         );
     }

@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 const INVALID: &str = "Invalid or incomplete ELF64 layout. Raw comparison only.";
 const LIMIT: &str = "ELF exceeds 512 sections, 4096 program headers or 256 bytes per section name. Raw comparison only.";
 
-pub(super) fn regions(data: &[u8]) -> Result<Vec<Region>, &'static str> {
+pub(super) fn regions(data: &crate::input::Source<'_>) -> Result<Vec<Region>, &'static str> {
     let file = elf::FileHeader64::<Le>::parse(data).map_err(|_| INVALID)?;
     if !file.is_little_endian() {
         return Err("Only little-endian ELF64 layouts are supported. Raw comparison only.");

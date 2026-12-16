@@ -2,19 +2,15 @@
 //! All intervals are zero-based, half-open file offsets unless marked relative.
 mod diff;
 pub mod dwarf;
+mod input;
 mod layout;
 mod render;
 pub mod verify;
-pub use verify::{verify_bytes, verify_files};
+pub use verify::{verify_bytes, verify_files, verify_files_streaming};
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use std::{
-    fs,
-    io::{self, Read},
-    ops::Range,
-    path::Path,
-};
+use std::{io, ops::Range, path::Path};
 
 pub use diff::{PREVIEW_LIMIT, RANGE_LIMIT};
 pub const MAX_INPUT: usize = 256 * 1024 * 1024;
@@ -149,48 +145,51 @@ impl Finding {
 }
 
 pub fn digest(data: &[u8]) -> String {
+    hex(&Sha256::digest(data))
+}
+
+fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
     let mut hex = String::with_capacity(64);
-    for byte in Sha256::digest(data) {
+    for byte in bytes {
         write!(hex, "{byte:02x}").unwrap();
     }
     hex
 }
 
-/// Compare two regular files. Unsupported layouts keep the full positional scan.
+/// Compare regular files, retaining the default 256 MiB per-input guard.
 pub fn compare_files(left: &Path, right: &Path, options: Options) -> io::Result<Comparison> {
-    let a = read_file(left).map_err(|e| io::Error::new(e.kind(), format!("left input: {e}")))?;
-    let b = read_file(right).map_err(|e| io::Error::new(e.kind(), format!("right input: {e}")))?;
-    let mut result = compare_bytes(&a, &b, options);
-    if options.paths {
-        result.left.path = Some(left.display().to_string());
-        result.right.path = Some(right.display().to_string());
-    }
-    Ok(result)
+    compare_paths(left, right, options, false)
 }
 
-/// Compare slices without copying them. The file size limit applies to file I/O only.
+/// Compare larger files in bounded blocks, up to 1 TiB per input.
+pub fn compare_files_streaming(
+    left: &Path,
+    right: &Path,
+    options: Options,
+) -> io::Result<Comparison> {
+    compare_paths(left, right, options, true)
+}
+
+fn compare_paths(
+    left: &Path,
+    right: &Path,
+    options: Options,
+    stream: bool,
+) -> io::Result<Comparison> {
+    let a = input::Input::open(left, "left", options, stream)?;
+    let b = input::Input::open(right, "right", options, stream)?;
+    diff::compare(&a, &b, options)
+}
+
+/// Compare slices without copying them. The file size limits apply to file I/O only.
 pub fn compare_bytes(left: &[u8], right: &[u8], options: Options) -> Comparison {
-    diff::compare(left, right, options)
-}
-
-fn read_file(path: &Path) -> io::Result<Vec<u8>> {
-    if !fs::metadata(path)?.is_file() {
-        return Err(io::Error::other("expected a regular file"));
-    }
-    let file = fs::File::open(path)?;
-    let meta = file.metadata()?;
-    if !meta.is_file() || meta.len() > MAX_INPUT as u64 {
-        return Err(io::Error::other(
-            "expected a regular file of at most 256 MiB",
-        ));
-    }
-    let mut data = Vec::with_capacity(meta.len() as usize);
-    file.take(meta.len() + 1).read_to_end(&mut data)?;
-    if data.len() as u64 != meta.len() {
-        return Err(io::Error::other("file size changed during comparison"));
-    }
-    Ok(data)
+    diff::compare(
+        &input::Input::memory(left),
+        &input::Input::memory(right),
+        options,
+    )
+    .expect("slice comparison requires no file I/O")
 }
 
 impl Report {
