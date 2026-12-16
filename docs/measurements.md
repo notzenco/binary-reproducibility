@@ -1,62 +1,47 @@
-# Local measurements
+# Streaming comparison measurements
 
-Measured bytewhy 0.3.0 on 16 December 2026 with an Apple M5 Max, 128 GiB of memory, macOS 27.3 arm64, rustc 1.100.0 and the release profile. Compilation of bytewhy is excluded. These are local observations with warm filesystem caches. No comparison across machines is implied.
+On an Apple M5 Max with 128 GiB of memory, verifying four 64 MiB inputs peaked at **3.06 MiB** of resident memory in bytewhy 0.4.0, down from **258.06 MiB** in 0.3.0. The 320 MiB verification used the same peak as the 64 MiB run. These are warm-cache measurements on synthetic raw files. Real executables can require additional reads and memory for section and debug analysis.
 
-| Workload | Input sizes | Wall time | Maximum resident set size |
-| --- | --- | ---: | ---: |
-| Original pair with DWARF analysis, JSON | 2 × 5,616 B | 3.92 ms median | 2,277,376 B |
-| Verify original and remapped pairs, JSON | 2 × 5,616 B and 2 × 5,520 B | 3.75 ms median | 2,473,984 B |
-| Fragmented raw pair, JSON | 2 × 67,108,864 B | 0.11 s | 136,527,872 B |
-| Complete demo in a fresh directory, including five compiler calls and all reports | 2 × 5,616 B original and 3 × 5,520 B mapped or edited | 0.26 s | 90,816,512 B |
+## Repeat the run
 
-Both small comparisons fell below the display precision of `/usr/bin/time -l`. Each elapsed time is the median of 21 sequential CLI launches measured with Python's `time.perf_counter_ns()`, including process startup and JSON output to the null device. The memory measurements used separate invocations. Process startup and scheduling introduce enough noise that the median ordering here says little about relative algorithm costs. The other rows are individual `/usr/bin/time -l` readings. The demo's reported peak includes compiler work and should not be read as a sum of concurrent processes.
-
-The [Mach-O sample report](../examples/macos-arm64/report.json) used a shorter directory path than the timed demo, giving 5,584-byte originals. All rows with compiler-generated objects above use the timed demo's files.
-
-The large input on the left contained zeros. On the right, even offsets held 1 and odd offsets held 0. The result counted 33,554,432 one-byte ranges, retained 256, and reported 33,554,176 omitted. The JSON output occupied 63,023 bytes. Input buffers dominate peak memory.
-
-## Repeat the measurements on macOS
-
-Build once with `cargo build --locked --offline --release -j 2`. With the default Cargo target directory and Python 3 available, run the following from the repository root. The temporary directory is removed when the script exits.
+From the repository root, with the locked crates cached and Python 3.9 or later, run
 
 ```sh
-python3 - <<'PY'
-from pathlib import Path
-from statistics import median
-from subprocess import DEVNULL, run
-from tempfile import TemporaryDirectory
-from time import perf_counter_ns
-import json
-
-tool = "target/release/bytewhy"
-with TemporaryDirectory() as temp:
-    root = Path(temp)
-    demo = root / "run"
-    run(["/usr/bin/time", "-l", tool, "demo", demo], stdout=DEVNULL, check=True)
-    pair = [tool, "--json", demo / "alpha/original.o", demo / "bravo/original.o"]
-    print("Original size", pair[2].stat().st_size)
-    verify = [tool, "verify", "--json", "--before", *pair[2:], "--after",
-              demo / "alpha/mapped.o", demo / "bravo/mapped.o"]
-    print("Mapped size", verify[-1].stat().st_size)
-    for args, expected in [(pair, 1), (verify, 0)]:
-        times = []
-        for _ in range(21):
-            start = perf_counter_ns()
-            process = run(args, stdout=DEVNULL)
-            times.append((perf_counter_ns() - start) / 1e6)
-            assert process.returncode == expected
-        print(args[1], "median ms", median(times))
-        assert run(["/usr/bin/time", "-l", *args], stdout=DEVNULL).returncode == expected
-    a, b = root / "a", root / "b"
-    with a.open("wb") as left, b.open("wb") as right:
-        for _ in range(64):
-            left.write(bytes(1048576))
-            right.write(bytes([1, 0]) * 524288)
-    out = root / "large.json"
-    with out.open("wb") as dest:
-        result = run(["/usr/bin/time", "-l", tool, "--json", a, b], stdout=dest)
-    assert result.returncode == 1
-    data = json.loads(out.read_text())["comparisons"][0]
-    print(data["range_count"], data["omitted_ranges"], out.stat().st_size)
-PY
+python3 -B scripts/benchmark.py --sizes 8 64 320 --runs 5 > results.json
 ```
+
+The [benchmark](../scripts/benchmark.py) builds the release CLI offline with two workers. It needs temporary space for two files at the largest size, plus the Cargo build. Use `--sizes 8 --runs 3` for a quick check. The script uses the Python standard library and POSIX process accounting. The timings here were collected on macOS 27.3 arm64 with Python 3.14 and rustc 1.100.0.
+
+## 64 MiB per input
+
+| Workload | 0.3.0 median | 0.4.0 median | 0.3.0 peak RSS | 0.4.0 peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Identical | 54.116 ms | 48.749 ms | 129.98 MiB | 2.55 MiB |
+| Last byte changed | 69.975 ms | 47.523 ms | 129.98 MiB | 2.55 MiB |
+| Four-input verification | 192.717 ms | 90.766 ms | 258.06 MiB | 3.06 MiB |
+| Every other byte changed | 103.035 ms | 82.935 ms | 130.20 MiB | 2.84 MiB |
+| Two insertions | 76.617 ms | 72.135 ms | 130.00 MiB | 2.61 MiB |
+
+[0.3.0 measurements](benchmarks/0.3.0-macos-arm64.json) · [0.4.0 measurements](benchmarks/0.4.0-macos-arm64.json)
+
+The baseline used the release executable from commit `3f1399c` and the same benchmark function at 8 and 64 MiB. Version 0.3.0 rejects inputs above 256 MiB. Version 0.4.0 also finds the two inserted spans and verifies that all original bytes still appear in order. That extra work can cost time. An earlier 0.4.0 build took 78.816 ms on the 64 MiB insertion case, slightly above the baseline. The 8 MiB last-byte case also took slightly longer in the recorded run. Individual timing differences depend on cache state, scheduling and other activity on the host.
+
+## 320 MiB per input with `--stream`
+
+| Workload | Median | Logical input MiB/s | Peak RSS | JSON bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Identical | 232.605 ms | 2,751.4 | 2.55 MiB | 1,003 |
+| Last byte changed | 221.385 ms | 2,890.9 | 2.55 MiB | 1,283 |
+| Four-input verification | 475.541 ms | 2,691.7 | 3.06 MiB | 3,037 |
+| Every other byte changed | 408.329 ms | 1,567.4 | 2.73 MiB | 63,872 |
+| Two insertions | 365.464 ms | 1,751.2 | 3.66 MiB | 3,028 |
+
+The fragmented pair has 167,772,160 differing positions in 167,772,160 separate ranges. The report retains 256 ranges and counts 167,771,904 omissions. With no matching 16-byte anchor in the search window, alignment is partial. The positional scan still covers the entire file.
+
+## What is measured
+
+- A repeats bytes 0 through 127. B starts identical. The last-byte case replaces the final byte with 255. Verification uses that pair before and the same A file for both after arguments, so one mismatch clears. All four file arguments are read.
+- The fragmented case replaces every even offset with 255. The shifted case inserts 37 bytes five bytes before the first quarter and 47 bytes three bytes past the third quarter of the original. Its right input is 84 bytes larger.
+- Each row excludes one warm-up and measures five consecutive CLI processes. The timer starts before `posix_spawn` and stops after `wait4`. It includes startup, comparisons, SHA-256 and JSON output to a temporary file. Building the CLI, preparing input data and validating JSON are outside the timer. The script checks exit status, mismatch counts and byte-for-byte repeatability of the output.
+- Peak RSS is the largest child-process `ru_maxrss` across the five measured runs. It excludes the Python driver. Throughput divides the sum of file sizes across arguments by median wall time. Extra reads for alignment and analysis do not increase that numerator. The resulting rate measures application throughput with cached files.
+- These measurements cover sizes up to 320 MiB plus the insertions. The 1 TiB option is a size guard. Performance at that size and on other hosts remains unmeasured.
