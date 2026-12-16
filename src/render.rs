@@ -20,11 +20,15 @@ impl Report {
         if let Some(check) = &self.verification {
             verification(&mut out, check);
         }
-        for pair in self
+        for (index, pair) in self
             .comparisons
             .iter()
             .chain(self.experiment.iter().map(|e| &e.mapping_effect))
+            .enumerate()
         {
+            if index != 0 {
+                out.push('\n');
+            }
             let verdict = if pair.identical {
                 "IDENTICAL"
             } else {
@@ -102,9 +106,9 @@ impl Report {
                 )
                 .unwrap();
             }
-            out.push('\n');
         }
         if let Some(e) = &self.experiment {
+            out.push('\n');
             let intervals = |hits: &[std::ops::Range<usize>]| {
                 hits.iter()
                     .map(|r| bounds(Some(r)))

@@ -165,6 +165,7 @@ fn terminal_and_html_surface_outcomes_limits_and_provenance() {
     let builds = Builds::new("render", [&a, &b, &a, &a]);
     let terminal = String::from_utf8(builds.run(&[], 0).stdout).unwrap();
     assert!(terminal.starts_with("RESOLVED"));
+    assert!(terminal.ends_with('\n') && !terminal.ends_with("\n\n"));
     assert!(terminal.contains("100 cleared"));
     assert!(terminal.contains("36 omitted"));
     assert!(terminal.contains("Code A: unavailable"));
