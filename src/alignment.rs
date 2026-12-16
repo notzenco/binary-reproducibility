@@ -255,6 +255,8 @@ pub(crate) fn analyze(
         result.push("unresolved", end);
     }
     result.push("equal", sizes);
-    let useful = result.shifted_bytes > 0 || !result.complete;
+    // A shared byte in two same-size replacements is weak evidence of a shift.
+    let minimum_shifted = if a.len() == b.len() { 2 } else { 1 };
+    let useful = result.shifted_bytes >= minimum_shifted || !result.complete;
     Ok((None, useful.then_some(result)))
 }

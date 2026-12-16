@@ -175,3 +175,9 @@ fn renderers_distinguish_matched_spans_from_uncertain_ones() {
         assert!(!html.contains("startXYZ"));
     }
 }
+
+#[test]
+fn a_single_coincidental_match_does_not_imply_a_shift() {
+    let r = result(b"prefix-alpha-tail", b"prefix-bravo-tail");
+    assert!(r.get("alignment").is_none());
+}
