@@ -398,3 +398,21 @@ fn streaming_keeps_moved_sections_and_code_evidence() {
         0
     );
 }
+
+#[test]
+fn late_largest_run_spanning_blocks_is_retained_exactly_once() {
+    let block = 256 * 1024;
+    let a = vec![0; 3 * block];
+    let mut b = a.clone();
+    for n in (0..1024).step_by(2) {
+        b[n] = 1;
+    }
+    b[block - 1..2 * block].fill(2);
+    b[2 * block + 1] = 3;
+    let report = Pair::new("late-boundaries", &a, &b).compare(1);
+    assert_eq!(report["range_count"], 514);
+    assert_eq!(report["omitted_ranges"], 258);
+    assert_eq!(report["different_bytes"], block + 514);
+    assert_eq!(report["ranges"][255]["left"]["start"], block - 1);
+    assert_eq!(report["ranges"][255]["left"]["end"], 2 * block);
+}

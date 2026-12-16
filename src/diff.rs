@@ -14,7 +14,8 @@ pub fn compare(a: &Input, b: &Input, options: Options) -> io::Result<Comparison>
 
 #[derive(Default)]
 pub(crate) struct Raw {
-    pending: Option<(Range<usize>, usize)>,
+    pending: Option<usize>,
+    last_end: usize,
     kept: Vec<Range<usize>>,
     count: usize,
     bytes: usize,
@@ -23,6 +24,7 @@ pub(crate) struct Raw {
 
 impl Raw {
     fn push(&mut self, run: Range<usize>) {
+        self.last_end = run.end;
         self.count += 1;
         self.bytes += run.len();
         let new_largest = run.len() > self.largest;
@@ -33,11 +35,12 @@ impl Raw {
             self.kept[RANGE_LIMIT - 1] = run;
         }
     }
-}
 
-impl Raw {
     pub(crate) fn feed(&mut self, [a, b]: [&Input; 2], base: usize, x: &[u8], y: &[u8]) {
         if x == y {
+            if let Some(start) = self.pending.take() {
+                self.push(start..base);
+            }
             return;
         }
         let mut pos = base;
@@ -50,48 +53,41 @@ impl Raw {
                 .min(r.map_or(usize::MAX, |s| s.span.end));
             let end = boundary.min(stop);
             if l.is_none() || r.is_none() {
-                self.record(pos..end, boundary);
-            } else if x[pos - base..end - base] != y[pos - base..end - base] {
-                while pos < end {
-                    while pos < end && x[pos - base] == y[pos - base] {
-                        pos += 1;
-                    }
-                    let start = pos;
-                    while pos < end && x[pos - base] != y[pos - base] {
-                        pos += 1;
-                    }
-                    if start < pos {
-                        self.record(start..pos, boundary);
+                self.pending.get_or_insert(pos);
+            } else {
+                let sub = pos - base..end - base;
+                let (u, v) = (&x[sub.clone()], &y[sub]);
+                if u != v || self.pending.is_some() {
+                    for (i, (&a, &b)) in u.iter().zip(v).enumerate() {
+                        if a == b {
+                            if let Some(start) = self.pending.take() {
+                                self.push(start..pos + i);
+                            }
+                        } else {
+                            self.pending.get_or_insert(pos + i);
+                        }
                     }
                 }
+            }
+            // A region boundary closes the run. A read boundary leaves it open.
+            if end == boundary
+                && let Some(start) = self.pending.take()
+            {
+                self.push(start..end);
             }
             pos = end;
         }
     }
 
-    // A block boundary may bisect a run. A region boundary must always split it.
-    fn record(&mut self, run: Range<usize>, boundary: usize) {
-        if let Some((prev, limit)) = &mut self.pending
-            && prev.end == run.start
-            && *limit == boundary
-        {
-            prev.end = run.end;
-        } else if let Some((prev, _)) = self.pending.replace((run, boundary)) {
-            self.push(prev);
-        }
-    }
-
     pub(crate) fn finish(
-        mut self,
+        self,
         a: &Input,
         b: &Input,
         [left_hash, right_hash]: [String; 2],
         options: Options,
     ) -> io::Result<Comparison> {
-        let last_end = self.pending.as_ref().map_or(0, |(r, _)| r.end);
-        if let Some((last, _)) = self.pending.take() {
-            self.push(last);
-        }
+        debug_assert!(self.pending.is_none());
+        let last_end = self.last_end;
         let raw = self;
         let sections = match_sections(a, b, false)?;
         let ranges = raw
