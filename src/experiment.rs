@@ -1,4 +1,5 @@
 //! The only build entry point. No filenames, commands or flags come from an artifact.
+mod linked;
 use bytewhy::{Comparison, Experiment, Finding, Options, Report, compare_bytes, digest};
 use std::{
     error::Error,
@@ -98,7 +99,7 @@ fn build(compiler: &Path, flags: &[&str], root: &Path, name: &str, map: bool) ->
     })
 }
 
-pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report> {
+pub fn run(dir: &Path, requested: Option<&str>, opts: Options, linked: bool) -> Result<Report> {
     let (compiler, details) = pinned_compiler()?;
     let host = details
         .lines()
@@ -109,7 +110,6 @@ pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report>
         .copied()
         .find(|&s| s == requested.unwrap_or(host))
         .ok_or("unsupported demo target")?;
-    let flags = flags(target);
     let libdir = Command::new(&compiler)
         .env_clear()
         .args(["--print", "target-libdir", "--target", target])
@@ -120,22 +120,43 @@ pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report>
         )
         .into());
     }
+    let driver = linked
+        .then(|| linked::driver(&compiler, host, target))
+        .transpose()?;
     fs::create_dir(dir)
         .map_err(|e| format!("demo needs a new directory under an existing parent: {e}"))?;
     let dir = dir.canonicalize()?;
     if dir.to_str().is_none() {
         return Err("demo needs a UTF-8 directory".into());
     }
+    let report = match driver {
+        Some(driver) => linked::run(&dir, &compiler, details, target, driver, opts)?,
+        None => objects(&dir, &compiler, details, target, opts)?,
+    };
+    fs::write(dir.join("report.json"), report.json()?)?;
+    fs::write(dir.join("report.html"), report.html()?)?;
+    fs::write(dir.join("report.txt"), report.terminal())?;
+    Ok(report)
+}
+
+fn objects(
+    dir: &Path,
+    compiler: &Path,
+    details: String,
+    target: &'static str,
+    opts: Options,
+) -> Result<Report> {
+    let flags = flags(target);
     let a = dir.join("alpha");
     let b = dir.join("bravo");
     for root in [&a, &b] {
         fs::create_dir(root)?;
         fs::write(root.join("fixture.rs"), SOURCE)?;
     }
-    let original_a = build(&compiler, &flags, &a, "original.o", false)?;
-    let original_b = build(&compiler, &flags, &b, "original.o", false)?;
-    let mapped_a = build(&compiler, &flags, &a, "mapped.o", true)?;
-    let mapped_b = build(&compiler, &flags, &b, "mapped.o", true)?;
+    let original_a = build(compiler, &flags, &a, "original.o", false)?;
+    let original_b = build(compiler, &flags, &b, "original.o", false)?;
+    let mapped_a = build(compiler, &flags, &a, "mapped.o", true)?;
+    let mapped_b = build(compiler, &flags, &b, "mapped.o", true)?;
 
     // Change only source bytes. Retain the same file name, root and compiler arguments.
     let edited = SOURCE.replacen("{ 4 }", "{ 6 }", 1);
@@ -143,7 +164,7 @@ pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report>
         return Err("expected tab-width expression is missing".into());
     }
     fs::write(b.join("fixture.rs"), &edited)?;
-    let changed = build(&compiler, &flags, &b, "changed.o", true);
+    let changed = build(compiler, &flags, &b, "changed.o", true);
     fs::rename(b.join("fixture.rs"), b.join("changed.rs"))?;
     fs::write(b.join("fixture.rs"), SOURCE)?;
 
@@ -221,17 +242,14 @@ pub fn run(dir: &Path, requested: Option<&str>, opts: Options) -> Result<Report>
         root_bytes,
         unexplained_bytes,
     };
-    let report = Report {
+    Ok(Report {
         tool_version: env!("CARGO_PKG_VERSION"),
         schema_version: 1,
         comparisons: vec![original, mapped, control],
         experiment: Some(experiment),
+        linked_experiment: None,
         verification: None,
-    };
-    fs::write(dir.join("report.json"), report.json()?)?;
-    fs::write(dir.join("report.html"), report.html()?)?;
-    fs::write(dir.join("report.txt"), report.terminal())?;
-    Ok(report)
+    })
 }
 
 fn mapping_coverage(

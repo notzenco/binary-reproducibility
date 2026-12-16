@@ -33,7 +33,26 @@ pub struct Report {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub experiment: Option<Experiment>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub linked_experiment: Option<LinkedExperiment>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub verification: Option<verify::Verification>,
+}
+
+#[derive(Serialize)]
+pub struct LinkedExperiment {
+    pub compiler: String,
+    pub target: &'static str,
+    pub driver: String,
+    pub flags: Vec<&'static str>,
+    pub original_mapping: &'static str,
+    pub mapping: &'static str,
+    pub source_sha256: String,
+    pub changed_source_sha256: String,
+    pub change: &'static str,
+    pub original_path: Option<Range<usize>>,
+    pub mapped_path: Option<Range<usize>>,
+    pub root_bytes: usize,
+    pub unexplained_bytes: usize,
 }
 
 #[derive(Serialize)]
@@ -219,6 +238,7 @@ impl Report {
             schema_version: 1,
             comparisons: vec![pair],
             experiment: None,
+            linked_experiment: None,
             verification: None,
         }
     }

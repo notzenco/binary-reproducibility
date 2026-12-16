@@ -156,6 +156,7 @@ fn verify([a, b]: [Input; 2], [c, d]: [Input; 2], options: Options) -> io::Resul
         comparisons: vec![first, last],
         verification: Some(check),
         experiment: None,
+        linked_experiment: None,
     })
 }
 

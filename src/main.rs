@@ -19,7 +19,7 @@ const HELP: &str = concat!(
   bytewhy [compare] [--stream] [--json | --html | --markdown] [--paths] [--bytes] [--] A B
   bytewhy verify [--stream] [--json | --html | --markdown] [--paths] [--bytes]
                  [--require-unchanged-code] --before A B --after A2 B2
-  bytewhy demo [--target TRIPLE] [--paths] [--bytes] NEW_DIRECTORY
+  bytewhy demo [--linked] [--target TRIPLE] [--paths] [--bytes] NEW_DIRECTORY
 
 All files use bounded reads. --stream raises the 256 MiB guard to 1 TiB.
 Default output hides paths and byte previews. --bytes includes up to 16 bytes
@@ -30,7 +30,9 @@ for the same exit codes. --require-unchanged-code also exits 1 if either
 code check changes or is unavailable. --markdown writes a CI summary and
 rejects --paths and --bytes. Only demo builds. Demo exits 0 on completion,
 even if mapped bytes still differ. Demo uses a pinned compiler and an installed
-Apple Silicon macOS or x86-64/AArch64 Linux target."
+Apple Silicon macOS or x86-64/AArch64 Linux target. --linked builds executables
+using native cc on macOS or GNU Linux, or rust-lld for x86-64 Linux musl.
+No compared file is executed."
 );
 
 fn main() -> ExitCode {
@@ -49,6 +51,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
     let mut format = None;
     let mut stream = false;
     let mut require_code = false;
+    let mut linked = false;
     let mut command = "compare";
     let mut target = None;
     let mut before = None;
@@ -71,6 +74,7 @@ fn run() -> Result<u8, Box<dyn Error>> {
                 return Ok(0);
             }
             Some("demo") if index == 0 => command = "demo",
+            Some("--linked") if command == "demo" && !linked => linked = true,
             Some("--target") if command == "demo" && target.is_none() => {
                 target = Some(args.next().ok_or(HELP)?.1.into_string().map_err(|_| HELP)?);
             }
@@ -103,7 +107,9 @@ fn run() -> Result<u8, Box<dyn Error>> {
         return Err("--markdown cannot include --paths or --bytes".into());
     }
     let (report, code) = match (command, paths.as_slice()) {
-        ("demo", [dir]) if format.is_none() => (experiment::run(dir, target.as_deref(), opts)?, 0),
+        ("demo", [dir]) if format.is_none() => {
+            (experiment::run(dir, target.as_deref(), opts, linked)?, 0)
+        }
         ("compare", [a, b]) => {
             let compare = if stream {
                 compare_files_streaming
