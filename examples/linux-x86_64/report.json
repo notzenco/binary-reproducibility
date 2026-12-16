@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.5.0",
+  "tool_version": "0.6.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 7408,
-        "sha256": "9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe",
+        "sha256": "843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968",
         "format": "ELF 64",
         "warning": null
       },
       "right": {
         "size": 7408,
-        "sha256": "a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802",
+        "sha256": "1bceb237a0680c8281c6c5a39457a5b63254a4ed1f9e312d437119e0649fc48e",
         "format": "ELF 64",
         "warning": null
       },
@@ -279,6 +279,52 @@
         }
       ],
       "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 5,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 0,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": ".debug_str",
+            "shift": 0,
+            "size_change": 0,
+            "follows": ".debug_ranges",
+            "gap_change": 0,
+            "overlap": {
+              "start": 2064,
+              "end": 2938
+            },
+            "counts": {
+              "string_table": 5,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "string_table",
+                "offset": 2233
+              }
+            ]
+          }
+        ]
+      },
       "finding": {
         "status": "confirmed",
         "explanation": "The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical."
@@ -1122,6 +1168,52 @@
         }
       ],
       "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 0,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 3,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": ".text._RNvCsgTtaGAnfQm2_5meter9line_cost",
+            "shift": 0,
+            "size_change": 0,
+            "follows": null,
+            "gap_change": null,
+            "overlap": {
+              "start": 64,
+              "end": 186
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 3,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 117
+              }
+            ]
+          }
+        ]
+      },
       "finding": {
         "status": "confirmed",
         "explanation": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object."
@@ -1268,7 +1360,7 @@
       "identical": false,
       "left": {
         "size": 7408,
-        "sha256": "9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe",
+        "sha256": "843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968",
         "format": "ELF 64",
         "warning": null
       },
@@ -6052,6 +6144,263 @@
           }
         ],
         "warning": "Alignment stopped at the 64-edit limit."
+      },
+      "attribution": {
+        "totals": {
+          "string_table": 683,
+          "reference": 0,
+          "intact_move": 633,
+          "shifted_match": 422,
+          "moved_reference": 147,
+          "content": 0,
+          "unresolved": 577
+        },
+        "outside_overlap": 577,
+        "outside": {
+          "eof": 64,
+          "non_section": 135,
+          "section_edge": 68,
+          "cross_section": 310
+        },
+        "sections": [
+          {
+            "name": ".debug_str",
+            "shift": 0,
+            "size_change": -68,
+            "follows": ".debug_ranges",
+            "gap_change": 0,
+            "overlap": {
+              "start": 2064,
+              "end": 2870
+            },
+            "counts": {
+              "string_table": 683,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "string_table",
+                "offset": 2165
+              }
+            ]
+          },
+          {
+            "name": ".comment",
+            "shift": -68,
+            "size_change": 0,
+            "follows": ".debug_str",
+            "gap_change": 0,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": ".eh_frame",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".comment",
+            "gap_change": 4,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": ".debug_line",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".eh_frame",
+            "gap_change": 0,
+            "overlap": {
+              "start": 3032,
+              "end": 3482
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 432,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "intact_move",
+                "offset": 3032
+              }
+            ]
+          },
+          {
+            "name": ".symtab",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".debug_line",
+            "gap_change": 0,
+            "overlap": {
+              "start": 3552,
+              "end": 3728
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 32,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "intact_move",
+                "offset": 3564
+              }
+            ]
+          },
+          {
+            "name": ".rela.debug_info",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".symtab",
+            "gap_change": 0,
+            "overlap": {
+              "start": 3792,
+              "end": 5792
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 422,
+              "moved_reference": 147,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "shifted_match",
+                "offset": 3792
+              },
+              {
+                "kind": "moved_reference",
+                "offset": 3888,
+                "encodings": [
+                  {
+                    "left": {
+                      "start": 3952,
+                      "end": 3960
+                    },
+                    "right": {
+                      "start": 3888,
+                      "end": 3896
+                    },
+                    "storage": "rela_addend"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": ".rela.debug_aranges",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".rela.debug_info",
+            "gap_change": 0,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": ".rela.eh_frame",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".rela.debug_aranges",
+            "gap_change": 0,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": ".rela.debug_line",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".rela.eh_frame",
+            "gap_change": 0,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": ".strtab",
+            "shift": -64,
+            "size_change": 0,
+            "follows": ".rela.debug_line",
+            "gap_change": 0,
+            "overlap": {
+              "start": 5952,
+              "end": 6125
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 169,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "intact_move",
+                "offset": 5952
+              }
+            ]
+          }
+        ]
       },
       "finding": {
         "status": "observation",

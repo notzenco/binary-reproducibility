@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.5.0",
+  "tool_version": "0.6.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "1953732e8bce100e03d8fafcb661411357966f616b710151ab45559ba8f7be31",
+        "sha256": "b1677ec8411eedf7ec21b9791f5c5044bee7ae9ae493e05b099f31fff4180676",
         "format": "Mach-O 64",
         "warning": null
       },
       "right": {
         "size": 5584,
-        "sha256": "7eacca0c8ff3364b21c638199516ab5a357dd66633796c45208f0708e81cd920",
+        "sha256": "62e80c0d844e15ff23f60a5ff909a902750bc92b2e7cac61945c68278681a009",
         "format": "Mach-O 64",
         "warning": null
       },
@@ -219,6 +219,52 @@
         }
       ],
       "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 5,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 0,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": "__DWARF,__debug_str",
+            "shift": 0,
+            "size_change": 0,
+            "follows": "__DWARF,__debug_aranges",
+            "gap_change": 0,
+            "overlap": {
+              "start": 2794,
+              "end": 3664
+            },
+            "counts": {
+              "string_table": 5,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "string_table",
+                "offset": 2959
+              }
+            ]
+          }
+        ]
+      },
       "finding": {
         "status": "confirmed",
         "explanation": "The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical."
@@ -930,6 +976,52 @@
         }
       ],
       "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 0,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 1,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": "__TEXT,__text",
+            "shift": 0,
+            "size_change": 0,
+            "follows": null,
+            "gap_change": null,
+            "overlap": {
+              "start": 1192,
+              "end": 1240
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 1,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "content",
+                "offset": 1200
+              }
+            ]
+          }
+        ]
+      },
       "finding": {
         "status": "confirmed",
         "explanation": "In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object."
@@ -1082,7 +1174,7 @@
       "identical": false,
       "left": {
         "size": 5584,
-        "sha256": "1953732e8bce100e03d8fafcb661411357966f616b710151ab45559ba8f7be31",
+        "sha256": "b1677ec8411eedf7ec21b9791f5c5044bee7ae9ae493e05b099f31fff4180676",
         "format": "Mach-O 64",
         "warning": null
       },
@@ -5278,6 +5370,282 @@
           }
         ],
         "warning": null
+      },
+      "attribution": {
+        "totals": {
+          "string_table": 685,
+          "reference": 88,
+          "intact_move": 382,
+          "shifted_match": 529,
+          "moved_reference": 61,
+          "content": 0,
+          "unresolved": 449
+        },
+        "outside_overlap": 449,
+        "outside": {
+          "eof": 64,
+          "non_section": 112,
+          "section_edge": 61,
+          "cross_section": 212
+        },
+        "sections": [
+          {
+            "name": "__DWARF,__debug_info",
+            "shift": 0,
+            "size_change": 0,
+            "follows": "__DWARF,__debug_abbrev",
+            "gap_change": 0,
+            "overlap": {
+              "start": 1868,
+              "end": 2746
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 88,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "reference",
+                "offset": 1911,
+                "encodings": [
+                  {
+                    "left": {
+                      "start": 1911,
+                      "end": 1915
+                    },
+                    "right": {
+                      "start": 1911,
+                      "end": 1915
+                    },
+                    "storage": "field"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "__DWARF,__debug_str",
+            "shift": 0,
+            "size_change": -64,
+            "follows": "__DWARF,__debug_aranges",
+            "gap_change": 0,
+            "overlap": {
+              "start": 2794,
+              "end": 3600
+            },
+            "counts": {
+              "string_table": 685,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "string_table",
+                "offset": 2895
+              }
+            ]
+          },
+          {
+            "name": "__DWARF,__apple_names",
+            "shift": -64,
+            "size_change": 0,
+            "follows": "__DWARF,__debug_str",
+            "gap_change": 0,
+            "overlap": {
+              "start": 3664,
+              "end": 3856
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 96,
+              "moved_reference": 11,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "shifted_match",
+                "offset": 3664
+              },
+              {
+                "kind": "moved_reference",
+                "offset": 3728,
+                "encodings": [
+                  {
+                    "left": {
+                      "start": 3792,
+                      "end": 3796
+                    },
+                    "right": {
+                      "start": 3728,
+                      "end": 3732
+                    },
+                    "storage": "field"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "__DWARF,__apple_objc",
+            "shift": -64,
+            "size_change": 0,
+            "follows": "__DWARF,__apple_names",
+            "gap_change": 0,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": "__DWARF,__apple_namespac",
+            "shift": -64,
+            "size_change": 0,
+            "follows": "__DWARF,__apple_objc",
+            "gap_change": 0,
+            "overlap": {
+              "start": 3956,
+              "end": 4260
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 145,
+              "moved_reference": 19,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "shifted_match",
+                "offset": 3956
+              },
+              {
+                "kind": "moved_reference",
+                "offset": 4068,
+                "encodings": [
+                  {
+                    "left": {
+                      "start": 4132,
+                      "end": 4136
+                    },
+                    "right": {
+                      "start": 4068,
+                      "end": 4072
+                    },
+                    "storage": "field"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "__DWARF,__apple_types",
+            "shift": -64,
+            "size_change": 0,
+            "follows": "__DWARF,__apple_namespac",
+            "gap_change": 0,
+            "overlap": {
+              "start": 4324,
+              "end": 4796
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 288,
+              "moved_reference": 31,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "shifted_match",
+                "offset": 4324
+              },
+              {
+                "kind": "moved_reference",
+                "offset": 4492,
+                "encodings": [
+                  {
+                    "left": {
+                      "start": 4556,
+                      "end": 4560
+                    },
+                    "right": {
+                      "start": 4492,
+                      "end": 4496
+                    },
+                    "storage": "field"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "__DWARF,__debug_frame",
+            "shift": -64,
+            "size_change": 0,
+            "follows": "__DWARF,__apple_types",
+            "gap_change": 0,
+            "overlap": null,
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": []
+          },
+          {
+            "name": "__DWARF,__debug_line",
+            "shift": -64,
+            "size_change": 0,
+            "follows": "__DWARF,__debug_frame",
+            "gap_change": 0,
+            "overlap": {
+              "start": 4912,
+              "end": 5308
+            },
+            "counts": {
+              "string_table": 0,
+              "reference": 0,
+              "intact_move": 382,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "intact_move",
+                "offset": 4912
+              }
+            ]
+          }
+        ]
       },
       "finding": {
         "status": "observation",

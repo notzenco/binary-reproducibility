@@ -4,11 +4,11 @@
 
 Runs offline. Reads regular files. Never executes an input or runs a build command from a report.
 
-**New in 0.5** · [Trace a finding to the bytes](#investigate-a-difference) in an offline report. [Check your own builds in CI](#check-a-rebuild-in-ci) with a redacted job summary and an optional check for executable changes.
+**New in 0.6** · [Trace how one shorter path moves later sections](#how-much-of-the-difference-is-just-movement). Check both sides of a mismatch, inspect an updated reference and see which positions still lack an explanation.
 
 [Verification report](examples/linux-x86_64/verify.html) · [CI summary](examples/linux-x86_64/verify.md) · [Linux ELF](examples/linux-x86_64/report.html) · [macOS Mach-O](examples/macos-arm64/report.html) · [JSON contract](docs/architecture.md) · [Measurements](docs/measurements.md)
 
-![A 64-byte reduction in the debug string table shifts 101 references. The selected DW_AT_name field resolves to the same string at two different offsets.](examples/macos-arm64/report.png)
+![The Mach-O report shows 2,194 differing file positions. At offset 4912 both bytes match their counterparts after a 64-byte shift.](examples/macos-arm64/report.png)
 
 ## Quick start
 
@@ -51,10 +51,11 @@ By default the demo uses the pinned compiler's host target. The accepted targets
 
 Open the [macOS sample](examples/macos-arm64/report.html) locally. Select **Mapping effect** to see how a shorter build path can move data elsewhere in an object.
 
-1. Under **Debug evidence**, follow `DW_AT_comp_dir` through `__debug_str`. Select `__debug_info` to see a linked reference and both target offsets.
-2. Choose **Inspect differences** to zoom to the first retained mismatch touching that reference. The inspector looks for a relocation addend, then the encoded field, then the referenced string.
-3. Filter **Byte map** by code, debug information, metadata or other bytes. Counts cover retained ranges. A range that touches different categories on the two sides appears under both. **Zoom** keeps both files on the same absolute offset scale.
-4. Use **Link to field**, **Link to range**, **Link to span** or **Link to finding** to reopen a selection. Share just the fragment, such as `#impact/range/3467`, with someone who has the same report. A complete local file URL can reveal your directory name.
+1. In **Layout effects**, choose **Intact move**. The selected section moved 64 bytes earlier. **Inspect sample** locates one mismatch even when its full range was omitted. The map labels that single position and shows no preview for it.
+2. Choose **Moved reference** to see the field that changed as it moved. **Unresolved** breaks down the positions left over. Use **Section and evidence** to inspect other sections, including those with no shared file offsets.
+3. Under **Debug evidence**, follow `DW_AT_comp_dir` through `__debug_str`. Select `__debug_info` to see a linked reference and both target offsets. **Inspect differences** looks for a retained mismatch in the relocation addend, then the encoded field, then the referenced string.
+4. Filter **Byte map** by code, debug information, metadata or other bytes. Counts cover retained ranges. A range that touches different categories on the two sides appears under both. **Zoom** keeps both files on the same absolute offset scale.
+5. Use **Link to evidence** to reopen the selected example. Share just the fragment, such as `#impact/layout/10`, with someone who has the same report. A complete local file URL can reveal your directory name.
 
 For a local inspection with byte values, run the command below. It exits 1 for these differing inputs. Keep this report private if the bytes are sensitive.
 
@@ -126,7 +127,7 @@ In both originals, the four bytes at `[1894, 1898)` encode the DWARF compilation
 
 The control uses the same source filename during compilation. The demo saves the edited source as `bravo/changed.rs` afterwards. The different object shows that path remapping preserved evidence of this program change. The experiment makes no claim about another host, toolchain, linked executable or arbitrary source edit.
 
-### Why did the fix change 2,194 bytes?
+### Why did the fix change 2,194 file positions?
 
 **Mapping effect** compares Alpha with itself before and after remapping. The shorter path shifts later data, so a comparison at equal file offsets counts 2,194 differing positions. The table below uses each section's own starting point.
 
@@ -139,9 +140,26 @@ The control uses the same source filename during compilation. The demo saves the
 
 Replacing only the compilation directory reproduces the entire second `__debug_str` table, shrinking it from 870 to 806 bytes. All 101 offsets moved back by exactly 64 bytes and still point to the same strings. In **Inspect a field**, choose the first shifted `DW_AT_name`. Its target starts at 2965 in A and 2901 in B. Expand **String references** for the counts.
 
-At matching file offsets, **685** differing positions fall inside the shared extent of the replaced string table and **88** inside linked references that stayed in place. The other **1,421** positions lack a field-level explanation. The three Apple tables moved, so their section-relative counts do not enter that sum.
+### How much of the difference is just movement?
 
-Three sections moved without changing contents. The last 212 bytes also match when aligned to the end of each sample file. The report leaves changes in Mach-O headers and other bytes outside sections without a field-level explanation. The positional count depends on your build path.
+In the Mach-O sample, **911** of the 2,194 mismatches have matching bytes in both directions after accounting for a section shift. Another 61 involve references that moved and changed. This leaves **449** of the 1,421 positions that the string table and stationary references alone could not account for.
+
+Each row below counts differing **file positions**, once each. Both columns compare Alpha before and after mapping. The separate comparison of the two mapped builds found zero differences on both targets.
+
+| Evidence at the same file offset | Mach-O | ELF |
+| --- | ---: | ---: |
+| Replaced string table, shared extent | 685 | 683 |
+| Linked reference at a fixed offset | 88 | 0 |
+| Section moved intact | 382 | 633 |
+| Both bytes match after a shift in an edited section | 529 | 422 |
+| Section moved and a linked reference changed | 61 | 147 |
+| Other content at a fixed section start | 0 | 0 |
+| Unresolved | 449 | 577 |
+| **Total** | **2,194** | **2,462** |
+
+For example, `__debug_line` moved from `[4912, 5372)` to `[4848, 5308)`. At position 4912 the bytes differ, yet `A[4912] = B[4848]` and `B[4912] = A[4976]`. The whole section matches when compared from its two starts. The [Markdown summary](examples/macos-arm64/layout.md) counts all 347 ranges, including the 91 omitted from the detailed list.
+
+The 449 unresolved positions include 212 in different sections, 61 in a section on only one side, 112 outside sections on both sides and 64 past the end of B. These labels describe where to look. They do not establish why those bytes changed.
 
 ### Follow the bytes that moved
 
@@ -157,11 +175,15 @@ This alignment finds 2,311 matching bytes at shifted offsets. A byte can still m
 
 The two 7,408-byte originals differ only at `[2233, 2238)` in `.debug_str`. In both, the directory field at `[1076, 1080)` contains four zero bytes. The corresponding `.rela.debug_info` record supplies the actual offset. Its addend at `[3904, 3912)` is 100, measured from the string table start at 2064. The resulting directory spans `[2164, 2238)`.
 
-Mapping both directories to `/build` produced two identical 7,344-byte objects. Changing the tab width still changed three bytes in the executable section at offsets 117, 144 and 172. **Mapping effect** shows a 68-byte reduction in string table size and 65 shifted references. Their addends account for 83 changed bytes inside `.rela.debug_info`. The referring `.debug_info` section stayed byte-identical. Eight sections moved intact. The report leaves other layout changes without a field-level explanation.
+Mapping both directories to `/build` produced two identical 7,344-byte objects. Changing the tab width still changed three bytes in the executable section at offsets 117, 144 and 172.
 
-Of the 2,462 differing file positions in **Mapping effect**, 683 occur in the shared extent of the replaced string table. The relocation records moved, so the 83 changed addend bytes above do not explain equal-offset changes. The report leaves 1,779 positions unexplained.
+Under **Mapping effect**, follow `.debug_str`, `.comment` and `.eh_frame` in file order. The string table shrank by 68 bytes. The comment moved 68 bytes earlier, then a gap grew by four bytes. The next section and the later `.rela.debug_info` section moved only 64 bytes earlier.
 
-The ELF sample also shows how to read a **Partial** alignment. It reaches the 64-edit limit. Select **Unresolved** to locate the span the search left open.
+Select **Moved reference**. The addend at `[3952, 3960)` moved to `[3888, 3896)`. Its value decreased by 68, exactly the change in the string table. Across 65 references, 83 bytes changed within the relocation section. Comparing equal file offsets instead gives 147 mismatches involving both movement and an updated reference. The referring `.debug_info` section stayed byte-identical.
+
+![The ELF report distinguishes a 64-byte move of the relocation section from a 68-byte change in a string offset.](examples/linux-x86_64/layout.png)
+
+The ELF sample reaches the 64-edit limit under **Aligned ranges**. That search is independent of **Layout effects**, which counts every mismatch. All 577 unresolved positions lie outside the overlap of matching sections.
 
 ### Verify independently
 
@@ -174,6 +196,28 @@ shasum -a 256 demo/*/*.o
 ```
 
 The two `cmp -l` commands should exit 1. They list one-based positions and octal values. Subtract one from each position to compare with bytewhy. The other two comparisons should exit 0. Your absolute build path can change the original file sizes, hashes and offsets. The report computes them for each run.
+
+To check an intact move directly on the demo files, use the report to locate the section and read the original bytes with Python. This works with either sample format when the build produced an overlapping intact move.
+
+```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+root = Path("demo")
+pair = json.loads((root / "report.json").read_bytes())["experiment"]["mapping_effect"]
+row = next(r for r in pair["attribution"]["sections"] if r["counts"]["intact_move"])
+section = next(s for s in pair["sections"] if s["name"] == row["name"])
+a, b = [(root / "alpha" / name).read_bytes() for name in ("original.o", "mapped.o")]
+x, y = section["left"], section["right"]
+assert a[x["start"]:x["end"]] == b[y["start"]:y["end"]]
+p = next(s["offset"] for s in row["samples"] if s["kind"] == "intact_move")
+d = y["start"] - x["start"]
+assert d == row["shift"] and a[p] != b[p]
+assert a[p] == b[p + d] and b[p] == a[p - d]
+print(row["name"], "shift", d, "verified at", p)
+PY
+```
 
 To see what bytewhy can infer without the build history, run `target/release/bytewhy demo/alpha/original.o demo/alpha/mapped.o`. It reports the changed field, a possible explanation and a rebuild to test it. This comparison exits 1.
 
@@ -200,7 +244,7 @@ Paths and byte previews are omitted by default. Debug evidence shows field names
 
 ## Scope and limits
 
-- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The x86-64 Linux CLI and 55 tests also ran in an isolated local Linux container on Apple Silicon. The Linux and macOS CLIs produced byte-identical verification JSON, HTML and Markdown for the same ELF inputs. The local container exercised the CLI on prebuilt fixtures. The local checks did not cover native Linux compilation, AArch64 Linux or GNU targets.
+- The samples were built on macOS 27.3 arm64 with Rust 1.100.0, targeting native Mach-O and cross-compiled `x86_64-unknown-linux-musl` ELF. The local suite ran 69 Rust tests on macOS. The x86-64 Linux CLI and 64 tests ran in an isolated Linux container on Apple Silicon using prebuilt fixtures. Both CLIs produced byte-identical layout JSON and verification JSON, HTML and Markdown for the same ELF inputs. Local checks did not cover native Linux compilation, AArch64 Linux or GNU targets.
 - Section analysis covers thin 64-bit Mach-O and little-endian ELF64. Unsupported formats, sectionless ELF, ambiguous names and malformed layouts retain the byte scan with a warning. ELF32, universal binaries and archives have no section analysis.
 - DWARF analysis covers a subset of little-endian Mach-O and ELF debug information. It checks compilation directory, unit name, producer and direct string references. ELF supports selected x86-64 and AArch64 absolute RELA records. Unsupported encodings, unresolved string relocations and analysis limits produce warnings. The raw verdict remains available.
 - The scan reads 256 KiB per file at a time. Format analysis can cache up to 32 MiB of metadata per file, with a warning if that budget runs out. Parser state, alignment and the report also use memory. Sections, previews and alignment can require additional reads. Concurrent changes may go undetected.
@@ -234,7 +278,7 @@ python3 -B scripts/test_report.py target/release/bytewhy --browser google-chrome
 
 To reproduce the [measurements](docs/measurements.md), run `python3 -B scripts/benchmark.py --sizes 8 64 320 --runs 5`. The development scripts use the Python standard library. For the HTML check, pass an installed Chrome or Chromium executable to `--browser`. The Rust library and CLI need neither Python nor a browser.
 
-The suite covers raw ranges, ELF and Mach-O layouts, DWARF fields, relocations, Apple lookup tables, malformed inputs, privacy, HTML escaping, exit codes and all four verification outcomes. Apple Silicon runs the native experiment tests. The Linux fixture test needs the pinned `x86_64-unknown-linux-musl` target and skips the build if it is absent.
+The suite covers raw ranges, ELF and Mach-O layouts, DWARF fields, relocations, Apple lookup tables, malformed inputs, privacy, HTML escaping, exit codes and all four verification outcomes. It checks 500 generated section pairs. The Python rebuild check independently recounts fixture mismatches, checks both directions of movement and reads sampled encodings. Apple Silicon runs the native experiment tests. The Linux fixture test needs the pinned `x86_64-unknown-linux-musl` target and skips the build if it is absent.
 
 ## License
 

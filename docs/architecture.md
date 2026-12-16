@@ -23,7 +23,7 @@ The reader feeds each file's SHA-256 calculation and the positional comparison f
 
 Format readers use a per-file cache for up to 32 MiB of requested metadata. Distinct offset and length pairs count separately, even if their intervals overlap. The reader checks the budget before allocation and reports partial analysis in the file warning when it runs out. Parser structures, alignment buffers and report state use additional memory. Slice inputs need no metadata cache.
 
-Section comparisons, code checks, alignment and optional previews can read parts of a file again. The reader checks the open file's length and, when available, modification time against the initial values. A detected change or read failure returns an error. There is no atomic snapshot across files. A concurrent change that preserves those values can evade the check. Compare stable files.
+Section comparisons, layout evidence, code checks, alignment and optional previews can read parts of a file again. The reader checks the open file's length and, when available, modification time against the initial values. A detected change or read failure returns an error. There is no atomic snapshot across files. A concurrent change that preserves those values can evade the check. Compare stable files.
 
 ## Section layouts
 
@@ -101,13 +101,49 @@ For an ordinary pair, a changed compilation directory, producer or unit name can
 
 Path evidence requires `DW_AT_comp_dir` to resolve to both complete build roots at matching file intervals. The original ranges must be complete and overlap the roots. Both rebuilt objects must resolve the field to `/build` and match byte for byte. Only the overlap is attributed. If the evidence is incomplete, the original differences stay unexplained.
 
-### Accounting for the mapping effect
+### Counting fixed offsets in the demo
 
-The demo compares Alpha with itself before and after path mapping. The file-offset breakdown requires a confirmed original root change and the exact string-table replacement described above. The responsible field must resolve to the full original and mapped directory intervals measured by the demo.
+The demo compares Alpha with itself before and after path mapping. The original `experiment.mapping_attribution` breakdown requires a confirmed original root change and the exact string-table replacement described above. The responsible field must resolve to the full original and mapped directory intervals measured by the demo.
 
 - When both tables begin at the same file offset, subtract their length difference from the section-relative mismatch count. This leaves exactly the mismatches in their shared extent.
 - Count a linked reference's changed bytes only when its encoded field occupies the same interval in both files. For an explicit ELF relocation the addend interval takes the place of the field.
-- The remaining positional differences are unexplained. A moved table can have understood section-relative changes without accounting for a single equal-offset mismatch. These calculations cover the entire comparison, even when the range list is truncated.
+- `unexplained_bytes` counts everything left after those two checks. This preserves the meaning of the field introduced in 0.5. For the full breakdown, read `experiment.mapping_effect.attribution` separately. Adding the two breakdowns would double count positions.
+
+### Accounting for section movement
+
+[Layout attribution](../src/attribution.rs) uses the original, unmodified bytes. It runs on differing comparisons with a section table, including the two pairs in verification. It does not require a controlled rebuild. The resulting counts describe the relationship between bytes. Only independent build evidence can confirm a cause.
+
+For each matched section that changed or moved, record the difference in starting offsets and sizes, B minus A. When the same file-backed section immediately precedes it in both layouts, the following identity shows how the shift propagated.
+
+```text
+start shift = preceding section's end shift + change in intervening gap
+```
+
+If the preceding sections differ or either one is absent, both `follows` and `gap_change` are null. A gap can include arbitrary data. For example, the [ELF sample](../examples/linux-x86_64/report.json) shows a 68-byte earlier end for `.comment` and a four-byte increase in the gap before `.eh_frame`. Its start shifted by −64 bytes.
+
+Only a mismatch at a file offset `p` inside both intervals of the **same named section** can receive evidence from that section. Let `d` be the start shift. For a move, both `A[p]` and `B[p]` must have counterparts at the same section-relative coordinates in the other file.
+
+```text
+A[p] ≠ B[p]       original positional mismatch
+A[p] = B[p + d]   first check
+B[p] = A[p - d]   second check
+```
+
+| Category | Evidence for one differing position |
+| --- | --- |
+| `string_table` | Same start. Replacing the compilation directory reproduces the entire debug string table. |
+| `reference` | Same start. Both bytes belong to the same position in a linked offset encoding. |
+| `content` | Same start. The bytes differ without either of the field checks above. The cause remains unknown. |
+| `intact_move` | The entire section moved with identical contents. Both checks follow from the section comparison. |
+| `shifted_match` | The section moved and changed. Both checks pass for this position. |
+| `moved_reference` | Both counterparts exist. At least one check fails, and every failed check compares corresponding bytes of a verified linked offset encoding. |
+| `unresolved` | A counterpart is absent, a failed check lacks a linked encoding, or the position lies outside all same-section overlaps. |
+
+The classifier keeps all verified encoding intervals until counting finishes, independently of the public DWARF sample limit. A physical ELF RELA addend supplies the interval when present. An integer with the expected delta alone is insufficient. If both checks touch updated references, the position still counts once.
+
+The raw scan separately counts positions past EOF, in neither section, in a section on only one side or in different sections. Their sum must agree with the remainder after subtracting all row counts from the raw total. These positions form `outside_overlap`, a subset of `unresolved`. A moved section with disjoint intervals can have zero classified positions and still appear in the placement view.
+
+These checks use up to four reusable 256 KiB read buffers and one sample per nonempty category per section. They cover omitted ranges and are independent of the bounded alignment search. The [fixture check](../scripts/check_rebuild.py) recounts the differences directly from the artifacts. [Generated cases](../tests/cascade.rs) also exercise edits, reordering, resizing and missing counterparts.
 
 ### Report interaction and CI
 
@@ -115,7 +151,9 @@ The demo compares Alpha with itself before and after path mapping. The file-offs
 
 [Investigation controls](../src/report/investigation.js) operate on retained data. The hex cursor indexes a maximum of 16 disclosed bytes per range and side. Zoom changes the visible interval on both tracks. File headers count as metadata. Gaps and trailing data fall under other bytes. A category filter includes a range if either side matches. File-offset counts and section-relative counts keep their original meaning.
 
-The fragment forms are `#BUILD/finding`, `#BUILD/range/START`, `#BUILD/field/INDEX` and `#BUILD/aligned/INDEX`. START is an absolute decimal file offset. Indices are zero-based positions in the report's menus. Use fragments with the exact same report. The reader validates the build, view and number before selecting a destination. Invalid links fall back to the default view.
+The fragment forms are `#BUILD/finding`, `#BUILD/range/START`, `#BUILD/field/INDEX`, `#BUILD/layout/INDEX` and `#BUILD/aligned/INDEX`. START is an absolute decimal file offset. Indices are zero-based positions in the report's menus. Use fragments with the exact same report. The reader validates the build, view and number before selecting a destination. Invalid links fall back to the default view.
+
+The [layout panel](../src/report/layout.js) links a sample to its retained range when available. Otherwise it can mark the single sampled position in both files. This overlay has no hex preview or range link and leaves the retained list and its counts intact.
 
 The [Markdown renderer](../src/render/markdown.rs) uses predefined labels, counts, offsets and known DWARF attribute names. Paths, section names, arbitrary explanations, digests and byte values are excluded. The CLI writes to stdout and never opens a CI service or summary file. The caller chooses the destination.
 
@@ -133,6 +171,11 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `ranges[]` | Each side is null past EOF or has `start`, `end`, `region` and an optional `preview` limited by `hex_byte_limit`. |
 | `sections[]` | Section name, nullable left and right bounds, status, relative mismatch count and nullable relative `first_change`. Status is `unchanged`, `moved`, `changed`, `moved_and_changed`, `added` or `removed`. |
 | `sections[].kind` | Added in 0.5.0. `code` takes precedence if either side is executable. `debug`, `metadata` and `other` use section-name conventions for display. |
+| `attribution` | Optional since 0.6.0. Omitted for identical inputs and comparisons with an empty section table. See [section movement](#accounting-for-section-movement). |
+| `attribution.totals` | Seven mutually exclusive counts. Their sum equals `different_bytes`, including mismatches in omitted ranges. |
+| `attribution.outside_overlap`, `attribution.outside` | Subset of `totals.unresolved` and its breakdown into `eof`, `non_section`, `section_edge` and `cross_section`. EOF takes precedence. |
+| `attribution.sections[]` | Matched changed or moved sections in A file order. Each row has `name`, `shift`, `size_change`, nullable `follows` and `gap_change`, nullable `overlap` and the same seven `counts` within that overlap. |
+| `attribution.sections[].samples[]` | First mismatching file `offset` per nonempty `kind`. Optional `encodings[]` contains `left` and `right` file intervals and `storage` of `field` or `rela_addend`. |
 | `single_edit` | Null or an insertion or deletion with offset and length, transforming left to right |
 | `alignment` | Optional since 0.4.0. A bounded alignment independent of the positional ranges. `complete` is false when an unresolved span remains. `warning` is null for a complete result. |
 | `alignment.segments[]` | `kind` is `equal`, `insertion`, `deletion`, `replacement` or `unresolved`. Both `left` and `right` have `start` and `end`. An insertion has an empty left interval and a deletion has an empty right interval. |
@@ -151,6 +194,6 @@ See the [Mach-O demo](../examples/macos-arm64/report.json), [ELF demo](../exampl
 | `verification.left_code`, `right_code` | `status`, `sections_checked` and `changes` for each side of the rebuild. Each change uses the section diff format with `left` for before and `right` for after. |
 | `experiment` | Demo only. Compiler, target, shared flags, mapping, source hashes, change, full-string match intervals, observed root overlap and unexplained original byte count. |
 | `experiment.mapping_effect` | Additional comparison with ID `impact`. Keeps the three existing `comparisons` in their original order. |
-| `experiment.mapping_attribution` | `string_table_bytes`, `reference_bytes` and `unexplained_bytes` sum to `mapping_effect.different_bytes`. |
+| `experiment.mapping_attribution` | The original fixed-offset breakdown. `string_table_bytes`, `reference_bytes` and `unexplained_bytes` sum to `mapping_effect.different_bytes` before considering section movement. |
 
 All intervals are half-open. Add `first_change` to each present section's start to locate the first relative difference. If that sum equals the end of the shorter section, its contents ended there.

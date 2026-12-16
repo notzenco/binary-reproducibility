@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.5.0",
+  "tool_version": "0.6.0",
   "schema_version": 1,
   "comparisons": [
     {
@@ -7,13 +7,13 @@
       "identical": false,
       "left": {
         "size": 7408,
-        "sha256": "9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe",
+        "sha256": "843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968",
         "format": "ELF 64",
         "warning": null
       },
       "right": {
         "size": 7408,
-        "sha256": "a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802",
+        "sha256": "1bceb237a0680c8281c6c5a39457a5b63254a4ed1f9e312d437119e0649fc48e",
         "format": "ELF 64",
         "warning": null
       },
@@ -279,6 +279,52 @@
         }
       ],
       "single_edit": null,
+      "attribution": {
+        "totals": {
+          "string_table": 5,
+          "reference": 0,
+          "intact_move": 0,
+          "shifted_match": 0,
+          "moved_reference": 0,
+          "content": 0,
+          "unresolved": 0
+        },
+        "outside_overlap": 0,
+        "outside": {
+          "eof": 0,
+          "non_section": 0,
+          "section_edge": 0,
+          "cross_section": 0
+        },
+        "sections": [
+          {
+            "name": ".debug_str",
+            "shift": 0,
+            "size_change": 0,
+            "follows": ".debug_ranges",
+            "gap_change": 0,
+            "overlap": {
+              "start": 2064,
+              "end": 2938
+            },
+            "counts": {
+              "string_table": 5,
+              "reference": 0,
+              "intact_move": 0,
+              "shifted_match": 0,
+              "moved_reference": 0,
+              "content": 0,
+              "unresolved": 0
+            },
+            "samples": [
+              {
+                "kind": "string_table",
+                "offset": 2233
+              }
+            ]
+          }
+        ]
+      },
       "finding": {
         "status": "hypothesis",
         "explanation": "Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.",

@@ -3,8 +3,9 @@ original  DIFFERENT  5 differing bytes in 1 range
   confirmed  The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical.
   Unit 1  DW_AT_comp_dir   A [1894..1898) → [2894..2964)   B [1894..1898) → [2894..2964)
   __debug_str  +0 B   0 linked references   0 sections moved intact
-  A  5584 B  Mach-O 64  SHA-256 1953732e8bce100e03d8fafcb661411357966f616b710151ab45559ba8f7be31
-  B  5584 B  Mach-O 64  SHA-256 7eacca0c8ff3364b21c638199516ab5a357dd66633796c45208f0708e81cd920
+  Layout at file offsets  5 string table
+  A  5584 B  Mach-O 64  SHA-256 b1677ec8411eedf7ec21b9791f5c5044bee7ae9ae493e05b099f31fff4180676
+  B  5584 B  Mach-O 64  SHA-256 62e80c0d844e15ff23f60a5ff909a902750bc92b2e7cac61945c68278681a009
   __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3664)  5 differing section bytes
   A [2959..2964) __DWARF,__debug_str  |  B [2959..2964) __DWARF,__debug_str
 
@@ -16,6 +17,7 @@ mapped  IDENTICAL  0 differing bytes in 0 ranges
 control  DIFFERENT  1 differing byte in 1 range
   Largest  __TEXT,__text  [1200..1201)
   confirmed  In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object.
+  Layout at file offsets  1 other content
   A  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
   B  5520 B  Mach-O 64  SHA-256 3eee7f2fc14c685ee72cdacd688eed546efcd324eb0b5739927edc134346064f
   __TEXT,__text  changed  A [1192..1240)  B [1192..1240)  1 differing section byte
@@ -34,12 +36,14 @@ impact  DIFFERENT  2194 differing bytes in 347 ranges
     Apple string offset   A [4132..4136) → [2970..2973)   B [4068..4072) → [2906..2909)
   __DWARF,__apple_types   16 shifted, 16 linked, 18 changed offset bytes
     Apple string offset   A [4556..4560) → [3623..3628)   B [4492..4496) → [3559..3564)
+  Layout at file offsets  685 string table · 88 linked reference · 382 intact move · 529 shifted match · 61 moved reference · 449 unresolved
+    __DWARF,__debug_line  shift -64 B  A[4912] = B[4848]  B[4912] = A[4976]
   Alignment  41 edits, 4541 bytes matched, 2311 matched at shifted offsets
     replacement  A [64..81)  B [64..81)
     replacement  A [400..402)  B [400..402)
     replacement  A [480..481)  B [480..481)
     Further aligned ranges in JSON and HTML.
-  A  5584 B  Mach-O 64  SHA-256 1953732e8bce100e03d8fafcb661411357966f616b710151ab45559ba8f7be31
+  A  5584 B  Mach-O 64  SHA-256 b1677ec8411eedf7ec21b9791f5c5044bee7ae9ae493e05b099f31fff4180676
   B  5520 B  Mach-O 64  SHA-256 356573e0ad751bd38b43a8df06a1084d680250cc0266d640ac0bc1d2b530f488
   __DWARF,__debug_str  changed  A [2794..3664)  B [2794..3600)  749 differing section bytes
   __DWARF,__debug_info  changed  A [1868..2746)  B [1868..2746)  88 differing section bytes
@@ -61,7 +65,7 @@ impact  DIFFERENT  2194 differing bytes in 347 ranges
 
 Root strings   [2894..2964) → mapped [2894..2900)
 Differences inside root strings   5 B     Unexplained   0 B
-Mapping effect at equal offsets   685 B in the replaced table   88 B in linked references   1421 B unexplained
+Before layout analysis   685 B in the replaced table   88 B in linked references   1421 B remaining
 rustc 1.100.0 (0ef1bc386 2026-11-09)  aarch64-apple-darwin
 rustc --crate-name meter --crate-type lib --edition 2024 --emit obj --target aarch64-apple-darwin -Cdebuginfo=2 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -o meter.o fixture.rs
 Rebuild adds --remap-path-prefix=<root>=/build. In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.

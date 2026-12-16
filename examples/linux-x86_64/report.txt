@@ -3,8 +3,9 @@ original  DIFFERENT  5 differing bytes in 1 range
   confirmed  The build roots in DW_AT_comp_dir account for all 5 differing bytes. Mapping both roots to /build made the rebuilt files byte-identical.
   Unit 1  DW_AT_comp_dir   A [1076..1080) via RELA addend [3904..3912) → [2164..2238)   B [1076..1080) via RELA addend [3904..3912) → [2164..2238)
   .debug_str  +0 B   0 linked references   0 sections moved intact
-  A  7408 B  ELF 64  SHA-256 9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe
-  B  7408 B  ELF 64  SHA-256 a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802
+  Layout at file offsets  5 string table
+  A  7408 B  ELF 64  SHA-256 843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968
+  B  7408 B  ELF 64  SHA-256 1bceb237a0680c8281c6c5a39457a5b63254a4ed1f9e312d437119e0649fc48e
   .debug_str  changed  A [2064..2938)  B [2064..2938)  5 differing section bytes
   A [2233..2238) .debug_str  |  B [2233..2238) .debug_str
 
@@ -16,6 +17,7 @@ mapped  IDENTICAL  0 differing bytes in 0 ranges
 control  DIFFERENT  3 differing bytes in 3 ranges
   Largest  .text._RNvCsgTtaGAnfQm2_5meter9line_cost  [117..118)
   confirmed  In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping. The edited source produced a different object.
+  Layout at file offsets  3 other content
   A  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
   B  7344 B  ELF 64  SHA-256 d2825cd94deae50510fa1b187dcef7299a785a987ac8668e8a51d316e9f78270
   .text._RNvCsgTtaGAnfQm2_5meter9line_cost  changed  A [64..186)  B [64..186)  3 differing section bytes
@@ -30,13 +32,15 @@ impact  DIFFERENT  2462 differing bytes in 663 ranges
   .debug_str  -68 B   65 linked references   8 sections moved intact
   .debug_info   65 shifted, 65 linked, 83 changed offset bytes
     DW_AT_name   A [1093..1097) via RELA addend [3952..3960) → [2239..2243)   B [1093..1097) via RELA addend [3888..3896) → [2171..2175)
+  Layout at file offsets  683 string table · 633 intact move · 422 shifted match · 147 moved reference · 577 unresolved
+    .debug_line  shift -64 B  A[3032] = B[2968]  B[3032] = A[3096]
   Alignment  64 edits, 5590 bytes matched, 3427 matched at shifted offsets
     Partial  Alignment stopped at the 64-edit limit. Raw counts are complete.
     replacement  A [40..42)  B [40..42)
     replacement  A [2165..2238)  B [2165..2170)
     insertion  A [2984..2984)  B [2916..2920)
     Further aligned ranges in JSON and HTML.
-  A  7408 B  ELF 64  SHA-256 9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe
+  A  7408 B  ELF 64  SHA-256 843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968
   B  7344 B  ELF 64  SHA-256 ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a
   .debug_str  changed  A [2064..2938)  B [2064..2870)  751 differing section bytes
   .rela.debug_info  moved_and_changed  A [3792..5856)  B [3728..5792)  83 differing section bytes
@@ -60,7 +64,7 @@ impact  DIFFERENT  2462 differing bytes in 663 ranges
 
 Root strings   [2164..2238) → mapped [2164..2170)
 Differences inside root strings   5 B     Unexplained   0 B
-Mapping effect at equal offsets   683 B in the replaced table   0 B in linked references   1779 B unexplained
+Before layout analysis   683 B in the replaced table   0 B in linked references   1779 B remaining
 rustc 1.100.0 (0ef1bc386 2026-11-09)  x86_64-unknown-linux-musl
 rustc --crate-name meter --crate-type lib --edition 2024 --emit obj --target x86_64-unknown-linux-musl -Cdebuginfo=2 -Copt-level=1 -Ccodegen-units=1 -Cpanic=abort -o meter.o fixture.rs
 Rebuild adds --remap-path-prefix=<root>=/build. In bravo, change tab width from 4 to 6 in fixture.rs with the same mapping.

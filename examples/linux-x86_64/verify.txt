@@ -15,8 +15,9 @@ before  DIFFERENT  5 differing bytes in 1 range
   Verify  Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes.
   Unit 1  DW_AT_comp_dir   A [1076..1080) via RELA addend [3904..3912) → [2164..2238)   B [1076..1080) via RELA addend [3904..3912) → [2164..2238)
   .debug_str  +0 B   0 linked references   0 sections moved intact
-  A  7408 B  ELF 64  SHA-256 9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe
-  B  7408 B  ELF 64  SHA-256 a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802
+  Layout at file offsets  5 string table
+  A  7408 B  ELF 64  SHA-256 843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968
+  B  7408 B  ELF 64  SHA-256 1bceb237a0680c8281c6c5a39457a5b63254a4ed1f9e312d437119e0649fc48e
   .debug_str  changed  A [2064..2938)  B [2064..2938)  5 differing section bytes
   A [2233..2238) .debug_str  |  B [2233..2238) .debug_str
 

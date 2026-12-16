@@ -254,6 +254,43 @@ h3{font-size:16px;font-weight:650;letter-spacing:-.02em;margin:0}
   .octets button{font-size:13px}
   .destinations button{padding:6px 8px}
 }
+
+/* Section movement and equal-offset evidence */
+#layoutBar{display:flex;gap:2px;overflow:hidden;height:12px;border-radius:4px;margin:17px 0 13px}
+#layoutBar span{min-width:2px}
+#layoutLegend{display:flex;flex-wrap:wrap;gap:6px}
+#layoutLegend button{display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:13px}
+#layoutLegend b{font:600 13px var(--mono)}
+#layoutLegend button[aria-pressed=true]{border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest);background:#edf4ef}
+#layoutLegend i{display:block;width:10px;height:10px;border-radius:2px}
+#layoutEffects .string_table{background:#426498}
+#layoutEffects .reference{background:#775998}
+#layoutEffects .intact_move{background:#106655}
+#layoutEffects .shifted_match{background:#66aa94}
+#layoutEffects .moved_reference{background:#be7017}
+#layoutEffects .content{background:#bc4715}
+#layoutEffects .unresolved{background:repeating-linear-gradient(120deg,#dce2df 0 3px,#788b86 3px 5px)}
+.layout-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px;margin-top:18px}
+.layout-tools .tools{margin:0;height:42px}
+#layoutProof{background:#f3f6f3;border:1px solid #e6ebe7;border-radius:9px;margin:14px 0 0;padding:14px 16px;font-size:14px}
+.placement,.checks,.other-counts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.placement{justify-content:space-between;letter-spacing:-.015em;margin-bottom:5px}
+.placement code{font-weight:600}
+#layoutProof p:not(.meta),.checks,.other-counts{margin-top:10px}
+.checks code{background:white;border:1px solid var(--line);padding:4px 8px;border-radius:5px}
+@media(max-width:720px){
+  .layout-tools{grid-template-columns:minmax(0,1fr);gap:8px}
+  .layout-tools .tools{height:auto;justify-content:space-between}
+  #layoutLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #layoutLegend button{padding:8px 6px;gap:5px;font-size:12px;line-height:1.2;text-align:left}
+  #layoutLegend i{flex-shrink:0}
+  #layoutLegend b{margin-left:auto;font-size:12px}
+  #layoutProof{padding:10px;font-size:13px}
+  #layoutProof code{font-size:12px}
+}
+@media(max-width:365px){
+  #layoutLegend{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -301,6 +338,17 @@ h3{font-size:16px;font-weight:650;letter-spacing:-.02em;margin:0}
   </section>
   <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
   <p class="warning" id="warnings" hidden></p>
+  <section class="panel" id="layoutEffects" aria-labelledby="layoutTitle" hidden>
+    <div class="head"><h2 id="layoutTitle">Layout effects</h2><span id="layoutTotal" class="eyebrow"></span></div>
+    <div id="layoutBar" aria-hidden="true"></div>
+    <div id="layoutLegend" role="group" aria-label="Choose a type of positional difference"></div>
+    <div class="layout-tools">
+      <label>Section and evidence<select id="layoutSelection"></select></label>
+      <div class="tools"><button id="layoutInspect">Inspect range</button><a id="layoutLink">Link to evidence</a></div>
+    </div>
+    <div id="layoutProof" aria-live="polite"></div>
+    <p class="hint">Each differing file position counts once. A matching shift describes the bytes. Only a controlled build can confirm the cause.</p>
+  </section>
   <section class="panel" id="evidence" aria-labelledby="evidenceTitle" hidden>
     <div class="head">
       <h2 id="evidenceTitle">Debug evidence</h2>
@@ -387,7 +435,7 @@ h3{font-size:16px;font-weight:650;letter-spacing:-.02em;margin:0}
   </details>
   <footer>Byte offsets start at zero. The end of each interval is excluded. Equality applies only to the two files shown.</footer>
 </main>
-<script type="application/json" id="report">{"tool_version":"0.5.0","schema_version":1,"comparisons":[{"id":"before","identical":false,"left":{"size":7408,"sha256":"9e15bbcb8dfc78ac70421b0bd133a21b17ede9ec76e6e90cab777874272566fe","format":"ELF 64","warning":null},"right":{"size":7408,"sha256":"a7eee1b3a3dc7be14a05dda39f58a49bf0b8d990d2936651361e1abd71fc7802","format":"ELF 64","warning":null},"different_bytes":5,"range_count":1,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[{"left":{"start":2233,"end":2238,"region":".debug_str"},"right":{"start":2233,"end":2238,"region":".debug_str"}}],"sections":[{"kind":"debug","name":".debug_str","left":{"start":2064,"end":2938},"right":{"start":2064,"end":2938},"status":"changed","different_bytes":5,"first_change":169},{"kind":"metadata","name":".comment","left":{"start":2938,"end":2984},"right":{"start":2938,"end":2984},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_line","left":{"start":3032,"end":3546},"right":{"start":3032,"end":3546},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"other","name":".eh_frame","left":{"start":2984,"end":3032},"right":{"start":2984,"end":3032},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_aranges","left":{"start":5856,"end":5904},"right":{"start":5856,"end":5904},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_info","left":{"start":3792,"end":5856},"right":{"start":3792,"end":5856},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_line","left":{"start":5928,"end":5952},"right":{"start":5928,"end":5952},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".rela.eh_frame","left":{"start":5904,"end":5928},"right":{"start":5904,"end":5928},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".strtab","left":{"start":5952,"end":6189},"right":{"start":5952,"end":6189},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".symtab","left":{"start":3552,"end":3792},"right":{"start":3552,"end":3792},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"code","name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"hypothesis","explanation":"Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.","subject":"DW_AT_comp_dir","alternative":"A different build root or a different path mapping can change this value.","verification":"Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}}},{"unit":1,"name":"DW_AT_comp_dir","changed":true,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"linked_file_bytes":0,"changed_targets":1,"samples":[]}],"table_delta":0,"table_unit":1,"linked_references":0,"warnings":[]}},{"id":"after","identical":true,"left":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"different_bytes":0,"range_count":0,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[],"sections":[{"kind":"metadata","name":".comment","left":{"start":2870,"end":2916},"right":{"start":2870,"end":2916},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_line","left":{"start":2968,"end":3482},"right":{"start":2968,"end":3482},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_str","left":{"start":2064,"end":2870},"right":{"start":2064,"end":2870},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"other","name":".eh_frame","left":{"start":2920,"end":2968},"right":{"start":2920,"end":2968},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_aranges","left":{"start":5792,"end":5840},"right":{"start":5792,"end":5840},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_info","left":{"start":3728,"end":5792},"right":{"start":3728,"end":5792},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_line","left":{"start":5864,"end":5888},"right":{"start":5864,"end":5888},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".rela.eh_frame","left":{"start":5840,"end":5864},"right":{"start":5840,"end":5864},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".strtab","left":{"start":5888,"end":6125},"right":{"start":5888,"end":6125},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".symtab","left":{"start":3488,"end":3728},"right":{"start":3488,"end":3728},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"code","name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"observation","explanation":"Every byte matches in this pair. Other environments were not tested."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":false,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"linked_file_bytes":0,"changed_targets":0,"samples":[]}],"table_delta":null,"table_unit":null,"linked_references":0,"warnings":[]}}],"verification":{"outcome":"resolved","cleared":{"bytes":5,"range_count":1,"omitted_ranges":0,"ranges":[{"start":2233,"end":2238}]},"persisted":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"changed":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"introduced":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"range_limit":64,"left_code":{"status":"unchanged","sections_checked":1,"changes":[]},"right_code":{"status":"unchanged","sections_checked":1,"changes":[]},"code_gate":"passed"}}</script>
+<script type="application/json" id="report">{"tool_version":"0.6.0","schema_version":1,"comparisons":[{"id":"before","identical":false,"left":{"size":7408,"sha256":"843b2f09153366ba87626c5541f5428646701a0cab8cdcc1ddafe62705277968","format":"ELF 64","warning":null},"right":{"size":7408,"sha256":"1bceb237a0680c8281c6c5a39457a5b63254a4ed1f9e312d437119e0649fc48e","format":"ELF 64","warning":null},"different_bytes":5,"range_count":1,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[{"left":{"start":2233,"end":2238,"region":".debug_str"},"right":{"start":2233,"end":2238,"region":".debug_str"}}],"sections":[{"kind":"debug","name":".debug_str","left":{"start":2064,"end":2938},"right":{"start":2064,"end":2938},"status":"changed","different_bytes":5,"first_change":169},{"kind":"metadata","name":".comment","left":{"start":2938,"end":2984},"right":{"start":2938,"end":2984},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_line","left":{"start":3032,"end":3546},"right":{"start":3032,"end":3546},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"other","name":".eh_frame","left":{"start":2984,"end":3032},"right":{"start":2984,"end":3032},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_aranges","left":{"start":5856,"end":5904},"right":{"start":5856,"end":5904},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_info","left":{"start":3792,"end":5856},"right":{"start":3792,"end":5856},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_line","left":{"start":5928,"end":5952},"right":{"start":5928,"end":5952},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".rela.eh_frame","left":{"start":5904,"end":5928},"right":{"start":5904,"end":5928},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".strtab","left":{"start":5952,"end":6189},"right":{"start":5952,"end":6189},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".symtab","left":{"start":3552,"end":3792},"right":{"start":3552,"end":3792},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"code","name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"attribution":{"totals":{"string_table":5,"reference":0,"intact_move":0,"shifted_match":0,"moved_reference":0,"content":0,"unresolved":0},"outside_overlap":0,"outside":{"eof":0,"non_section":0,"section_edge":0,"cross_section":0},"sections":[{"name":".debug_str","shift":0,"size_change":0,"follows":".debug_ranges","gap_change":0,"overlap":{"start":2064,"end":2938},"counts":{"string_table":5,"reference":0,"intact_move":0,"shifted_match":0,"moved_reference":0,"content":0,"unresolved":0},"samples":[{"kind":"string_table","offset":2233}]}]},"finding":{"status":"hypothesis","explanation":"Compilation directory changed (DW_AT_comp_dir). Replacing the directory alone reproduces the second debug string table. The executable section bytes match.","subject":"DW_AT_comp_dir","alternative":"A different build root or a different path mapping can change this value.","verification":"Keep the source and compiler fixed. Map both roots to the same prefix, rebuild and compare the original bytes."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3832,"end":3840}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3856,"end":3864}}},{"unit":1,"name":"DW_AT_comp_dir","changed":true,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2238},"section":".debug_str","offset":100,"relocation":{"start":3904,"end":3912}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"linked_file_bytes":0,"changed_targets":1,"samples":[]}],"table_delta":0,"table_unit":1,"linked_references":0,"warnings":[]}},{"id":"after","identical":true,"left":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"right":{"size":7344,"sha256":"ee8a5c2d08d1560f0a31c92d27329469594786f8e2128bb1e80c86bafb27b40a","format":"ELF 64","warning":null},"different_bytes":0,"range_count":0,"range_limit":256,"hex_byte_limit":16,"omitted_ranges":0,"ranges":[],"sections":[{"kind":"metadata","name":".comment","left":{"start":2870,"end":2916},"right":{"start":2870,"end":2916},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_abbrev","left":{"start":663,"end":1050},"right":{"start":663,"end":1050},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_aranges","left":{"start":1904,"end":1952},"right":{"start":1904,"end":1952},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_info","left":{"start":1050,"end":1904},"right":{"start":1050,"end":1904},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_line","left":{"start":2968,"end":3482},"right":{"start":2968,"end":3482},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_loc","left":{"start":186,"end":663},"right":{"start":186,"end":663},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_ranges","left":{"start":1952,"end":2064},"right":{"start":1952,"end":2064},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".debug_str","left":{"start":2064,"end":2870},"right":{"start":2064,"end":2870},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"other","name":".eh_frame","left":{"start":2920,"end":2968},"right":{"start":2920,"end":2968},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_aranges","left":{"start":5792,"end":5840},"right":{"start":5792,"end":5840},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_info","left":{"start":3728,"end":5792},"right":{"start":3728,"end":5792},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"debug","name":".rela.debug_line","left":{"start":5864,"end":5888},"right":{"start":5864,"end":5888},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".rela.eh_frame","left":{"start":5840,"end":5864},"right":{"start":5840,"end":5864},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".strtab","left":{"start":5888,"end":6125},"right":{"start":5888,"end":6125},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"metadata","name":".symtab","left":{"start":3488,"end":3728},"right":{"start":3488,"end":3728},"status":"unchanged","different_bytes":0,"first_change":null},{"kind":"code","name":".text._RNvCsgTtaGAnfQm2_5meter9line_cost","left":{"start":64,"end":186},"right":{"start":64,"end":186},"status":"unchanged","different_bytes":0,"first_change":null}],"single_edit":null,"finding":{"status":"observation","explanation":"Every byte matches in this pair. Other environments were not tested."},"dwarf":{"units":1,"text_identical":true,"moved_unchanged":0,"attributes":[{"unit":1,"name":"DW_AT_producer","changed":false,"left":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}},"right":{"field":{"start":1062,"end":1066},"string":{"start":2064,"end":2121},"section":".debug_str","offset":0,"relocation":{"start":3768,"end":3776}}},{"unit":1,"name":"DW_AT_name","changed":false,"left":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}},"right":{"field":{"start":1068,"end":1072},"string":{"start":2122,"end":2163},"section":".debug_str","offset":58,"relocation":{"start":3792,"end":3800}}},{"unit":1,"name":"DW_AT_comp_dir","changed":false,"left":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}},"right":{"field":{"start":1076,"end":1080},"string":{"start":2164,"end":2170},"section":".debug_str","offset":100,"relocation":{"start":3840,"end":3848}}}],"references":[{"section":".debug_info","compared":68,"shifted":0,"shifted_bytes":0,"linked":0,"linked_file_bytes":0,"changed_targets":0,"samples":[]}],"table_delta":null,"table_unit":null,"linked_references":0,"warnings":[]}}],"verification":{"outcome":"resolved","cleared":{"bytes":5,"range_count":1,"omitted_ranges":0,"ranges":[{"start":2233,"end":2238}]},"persisted":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"changed":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"introduced":{"bytes":0,"range_count":0,"omitted_ranges":0,"ranges":[]},"range_limit":64,"left_code":{"status":"unchanged","sections_checked":1,"changes":[]},"right_code":{"status":"unchanged","sections_checked":1,"changes":[]},"code_gate":"passed"}}</script>
 <script>function showEvidence(d) {
   const panel = el("evidence");
   panel.hidden = !d || (!d.units && !d.references.length);
@@ -606,11 +654,10 @@ let visibleRanges;
 function setupInvestigation() {
   el("findingLink").href = "#" + pair.id + "/finding";
   const coverage = el("attribution");
-  if (pair.id === "impact") {
-    const counts = report.experiment.mapping_attribution;
-    coverage.textContent = "By file offset · " + n(counts.string_table_bytes) +
-      " in the replaced table · " + n(counts.reference_bytes) + " in linked references · " +
-      n(counts.unexplained_bytes) + " unexplained";
+  if (pair.id === "impact" && pair.attribution) {
+    const c = pair.attribution.totals;
+    coverage.textContent = n(c.intact_move + c.shifted_match) + " explained by movement alone · " +
+      n(c.unresolved) + " unresolved positions";
   } else {
     const confirmed = pair.finding.status !== "confirmed" ? 0 :
       pair.id === "original" ? report.experiment.root_bytes : pair.different_bytes;
@@ -732,7 +779,7 @@ function showHex(active) {
 // Links carry a build ID and numeric offsets or indices. They never contain
 // file-derived strings. A stale link leaves the report usable.
 function openLocation() {
-  const match = /^#([a-z]+)\/(finding|range|aligned|field)(?:\/(\d{1,16}))?$/.exec(location.hash);
+  const match = /^#([a-z]+)\/(finding|range|aligned|field|layout)(?:\/(\d{1,16}))?$/.exec(location.hash);
   if (!match) return false;
   const [,id,view,value] = match;
   const index = builds.findIndex(b => b.id === id);
@@ -748,16 +795,152 @@ function openLocation() {
   } else if (view === "finding") {
     target = document.querySelector(".hero");
   } else {
-    const aligned = view === "aligned";
-    target = el(aligned ? "alignment" : "evidence");
-    const select = el(aligned ? "alignmentRange" : "field");
-    if (target.hidden || (!aligned && el("trace").hidden) || number >= select.options.length) return false;
+    const [panel,menu] = {aligned:["alignment","alignmentRange"],field:["evidence","field"],
+                          layout:["layoutEffects","layoutSelection"]}[view];
+    target = el(panel);
+    const select = el(menu);
+    if (target.hidden || (view === "field" && el("trace").hidden) || number >= select.options.length) return false;
     select.selectedIndex = number;
     select.onchange();
     select.focus();
   }
   target.scrollIntoView({block:"start"});
   return true;
+}
+
+// All counts are from the full comparison. Only the shortcut to the byte map
+// depends on the retained range list.
+function showLayout(view) {
+  el("layoutEffects").hidden = !view;
+  if (!view) return;
+  const labels = {
+    string_table:"String table", reference:"Linked reference", intact_move:"Intact move",
+    shifted_match:"Shifted match", moved_reference:"Moved reference",
+    content:"Other content", unresolved:"Unresolved"
+  };
+  const bar = el("layoutBar"), legend = el("layoutLegend"), menu = el("layoutSelection");
+  el("layoutTotal").textContent = n(pair.different_bytes) + " differing " +
+    (pair.different_bytes === 1 ? "position" : "positions");
+  bar.replaceChildren();
+  legend.replaceChildren();
+  menu.replaceChildren();
+  const choices = [];
+  const byName = new Map(pair.sections.map(s => [s.name,s]));
+  function option(title, row, sample) {
+    menu.add(new Option(title,String(choices.length)));
+    choices.push({row,sample});
+  }
+  for (const row of view.sections) {
+    if (!row.samples.length) option(row.name + " · Placement only",row);
+    for (const s of row.samples) {
+      option(row.name + " · " + labels[s.kind] + " · " + n(row.counts[s.kind]),row,s);
+    }
+  }
+  if (view.outside_overlap) {
+    option("Outside matched sections · " + n(view.outside_overlap),null,{kind:"unresolved"});
+  }
+  function best(key) {
+    let bestIndex = -1, maximum = -1;
+    choices.forEach(({row,sample},i) => {
+      if (sample?.kind !== key) return;
+      const count = row ? row.counts[key] : view.outside_overlap;
+      if (count > maximum) {bestIndex = i; maximum = count;}
+    });
+    return bestIndex;
+  }
+  function choose(i) {
+    menu.selectedIndex = i;
+    menu.onchange();
+  }
+  for (const [key,title] of Object.entries(labels)) {
+    const count = view.totals[key];
+    if (!count) continue;
+    const piece = add(bar,"span",undefined,key);
+    piece.style.width = count * 100 / pair.different_bytes + "%";
+    const button = add(legend,"button");
+    button.value = key;
+    add(button,"i",undefined,key);
+    add(button,"span",title);
+    add(button,"b",n(count));
+    button.onclick = () => choose(best(key));
+  }
+  menu.onchange = () => {
+    const i = menu.selectedIndex;
+    const {row,sample} = choices[i];
+    el("layoutLink").href = "#" + pair.id + "/layout/" + i;
+    for (const button of legend.children) button.setAttribute("aria-pressed",button.value === sample?.kind);
+    const proof = el("layoutProof");
+    proof.replaceChildren();
+    let hit;
+    if (row) {
+      explainPlacement(proof,row,sample,byName.get(row.name));
+      if (sample) hit = pair.ranges.find(r => {
+        const extent = r.left || r.right;
+        return extent.start <= sample.offset && sample.offset < extent.end;
+      });
+      if (sample && !hit) {
+        const point = {start:sample.offset,end:sample.offset+1,region:row.name};
+        hit = {left:point,right:point,sample:true};
+      }
+    } else {
+      add(proof,"b",n(view.outside_overlap) + " positions outside same-section overlaps");
+      const details = add(proof,"div",undefined,"other-counts");
+      for (const [key,text] of [["cross_section","Different sections"],["section_edge","Section on one side"],
+                               ["non_section","Outside sections"],["eof","End of file"]]) {
+        add(details,"span",text + " · " + n(view.outside[key]));
+      }
+      hit = pair.ranges.find(r => !r.left || !r.right || r.left.region !== r.right.region || !byName.has(r.left.region));
+    }
+    const button = el("layoutInspect");
+    button.disabled = !hit;
+    button.textContent = hit?.sample ? "Inspect sample" : hit ? "Inspect range" :
+      sample ? "Range omitted" : "No shared mismatch";
+    button.onclick = hit ? () => {
+      selectRange(hit,true);
+      el("byteMap").scrollIntoView({block:"start"});
+    } : null;
+  };
+  const first = ["intact_move","shifted_match","moved_reference","string_table","reference","content","unresolved"]
+    .find(k => view.totals[k]);
+  choose(best(first));
+}
+
+function explainPlacement(proof,row,sample,section) {
+  const signed = value => (value > 0 ? "+" : "") + n(value) + " B";
+  const line = add(proof,"div",undefined,"placement");
+  add(line,"code","A " + span(section.left) + " → B " + span(section.right));
+  add(line,"b","Shift " + signed(row.shift) + " · Size change " + signed(row.size_change));
+  if (row.follows) {
+    const endDelta = row.shift-row.gap_change;
+    add(proof,"p","After " + row.follows + " · Previous end shift " + signed(endDelta) +
+        " · Gap change " + signed(row.gap_change) + " · Start shift " + signed(row.shift),"meta");
+  }
+  if (!sample) {
+    add(proof,"p",row.overlap ? "All bytes at shared file offsets match." :
+      "These section intervals do not overlap. Their movement receives no positional credit.");
+    return;
+  }
+  const notes = {
+    intact_move:"Both sections contain exactly the same bytes. At this offset, both bytes match their shifted counterparts.",
+    shifted_match:"This section also has edits. At this offset, both bytes match their shifted counterparts.",
+    moved_reference:"The section moved. Each shifted counterpart either matches or belongs to a verified reference update.",
+    string_table:"Replacing the compilation directory reproduces the entire string table. This position is in the shared interval.",
+    reference:"The encoded offset changed by the directory length difference. It still points to the same string.",
+    content:"The bytes differ at the same position within the section. Their cause is unverified.",
+    unresolved:"At least one shifted counterpart is absent or differs without a verified reference update."
+  };
+  add(proof,"p",notes[sample.kind]);
+  const p = sample.offset;
+  const checks = add(proof,"div",undefined,"checks");
+  add(checks,"code","A[" + p + "] ≠ B[" + p + "]");
+  if (sample.kind === "intact_move" || sample.kind === "shifted_match") {
+    add(checks,"code","A[" + p + "] = B[" + (p+row.shift) + "]");
+    add(checks,"code","B[" + p + "] = A[" + (p-row.shift) + "]");
+  }
+  for (const field of sample.encodings || []) {
+    add(checks,"code",(field.storage === "field" ? "Field" : "RELA addend") +
+        " A " + span(field.left) + " → B " + span(field.right) + " · " + signed(pair.dwarf.table_delta));
+  }
 }
 
 "use strict";
@@ -811,9 +994,10 @@ function showBuild(index) {
   const warnings = [...new Set([pair.left.warning,pair.right.warning].filter(Boolean))];
   for (const note of pair.dwarf?.warnings || []) warnings.push("Partial analysis · " + note);
   showEvidence(pair.dwarf);
+  showLayout(pair.attribution);
   showAlignment(pair.alignment);
   if (pair.alignment?.warning) warnings.push(pair.alignment.warning + " Unresolved bytes remain in the raw comparison.");
-  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges only.");
+  if (pair.omitted_ranges) warnings.push(n(pair.omitted_ranges) + " ranges omitted. Counts cover all bytes. The map shows retained ranges and any selected layout sample.");
   el("warnings").hidden = !warnings.length;
   el("warnings").textContent = warnings.join(" ");
   const files = el("files");
@@ -844,6 +1028,10 @@ function chooseSection(preferred) {
   select.replaceChildren();
   const best = preferred || ranges.slice().sort(bySize)[0];
   ranges.forEach((r, i) => select.add(new Option((i+1) + "/" + ranges.length + "  " + span(r.left || r.right), String(i))));
+  if (preferred?.sample) {
+    select.add(new Option("Sample · offset " + preferred.left.start,String(ranges.length)));
+    ranges.push(preferred);
+  }
   if (!ranges.length) select.add(new Option(pair.omitted_ranges ? "No retained range" : "No differences","0"));
   select.disabled = !ranges.length;
   select.selectedIndex = Math.max(0,ranges.indexOf(best));
@@ -855,7 +1043,7 @@ function inspect() {
   const active = ranges[index];
   el("prev").disabled = index <= 0;
   el("next").disabled = index + 1 >= ranges.length;
-  el("status").textContent = section
+  el("status").textContent = active?.sample ? "Layout evidence · One sampled mismatch" : section
     ? "Section " + status(section) + " · " + differs(section.different_bytes) + " by section offset" +
       (section.first_change === null ? "" : " · First difference at +" + section.first_change)
     : active ? "Selected range · " + bytes(width(active)) +
@@ -880,12 +1068,14 @@ function inspect() {
     add(card,"p",note,"meta");
 
   });
-  el("hint").textContent = (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
+  el("hint").textContent = active?.sample
+    ? "The containing range was omitted. Only this position is marked. No byte preview is available."
+    : (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
     (active && !(active.left?.preview || active.right?.preview) ? "Byte previews withheld. Use --bytes to include them." :
     "The tracks share a common file offset scale.");
   showHex(active);
-  el("rangeLink").hidden = !active;
-  if (active) el("rangeLink").href = "#" + pair.id + "/range/" + (active.left || active.right).start;
+  el("rangeLink").hidden = !active || !!active.sample;
+  if (active && !active.sample) el("rangeLink").href = "#" + pair.id + "/range/" + (active.left || active.right).start;
   drawMap(active);
 }
 
@@ -923,6 +1113,7 @@ function drawMap(active) {
         chooseSection(r);
       });
     }
+    if (active?.sample) mark(active[side],"delta active","Layout sample");
     add(lane,"span",n(pair[side].size)+" B","size");
   });
 }
