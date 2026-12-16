@@ -1,0 +1,99 @@
+"""Exercise self-contained reports in a disposable, headless Chromium profile."""
+import argparse
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+def render(root, browser, document, checks, fragment="", width=375):
+    script = """<script>
+    (() => {
+      const get = id => document.getElementById(id);
+      const check = (value, reason) => { if (!value) throw Error(reason); };
+      const change = (id, value) => {
+        get(id).value = value;
+        get(id).dispatchEvent(new Event('change'));
+      };
+      try {
+    """ + checks + """
+        check(document.documentElement.scrollWidth <= innerWidth, 'horizontal overflow');
+        document.body.textContent = 'PASS';
+      } catch (error) { document.body.textContent = 'FAIL ' + error.message; }
+    })();
+    </script>"""
+    page = root / "check.html"
+    page.write_text(document.replace("</body>", script + "</body>"), encoding="utf-8")
+    result = subprocess.run([
+        browser, "--headless", "--user-data-dir=" + str(root / "browser"),
+        "--disable-background-networking", "--no-first-run", "--no-default-browser-check",
+        "--host-resolver-rules=MAP * ~NOTFOUND", f"--window-size={width},950",
+        "--dump-dom", page.as_uri() + fragment,
+    ], check=True, capture_output=True, text=True, timeout=30)
+    if "<body>PASS" not in result.stdout:
+        raise RuntimeError(result.stdout.partition("<body>")[2][:140] or "No test result")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tool", type=Path)
+    parser.add_argument("--browser", default="google-chrome")
+    parser.add_argument("--target")
+    args = parser.parse_args()
+    tool = args.tool.resolve()
+    with TemporaryDirectory(prefix="bytewhy-ui-") as tmp:
+        root = Path(tmp)
+        demo = root / "experiment"
+        target = ["--target", args.target] if args.target else []
+        subprocess.run([tool, "demo", *target, demo], check=True, stdout=subprocess.DEVNULL)
+        html = (demo / "report.html").read_text(encoding="utf-8")
+        render(root, args.browser, html, """
+          check(get('attribution').textContent.includes('5 confirmed'), 'root coverage');
+          check(get('hexInspector').hidden, 'private preview');
+          check(get('rangeLink').hash.startsWith('#original/range/'), 'range permalink');
+          change('mapZoom', 'range');
+          check(get('mapWindow').textContent.includes('['), 'zoom window');
+          get('rangeFilter').querySelector('[value=code]').click();
+          check(get('range').disabled, 'original code unchanged');
+          document.querySelectorAll('#steps button')[2].click();
+          get('rangeFilter').querySelector('[value=code]').click();
+          check(!get('range').disabled && get('status').textContent.includes('Selected'), 'code control');
+        """, width=320)
+        render(root, args.browser, html, """
+          check(get('stage').textContent.includes('Same root'), 'build link');
+          check(get('referenceFlow').querySelector('button'), 'reference graph');
+          get('referenceFlow').querySelector('button').click();
+          check(get('fieldLink').hash.startsWith('#impact/field/'), 'field link');
+          check(get('links').textContent.includes('debug_info'), 'field trace');
+          check(get('alignmentLink').hash.startsWith('#impact/aligned/'), 'alignment link');
+          get('inspectField').click();
+          check(!get('range').disabled && get('mapZoom').value === 'range', 'follow field');
+        """, "#impact/field/0", 1176)
+
+        (root / "a").write_bytes(b"start" + bytes(range(20)))
+        (root / "b").write_bytes(b"start" + b"Z" * 21)
+        pair = subprocess.run([tool, "--html", "--bytes", root / "a", root / "b"],
+                              capture_output=True, text=True)
+        if pair.returncode != 1:
+            raise RuntimeError("expected differing files")
+        render(root, args.browser, pair.stdout, """
+          const cells = get('hexInspector').querySelectorAll('button[data-index]');
+          check(cells.length === 32, 'preview cap');
+          cells[3].click();
+          check(get('hexInspector').querySelectorAll('[aria-pressed=true]').length === 2, 'paired cursor');
+          check(get('hexValue').textContent.includes('0x8'), 'absolute byte offset');
+          check(get('hexValue').textContent.includes('03') && get('hexValue').textContent.includes('5a'), 'byte values');
+          get('next').click();
+          check(get('hexValue').textContent.includes('EOF'), 'short input');
+        """, "#pair/range/5", 320)
+        render(root, args.browser, pair.stdout, """
+          check(get('range').selectedIndex === 1, 'restore second range');
+          check(get('hexValue').textContent.includes('EOF'), 'restore short side');
+        """, "#pair/range/25")
+        render(root, args.browser, pair.stdout, """
+          check(get('range').selectedIndex === 0, 'invalid fragment fallback');
+        """, "#pair/range/999999")
+    print("Offline report checks passed")
+
+
+if __name__ == "__main__":
+    main()

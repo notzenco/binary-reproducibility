@@ -505,3 +505,21 @@ fn strict_verification_checks_code_independently_of_rebuilt_identity() {
     assert!(run("--markdown", "fixed", 1).contains("Code gate **changed**"));
     assert!(run("--html", "fixed", 1).contains("codeGate"));
 }
+
+#[test]
+fn report_controls_keep_hex_inspection_opt_in_and_bound_the_preview() {
+    let pair = Pair::new("hex-inspection", &[0xaa; 200], &[0xbb; 201]);
+    let plain = String::from_utf8(pair.run(&["--html"], 1).stdout).unwrap();
+    assert!(plain.contains("id=\"hexInspector\""));
+    assert!(plain.contains("id=\"rangeFilter\""));
+    assert!(plain.contains("id=\"mapZoom\""));
+    assert!(plain.contains("id=\"rangeLink\""));
+    assert!(!plain.contains("aa aa aa"));
+    let full = pair.run(&["--bytes", "--json"], 1);
+    let report: Value = serde_json::from_slice(&full.stdout).unwrap();
+    let ranges = &report["comparisons"][0]["ranges"];
+    assert_eq!(ranges[0]["left"]["preview"], vec!["aa"; 16].join(" "));
+    assert_eq!(ranges[0]["right"]["preview"], vec!["bb"; 16].join(" "));
+    assert_eq!(ranges[1]["right"]["preview"], "bb");
+    assert!(ranges[1]["left"].is_null());
+}

@@ -51,6 +51,7 @@ function showEvidence(d) {
     g.samples.forEach((sample,i) => choices.push({source:g.section,item:sample,
        label:label(g.section)+" · "+sample.name+" · shift "+(i+1)}));
   }
+  showFlow(d,choices);
   el("trace").hidden = !choices.length;
   if (!choices.length) return;
   const select = el("field");
@@ -58,6 +59,15 @@ function showEvidence(d) {
   choices.forEach((c,i)=>select.add(new Option(c.label,String(i))));
   select.onchange = () => {
     const {source,item} = choices[select.selectedIndex];
+    el("fieldLink").href = "#" + pair.id + "/field/" + select.selectedIndex;
+    const hit = fieldRange(item);
+    const inspect = el("inspectField");
+    inspect.disabled = !hit;
+    inspect.textContent = hit ? "Inspect differences" : "No retained difference";
+    inspect.onclick = () => {
+      selectRange(hit,true);
+      el("byteMap").scrollIntoView({block:"start"});
+    };
     const links = el("links");
     links.replaceChildren();
     for (const [letter,key] of sides) {
@@ -78,4 +88,46 @@ function showEvidence(d) {
     }
   };
   select.onchange();
+}
+
+// Prefer the encoded offset (or its explicit addend), then the target string.
+function fieldRange(item) {
+  for (const part of ["relocation","field","string"]) {
+    const range = pair.ranges.find(r => sides.some(([,side]) => {
+      const loc = item[side][part];
+      const hit = r[side];
+      return hit && loc && loc.start < loc.end && hit.start < loc.end && loc.start < hit.end;
+    }));
+    if (range) return range;
+  }
+}
+
+function showFlow(d,choices) {
+  const flow = el("referenceFlow");
+  flow.replaceChildren();
+  flow.hidden = !d.linked_references;
+  if (flow.hidden) return;
+  function node(title,value) {
+    const box = add(flow,"div",undefined,"node");
+    add(box,"code",title);
+    add(box,"span",value);
+  }
+  node("DW_AT_comp_dir","Unit " + d.table_unit + " · directory replaced");
+  node(pair.left.format === "ELF 64" ? ".debug_str" : "__debug_str",
+       (d.table_delta > 0 ? "+" : "") + n(d.table_delta) + " bytes");
+  const group = add(flow,"div",undefined,"destinations");
+  for (const g of d.references.filter(g => g.linked)) {
+    const index = choices.findIndex(c => c.source === g.section && c.item.linked);
+    const button = add(group,index < 0 ? "span" : "button");
+    add(button,"code",g.section.split(",").pop());
+    add(button,"b",n(g.linked));
+    if (index >= 0) {
+      button.title = "Inspect a linked reference in " + g.section;
+      button.onclick = () => {
+        el("field").selectedIndex = index;
+        el("field").onchange();
+        el("field").focus();
+      };
+    }
+  }
 }

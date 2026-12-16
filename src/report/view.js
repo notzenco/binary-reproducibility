@@ -67,18 +67,17 @@ function showBuild(index) {
     add(row,"code",file.sha256);
   });
 
-  const select = el("section");
-  select.replaceChildren(new Option("All file offsets",""));
-  pair.sections.forEach(s => select.add(new Option(s.name + " · " + status(s),s.name)));
-  select.disabled = !pair.sections.length;
+  setupInvestigation();
   const initial = pair.sections.find(s => s.name === largest?.left?.region || s.name === largest?.right?.region);
-  select.value = initial?.name || "";
-  chooseSection(largest);
+  if (initial) {
+    el("section").value = initial.name;
+    chooseSection(largest);
+  }
 }
 
 function chooseSection(preferred) {
   section = pair.sections.find(s => s.name === el("section").value);
-  ranges = pair.ranges.filter(r => !section || r.left?.region === section.name || r.right?.region === section.name);
+  ranges = visibleRanges.filter(r => !section || r.left?.region === section.name || r.right?.region === section.name);
   const select = el("range");
   select.replaceChildren();
   const best = preferred || ranges.slice().sort(bySize)[0];
@@ -117,40 +116,48 @@ function inspect() {
     }
     if (!active && bounds) note = bytes(bounds.end-bounds.start) + (section ? " in section" : " in file");
     add(card,"p",note,"meta");
-    if (hit?.preview) add(card,"code",hit.preview + (width(active)>pair.hex_byte_limit?" …":""),"hex");
+
   });
   el("hint").textContent = (pair.sections.length ? "Stripes mark bytes outside sections. " : "") +
     (active && !(active.left?.preview || active.right?.preview) ? "Byte previews withheld. Use --bytes to include them." :
     "The tracks share a common file offset scale.");
+  showHex(active);
+  el("rangeLink").hidden = !active;
+  if (active) el("rangeLink").href = "#" + pair.id + "/range/" + (active.left || active.right).start;
   drawMap(active);
 }
 
 function drawMap(active) {
   const map = el("map");
   map.replaceChildren();
-  const scale = 100 / Math.max(1,pair.left.size,pair.right.size);
+  const view = viewport(active);
+  const scale = 100 / Math.max(1,view.end-view.start);
   sides.forEach(([letter,side]) => {
     const lane = add(map,"div",undefined,"lane");
     add(lane,"span",letter);
     const track = add(lane,"div",undefined,"track");
     function mark(bounds,cls,title,action) {
-      if (!bounds || bounds.start === bounds.end) return;
+      if (!bounds) return;
+      const start = Math.max(bounds.start,view.start);
+      const end = Math.min(bounds.end,view.end);
+      if (start >= end) return;
       const item = add(track,"div",undefined,cls);
-      item.style.left = "min(" + bounds.start*scale + "%, calc(100% - 4px))";
-      item.style.width = (bounds.end-bounds.start)*scale + "%";
+      item.style.left = "min(" + (start-view.start)*scale + "%, calc(100% - 4px))";
+      item.style.width = (end-start)*scale + "%";
       item.title = title + " " + span(bounds);
       if (action) item.onclick = action;
     }
     mark({start:0,end:pair[side].size},"base","File");
     for (const s of pair.sections) {
       mark(s[side],s===section?"chosen":"match",s.name,() => {
+        if (![...el("section").options].some(o => o.value === s.name)) el("rangeFilter").firstChild.click();
         el("section").value = s.name;
         chooseSection();
       });
     }
-    for (const r of pair.ranges) {
+    for (const r of visibleRanges) {
       mark(r[side],r===active?"delta active":"delta","Different",() => {
-        el("section").value = pair.sections.find(s=>s.name===r[side].region)?.name || "";
+        el("section").value = [...el("section").options].find(o=>o.value===r[side].region)?.value || "";
         chooseSection(r);
       });
     }
@@ -162,6 +169,7 @@ el("kind").textContent = report.verification ? "Rebuild verification" : report.e
 el("version").textContent = "v" + report.tool_version + " · Offline report";
 el("section").onchange = () => chooseSection();
 el("range").onchange = inspect;
+el("mapZoom").onchange = () => drawMap(ranges[el("range").selectedIndex]);
 for (const [id,delta] of [["prev",-1],["next",1]]) {
   el(id).onclick = () => {
     el("range").selectedIndex += delta;
@@ -197,7 +205,11 @@ if (e) {
   show("Edited SHA-256",e.changed_source_sha256);
 }
 if (report.verification) showVerification(report.verification);
-showBuild(report.verification ? 1 : 0);
+function restoreLocation() {
+  if (!openLocation()) showBuild(report.verification ? 1 : 0);
+}
+window.addEventListener("hashchange",restoreLocation);
+restoreLocation();
 
 function showVerification(v) {
   el("verification").hidden = false;
@@ -266,9 +278,7 @@ function showVerification(v) {
       const button = add(el("locate"),"button","Inspect " + label + " at " + n(target.start));
       button.onclick = () => {
         showBuild(index);
-        el("section").value = "";
-        chooseSection(hit);
-        el("range").focus();
+        selectRange(hit,true);
       };
     }
     el("historyNote").textContent = omitted ? n(omitted)+" history ranges omitted across categories." : "";

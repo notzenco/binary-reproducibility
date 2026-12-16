@@ -13,6 +13,11 @@ impl Report {
             .replacen("/*STYLE*/", include_str!("report/style.css"), 1)
             .replacen("/*EVIDENCE*/", include_str!("report/evidence.js"), 1)
             .replacen("/*ALIGNMENT*/", include_str!("report/alignment.js"), 1)
+            .replacen(
+                "/*INVESTIGATION*/",
+                include_str!("report/investigation.js"),
+                1,
+            )
             .replacen("/*APP*/", include_str!("report/view.js"), 1)
             .replacen("<!--REPORT-->", &json, 1))
     }

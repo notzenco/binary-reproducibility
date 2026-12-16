@@ -44,7 +44,11 @@
       <h1 id="verdict"></h1>
       <p id="lead"></p>
     </div>
-    <div class="finding"><strong id="confidence"></strong><p id="explanation"></p></div>
+    <div class="finding">
+      <div class="head"><strong id="confidence"></strong><a id="findingLink">Link to finding</a></div>
+      <p id="explanation"></p>
+      <p id="attribution" class="meta"></p>
+    </div>
   </section>
   <div class="steps" role="group" aria-label="Build comparisons" id="steps"></div>
   <p class="warning" id="warnings" hidden></p>
@@ -55,8 +59,12 @@
     </div>
     <div id="facts"></div>
     <div id="advice"></div>
+    <div id="referenceFlow" hidden></div>
     <div id="trace">
-      <label>Inspect a field<select id="field"></select></label>
+      <div>
+        <label>Inspect a field<select id="field"></select></label>
+        <div class="tools"><button id="inspectField">Inspect differences</button><a id="fieldLink">Link to field</a></div>
+      </div>
       <div id="links" aria-live="polite"></div>
     </div>
     <details id="referenceDetails">
@@ -65,10 +73,19 @@
       <p class="hint">A shifted field points to identical text at a new offset. A link also requires the exact shift predicted by the directory replacement. Samples show up to four shifts per section.</p>
     </details>
   </section>
-  <section class="panel" aria-labelledby="mapTitle">
+  <section class="panel" id="byteMap" aria-labelledby="mapTitle">
     <div class="head">
       <h2 id="mapTitle">Byte map</h2>
       <div class="legend"><span><i class="match"></i>Section</span><span><i class="chosen"></i>Selected</span><span><i class="delta"></i>Different</span></div>
+    </div>
+    <div id="rangeFilter" role="group" aria-label="Filter retained ranges"></div>
+    <div class="map-controls">
+      <span id="mapWindow" aria-live="polite"></span>
+      <label>Zoom<select id="mapZoom">
+        <option value="file">Whole file</option>
+        <option value="section">Section</option>
+        <option value="range">Range</option>
+      </select></label>
     </div>
     <div id="map" aria-hidden="true"></div>
     <div class="filters">
@@ -83,7 +100,12 @@
       <p id="status"></p>
       <div class="sides" id="sides"></div>
     </div>
-    <p class="hint" id="hint"></p>
+    <div id="hexInspector" hidden>
+      <div class="head"><h3>Hex inspector</h3><span id="hexCount" class="meta"></span></div>
+      <div id="hexRows" class="sides"></div>
+      <p id="hexValue" aria-live="polite"></p>
+    </div>
+    <div class="head map-foot"><p class="hint" id="hint"></p><a id="rangeLink">Link to range</a></div>
   </section>
   <section class="panel" id="alignment" aria-labelledby="alignmentTitle" hidden>
     <div class="head">
@@ -103,7 +125,7 @@
       <div class="sides" id="alignmentSides"></div>
       <p class="hint" id="alignmentNote"></p>
     </div>
-    <p class="hint">One possible alignment. Equal ranges were checked byte for byte. Repeated data can admit other alignments. The raw comparison above always uses equal file offsets.</p>
+    <div class="head map-foot"><p class="hint">One possible alignment. Equal ranges were checked byte for byte. Repeated data can admit other alignments. The raw comparison above always uses equal file offsets.</p><a id="alignmentLink">Link to span</a></div>
   </section>
   <section class="panel" aria-labelledby="filesTitle">
     <div class="head"><h2 id="filesTitle">File fingerprints</h2><span class="eyebrow">SHA-256</span></div>
@@ -118,6 +140,7 @@
 <script type="application/json" id="report"><!--REPORT--></script>
 <script>/*EVIDENCE*/
 /*ALIGNMENT*/
+/*INVESTIGATION*/
 /*APP*/</script>
 </body>
 </html>

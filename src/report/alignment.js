@@ -31,6 +31,7 @@ function showAlignment(view) {
   function inspectAlignment() {
     const i = select.selectedIndex;
     const s = segments[i];
+    el("alignmentLink").href = "#" + pair.id + "/aligned/" + i;
     prev.disabled = i === 0;
     next.disabled = i+1 === segments.length;
     const cards = el("alignmentSides"), map = el("alignmentMap");
