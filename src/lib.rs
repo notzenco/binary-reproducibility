@@ -107,6 +107,8 @@ pub struct Span {
 
 #[derive(Serialize)]
 pub struct SectionDiff {
+    /// Display category. An executable section on either side takes precedence.
+    pub kind: &'static str,
     pub name: String,
     pub left: Option<Range<usize>>,
     pub right: Option<Range<usize>>,

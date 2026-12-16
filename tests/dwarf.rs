@@ -271,6 +271,7 @@ fn apple_chains_count_references_but_skip_atom_values() {
     assert_eq!(apple["samples"][0]["right"]["field"]["start"], b.len() - 16);
     assert_eq!(apple["shifted_bytes"], 1);
     assert_eq!(apple["linked"], 1);
+    assert_eq!(apple["samples"][0]["linked"], true);
     assert_eq!(d["references"][0]["linked"], 2);
     assert_eq!(d["linked_references"], 3);
     assert_eq!(d["references"][0]["shifted_bytes"], 2);
@@ -300,6 +301,7 @@ fn diverging_tables_do_not_gain_links_from_a_matching_offset_delta() {
     b[i] = b'C';
     let r = compare(&a, &b);
     assert_eq!(r["dwarf"]["references"][1]["shifted"], 1);
+    assert_eq!(r["dwarf"]["references"][1]["samples"][0]["linked"], false);
     assert_eq!(r["dwarf"]["linked_references"], 0);
     assert!(r["dwarf"]["table_delta"].is_null());
 }

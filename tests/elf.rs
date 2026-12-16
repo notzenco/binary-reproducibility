@@ -144,3 +144,29 @@ fn streaming_bounds_header_requests_without_losing_the_verdict() {
     assert!(pair.left.warning.unwrap().contains("32 MiB"));
     assert_eq!(pair.left.sha256, pair.right.sha256);
 }
+
+#[test]
+fn investigation_categories_follow_executable_flags_before_section_names() {
+    let a = elf(104, b"abcd");
+    let mut b = a.clone();
+    word(&mut b, 328, 2);
+    let classify = |left: &[u8], right: &[u8], name: &str| {
+        let pair = compare_bytes(left, right, Options::default());
+        let sections = serde_json::to_value(pair.sections).unwrap();
+        sections
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|s| s["name"] == name)
+            .unwrap()["kind"]
+            .clone()
+    };
+    assert_eq!(classify(&a, &a, ".text.meter"), "code");
+    assert_eq!(classify(&b, &a, ".text.meter"), "code");
+    assert_eq!(classify(&b, &b, ".text.meter"), "other");
+    assert_eq!(classify(&a, &a, ".shstrtab"), "metadata");
+    b[75..86].copy_from_slice(b".debug_info");
+    assert_eq!(classify(&b, &b, ".debug_info"), "debug");
+    word(&mut b, 328, 6);
+    assert_eq!(classify(&b, &b, ".debug_info"), "code");
+}

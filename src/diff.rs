@@ -206,6 +206,30 @@ fn span(input: &Input, run: &Range<usize>, preview: bool) -> io::Result<Option<S
     }))
 }
 
+fn section_kind(name: &str, executable: bool) -> &'static str {
+    if executable {
+        "code"
+    } else if name.starts_with("__DWARF,")
+        || [".debug_", ".zdebug_", ".rel.debug_", ".rela.debug_"]
+            .iter()
+            .any(|prefix| name.starts_with(prefix))
+    {
+        "debug"
+    } else if name.starts_with("__LINKEDIT,")
+        || name.starts_with(".note")
+        || name.starts_with(".rel.")
+        || name.starts_with(".rela.")
+        || matches!(
+            name,
+            ".comment" | ".shstrtab" | ".strtab" | ".symtab" | ".dynstr" | ".dynsym" | ".dynamic"
+        )
+    {
+        "metadata"
+    } else {
+        "other"
+    }
+}
+
 pub(crate) fn match_sections(
     a: &Input,
     b: &Input,
@@ -217,14 +241,17 @@ pub(crate) fn match_sections(
     }
     let mut pairs = BTreeMap::new();
     for region in left.sections().filter(|s| !code_only || s.executable) {
-        pairs.entry(&region.name).or_insert((None, None)).0 = Some(region.span.clone());
+        pairs.entry(&region.name).or_insert((None, None)).0 = Some(region);
     }
     for region in right.sections().filter(|s| !code_only || s.executable) {
-        pairs.entry(&region.name).or_insert((None, None)).1 = Some(region.span.clone());
+        pairs.entry(&region.name).or_insert((None, None)).1 = Some(region);
     }
     let mut results = Vec::new();
     let (mut xbuf, mut ybuf) = (Vec::new(), Vec::new());
     for (name, (left, right)) in pairs {
+        let executable = left.is_some_and(|s| s.executable) || right.is_some_and(|s| s.executable);
+        let left = left.map(|s| s.span.clone());
+        let right = right.map(|s| s.span.clone());
         let x = left.clone().unwrap_or(0..0);
         let y = right.clone().unwrap_or(0..0);
         let mut different_bytes = x.len().abs_diff(y.len());
@@ -257,6 +284,7 @@ pub(crate) fn match_sections(
             },
         };
         results.push(SectionDiff {
+            kind: section_kind(name, executable),
             name: name.clone(),
             left,
             right,

@@ -73,6 +73,7 @@ pub struct References {
 
 #[derive(Serialize)]
 pub struct Shift {
+    pub linked: bool,
     pub name: &'static str,
     pub left: Location,
     pub right: Location,
@@ -111,19 +112,20 @@ impl References {
                 .zip(r.offset.to_le_bytes())
                 .filter(|(a, b)| **a != *b)
                 .count();
-            if matches!(l.section, STR | ".debug_str")
+            let linked = matches!(l.section, STR | ".debug_str")
                 && analysis.table_delta == Some(r.offset as i64 - l.offset as i64)
                 && analysis.attributes.iter().any(|attr| {
                     attr.name == "DW_AT_comp_dir"
                         && Some(attr.unit) == analysis.table_unit
                         && l.string.start > attr.left.string.end
                         && r.string.start > attr.right.string.end
-                })
-            {
+                });
+            if linked {
                 self.linked += 1;
             }
             if self.samples.len() < SAMPLE_LIMIT {
                 self.samples.push(Shift {
+                    linked,
                     name,
                     left: l.clone(),
                     right: r.clone(),
